@@ -1,0 +1,200 @@
+﻿@using langString = yumeisal.Resources.Views.Home.Login;
+@using publicLangString = yumeisal.Resources.PublicLangString;
+@*@using helpString = KSIKernel_Core.AjaxValidateAntiForgeryTokenHtmlHelper;*@
+@{
+    ViewBag.Title = publicLangString.系統名稱;
+    Layout = "~/Views/Shared/_LoginLayout.cshtml";
+}
+
+@section AddToHead{
+    @*<link href="~/css/Login.min.css" rel="stylesheet" />*@
+	<environment names="Development">
+		<link href="~/build/css/Login.css" rel="stylesheet"  asp-append-version="true"/>
+	</environment>
+    <environment names="Staging, Production">
+        <link href="~/build/css/Login.css" rel="stylesheet"  asp-append-version="true"/>
+    </environment>
+}
+
+@section searchPanel{
+	<div class="bg">
+        <img src="~/images/HOME/bg.png" alt="bg">
+	</div>
+	<div class="container">
+		<div class="card">
+            <div class="text-center">
+                <img src="~/images/HOME/logo.png" alt="logo" class="logo">
+                <p class="text-center fw-bold" style="color: red; font-size: 30px">測試站台</p>
+                @*<p>玉美Daas 後台</p>*@
+            <p class="text-center fw-bold" style="color: #7B9414; font-size:20px">蔬果訂購平台&nbsp;&nbsp;後台</p>
+            </div>
+			
+            <form role="form">
+                <div class="form-group">
+                    <div class="col-10 offset-1">
+                        <label for="txtPASS_NO" class="inputIcon"><i class="fa-solid fa-user"></i></label>
+                        <input name="txtPASS_NO" id="txtPASS_NO" type="text" class="form-control " ng-model="editRow.PASS_NO" ng-required="isRequired" placeholder="@langString.帳號">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="col-10 offset-1">
+                        <label for="txtPASS_WD" class="inputIcon"><i class="inputIcon fa-solid fa-lock"></i></label>
+                        <input name="txtPASS_WD" id="txtPASS_WD" type="password" class="form-control" ng-model="editRow.PASS_WD" ng-required="isRequired" placeholder="@langString.密碼">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="error-msg text-center" ng-show="isShowError">
+                        {{errMsg}}
+                    </div>
+                </div>
+                @*<div class="form-group ">
+            <label for="txtCODE" class="col-sm-2 control-label" >驗證：</label>
+            <div class="col-md-4">
+                <input name="txtCODE" id="txtCODE" type="text" class="form-control " ng-model="editRow.CODE" ng-required="true">
+            </div>
+            <div class="error-block col-md-1">
+                <i class="fa-solid fa-triangle-exclamation error-icon" ng-show="searchForm.txtCODE.$error.required" data-bs-toggle="tooltip" data-bs-placement="right" title="【驗證碼】不可空白!"></i>
+            </div>
+            <div class="col-sm-1">
+                <img src="@Url.Action("GetValidateCode")" alt="驗證碼" />
+            </div>
+        </div>*@
+                <div class="form-group">
+                    <div class="col-10 offset-1">
+                        <a href="javascript:void(0)" class="btn btn-main" ng-click="doQuLOGIN(e)">@langString.登入</a>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <div class="text-center">
+                        @Html.ActionLink(langString.忘記密碼, "Forget", "Home", new { }, new { @class = "btn-link" })
+                    </div>
+                </div>
+
+                @*<div class="form-group">
+            <div class="offset-1">
+                <label class="control-label">@langString.變更語言：</label>
+                    @Html.ActionLink(langString.繁體中文, "SetCulture", "Home", new { culture = "", returnUrl = Context.Request.Path.Value }, new { @class = "btn-link" })
+                    @Html.ActionLink(langString.簡體中文, "SetCulture", "Home", new { culture = "zh-CN", returnUrl = Context.Request.Path.Value }, new { @class = "btn-link" })
+            </div>
+        </div>*@
+                @Html.AntiForgeryToken()
+            </form>
+	</div>  
+	</div> 
+}
+
+@section scripts{
+    <script type="text/javascript">
+        /*--跳脫框架 -- */
+        if (parent.location != window.location) {
+            parent.location = encodeURI(window.location)
+        }
+
+        /*--(document).ready -------------------- */
+        $(document).ready(function () {
+            setTimeout(function () { setFocusByName("txtPASS_NO"); }, 850);
+        });
+
+		var myApp = angular.module('myApp', ['ngResource']);
+		//資料Web Server 例︰http:/localhost/api/apiMKCCOM01/:action
+		myApp.factory('myServer', ['$resource', function ($resource) {
+			return $resource('/api/:controller/:action', { action: 'Init' }, {
+				'QuOther': {
+					method: 'POST', params: { action: 'QuOther' }, isArray: false,
+					headers: {
+                        @*"RequestVerificationToken": "@helpString.GetAntiForgeryToken(Html)"*@
+                        'RequestVerificationToken': $('input:hidden[name="__RequestVerificationToken"]').val(),
+                        'Content-Type': 'application/json; charset=UTF-8'
+                    }
+				}
+			});
+		}]);
+
+		//controller
+		myApp.controller('MCtrl', ['$scope', '$window', 'myServer',
+			function ($scope, $window, myServer) {
+				//程式代碼
+				$scope.progNo = 'Login';
+				//--初始化initializing ----取得程式初始設定，放入Master物件(傳入參數)//Resource.action([parameters], [success], [error])
+
+				$scope.progApi = 'api' + $scope.progNo;
+				$scope.editRow = new Object();
+				$scope.editRow.PASS_NO = '';
+				$scope.editRow.PASS_WD = '';
+				$scope.editRow.CODE = '';
+				$scope.errMsg = "";
+				$scope.isShowError = false;
+				$scope.loading = false;
+
+				$("#login form").keypress(function (e) {
+				    if (e.keyCode == 13) {
+				        $scope.doQuLOGIN(e);
+				    }
+				});
+
+				//--刷新下拉資料doRefreshDetail ---- Resource.action([parameters], postData, [success], [error])
+				//傳入字串陣列，例: $scope.doRefreshOpData(["COMSYS_ID", "BUYER"]);
+                $scope.doQuLOGIN = function (e) {
+                    $scope.isRequired = true;
+					if (isEmpty($scope.editRow.PASS_NO))
+					{
+					    $scope.errMsg = "@langString.帳號不可空白";
+						$scope.isShowError = true;
+						setFocusByName("txtPASS_NO");
+						return;
+					}
+					if (isEmpty($scope.editRow.PASS_WD)) {
+					    $scope.errMsg = "@langString.密碼不可空白";
+						$scope.isShowError = true;
+						setFocusByName("txtPASS_WD");
+						return;
+                    }
+
+					var l_delta = newDeltaQuOther();
+					l_delta.name = "LOGIN";     //指定那一個查詢
+					l_delta.oldRow.PASS_NO = $scope.editRow.PASS_NO; //參數
+					l_delta.oldRow.PASS_WD = $scope.editRow.PASS_WD; //參數
+					l_delta.oldRow.CODE = $scope.editRow.CODE; //參數
+					$scope.loading = true;
+					//開始從Server刷新下拉資料
+					myServer.QuOther({ controller: $scope.progApi }, l_delta,
+					//success
+					function (a_data) {
+						var l_OK = a_data.OK;
+						var l_MSG = a_data.MSG;
+						if (!isEmpty(l_MSG))
+						{
+							$scope.errMsg = l_MSG;
+							$scope.isShowError = true;
+						}
+						else
+						{
+							location.href = '/HOME/INDEX/';
+							$scope.errMsg = "";
+							$scope.isShowError = false;
+						}
+						$scope.loading = false;
+					},
+					//error
+					 function (a_err) {
+					     if (a_err.data.Message) {
+					         $scope.error = '@langString.驗證錯誤訊息';
+					         swal($scope.error, '', 'warning').catch(swal.noop);
+					     } else {
+					         if (a_err.status == 404) {
+					             $scope.error = '@langString.無法連線訊息';
+					             swal($scope.error, '', 'warning').catch(swal.noop);
+					         } else {
+					             $scope.error = '@langString.連線錯誤訊息';
+					             swal($scope.error, '', 'warning').catch(swal.noop);
+					         }
+					     }
+
+						 $scope.loading = false;
+					 }
+					);
+				}
+            }]);
+    </script>
+}

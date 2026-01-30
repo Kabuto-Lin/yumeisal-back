@@ -1,0 +1,145 @@
+﻿
+
+@{
+    Layout = "~/Areas/HOMEWEB/Views/Shared/_HomeLayout.cshtml";
+}
+
+@section AddToHead{
+    <link href="~/css/YUMEI/Login.css" rel="stylesheet">
+}
+
+
+<div class="container" id="forget">
+    <div class="card px-4 mx-auto pt-md-5">
+        <h3 class="text-sart tit">忘記密碼</h3>
+        <p>請輸入你的帳號與電子信箱，我們將會發送信件給你，請你於一天內點擊信件中的連結修改密碼。</p>
+        <form>
+            <div class="mb-3">
+                <input placeholder="帳號" type="text" class="form-control" id="exampleInputEmail1" aria-describedby="emailHelp" ng-model="editRow.Account" name="forgotAccount">
+            </div>
+            <div class="mb-3">
+                <input placeholder="註冊時信箱" type="email" class="form-control" id="exampleInputPassword1" ng-model="editRow.Email" name="forgotEmail">
+            </div>
+            <div class="mb-3">
+                @*<label for="verify" class="form-label">驗證碼</label>*@
+                <div class="input-group">
+                    <input type="text" class="form-control" id="verify" ng-model="editRow.CODE" maxlength="4" name="code">
+                    <img id="ValidateCode" class="imgCode" style="width: 90px;" src="@Url.Action("GetValidateCode")">
+                </div>
+                <a class="return" href="" ng-click="changeCode()"><i class="fas fa-undo"></i>重新產生驗證碼</a>
+            </div>
+            <button type="submit" class="btn btn-main w-100 mb-5" ng-click="submit()">送出</button>
+        </form>
+    </div>
+</div>
+
+<script src="~/js/YUMEI/my-login.js"></script>
+
+@section Scripts {
+    <script type="text/javascript">
+      
+        var myApp = angular.module('myApp', ['ngResource']);
+        //資料Web Server 例︰http:/localhost/api/apiMKCCOM01/:action
+        myApp.factory('myServer', ['$resource', function ($resource) {
+            return $resource('/api/:controller/:action', { action: 'Init' }, {
+                'QuOther': { method: 'POST', params: { action: 'QuOther' }, isArray: false }
+            });
+        }]);
+
+        //controller
+        myApp.controller('MCtrl', ['$scope', '$window', 'myServer',
+            function ($scope, $window, myServer) {
+                //程式代碼
+                $scope.progNo = 'ForgetFronted';
+                //--初始化initializing ----取得程式初始設定，放入Master物件(傳入參數)//Resource.action([parameters], [success], [error])
+
+                $scope.progApi = 'api' + $scope.progNo;
+                $scope.editRow = new Object();
+                $scope.editRow.Account = '';
+                $scope.editRow.Password = '';
+                $scope.editRow.CODE = '';
+                $scope.loading = false;
+
+				$(document).ready(function () {
+					window.localStorage.timeoutCountdown = null;
+                    
+
+					//localStorage.clear();
+				});
+
+                $scope.changeCode = function () {
+                    var src = $("#ValidateCode").attr("src");
+                    console.log('src',src)
+                    src = src.split('?')[0];
+                    $("#ValidateCode").attr("src", src + "?t="+new Date().valueOf());
+                }
+                $scope.submit = () =>{
+                    if (isEmpty($scope.editRow.Account)) {
+                        setFocusByName("forgotAccount");
+                        return;
+                    }
+                     if (isEmpty($scope.editRow.Email)) {
+                        setFocusByName("forgotEmail");
+                        return;
+                    }
+                     if (isEmpty($scope.editRow.CODE)) {
+                        setFocusByName("code");
+                        return;
+                    }
+                    var l_delta = newDeltaQuOther();
+                    l_delta.name = "FORGOT";     //指定那一個查詢
+                    l_delta.oldRow.Account = $scope.editRow.Account;
+                    l_delta.oldRow.Email = $scope.editRow.Email;
+                    l_delta.oldRow.CODE = $scope.editRow.CODE;
+                    $scope.loading = true;
+                    //開始從Server刷新下拉資料
+                    myServer.QuOther({ controller: $scope.progApi }, l_delta,
+                        //success
+                        function (a_data) {
+                            var l_OK = a_data.OK;
+                            var l_MSG = a_data.MSG;
+                            $scope.loading = false;
+                            if (!isEmpty(l_MSG)) {
+                                swal({
+                                    position: 'top',
+                                    type: 'error',
+                                    title: l_MSG,
+                                    showConfirmButton: true,
+                                    heightAuto: false
+                                })
+                                $scope.loading = false;
+                            }
+                            else {
+                                swal({
+                                    position: 'top',
+                                    type: 'success',
+                                    title: '寄送成功，請前往信箱查看',
+                                    showConfirmButton: true,
+                                    heightAuto: false
+								}).then(()=>{
+                                    location.href = "/HomeWeb/Login/Login";
+                                })
+                            }
+                        },
+                        //error
+                        function (a_err) {
+                            console.log(a_err);
+                            if (a_err.data.Message) {
+                                $scope.error = '驗證錯誤訊息';
+                                swal($scope.error, '', 'warning').catch(swal.noop);
+                            } else {
+                                if (a_err.status == 404) {
+                                    $scope.error = '無法連線訊息';
+                                    swal($scope.error, '', 'warning').catch(swal.noop);
+                                } else {
+                                    $scope.error = '連線錯誤訊息';
+                                    swal($scope.error, '', 'warning').catch(swal.noop);
+                                }
+                            }
+                            $scope.loading = false;
+                        }
+                    );
+                }
+            }]);
+    </script>
+}

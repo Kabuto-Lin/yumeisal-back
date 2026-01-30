@@ -1,0 +1,70 @@
+﻿<!--
+  程式名稱: 報表範例程式
+  系統代號: DEMO
+  作    者: 楊議仙
+  異動記錄:
+  Date        PG         Memo
+  ---------   ---------  -------------------------
+-->
+
+@{
+    ViewBag.Title = "R";
+    Layout = "~/Views/Shared/_RLayout.cshtml";
+}
+
+<h2>R</h2>
+
+<!-- 查詢的Search Panel panelSearch ------------------------------------------>
+@section panelMaster {
+    <form name="searchForm" class="form-horizontal" role="form">
+        <div class="row form-group">
+            <div class="col-md-2 control-title">
+                <label for="stxtID" class="control-label" ng-class="isRequiredClass('ID')">代碼</label>
+            </div>
+            <div class="col-md-4">
+                <div class="input-group">
+                    <input name="stxtID" type="text" class="form-control" ng-model="searchData.ID">
+                    <my-qubtn id="sbtnID"></my-qubtn>
+                </div>
+            </div>
+        </div>
+    </form>
+}
+
+@section Scripts {
+    <script type="text/javascript">
+        var myApp = angular.module('myApp', ['ngGrid', 'ksijs']);
+        //controller
+        myApp.controller('MCtrl', ['$scope', '$window', 'ksiEnum', 'ksiLib',
+            function ($scope, $window, Enum, myLib) {
+                //程式代碼
+                $scope.progNo = 'R';
+                //--初始化initializing ----取得程式初始設定，放入Master物件(傳入參數)//Resource.action([parameters], [success], [error])
+                myLib.init($scope, myLib);
+                //定義子查詢視窗
+                $scope.quModals.push({ sender: 'sbtnID', url: '/Demo/Q', isMultiSelect: false, isAutoSearch: false });
+
+                //--QuModal查詢子視窗(呼叫方)----------------------------------------------------------------------------
+                //--QuModal查詢子視窗顯示事件 quModaling --設定查詢子視窗屬性及預設參數--------------------------------------
+                $scope.$on("quModaling", function (e, a_arg, a_gridRow) {
+                    //設定查詢子視窗屬性及預設參數
+                    if (a_arg.sender == 'sbtnID'.toUpperCase()) {
+                        a_arg.oldRow.ID = $scope.searchData.ID;
+                    }
+                })
+                //--QuModal查詢子視窗回傳資料事件 quModalCallbacked ----------------------------------------
+                $scope.$on("quModalCallbacked", function (e, a_arg) {
+                    if ((a_arg.sender == "Q".toUpperCase()) && (a_arg.dst == "sbtnID".toUpperCase())) {
+                        $scope.searchData.ID = a_arg.oldRow['ID'];
+                    }
+                })
+
+                //--開始執行列印 printing ----------------------------------------
+                $scope.$on("printing", function (e, a_arg) {
+
+                });
+            }]);//end of controller
+    </script>
+}
+}
+

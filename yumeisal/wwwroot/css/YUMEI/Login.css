@@ -1,0 +1,129 @@
+﻿@charset "UTF-8";
+/*
+* Site參數檔
+*
+* @版本:v1.0.0
+* @更新日期:
+* @說明:
+*       網站共用css參數
+*       
+*/
+/*-------------*/
+/**系統設定參數**/
+body {
+	/*background-image: url(/images/FREONTEND/bg_web.jpg);
+	background-size: 100%;
+	background-position: 0% 0%;
+	background-repeat: no-repeat;*/
+}
+
+.bg {
+	width: 100%;
+	height: 100vh;
+	background-color: aqua;
+	position: absolute;
+	top: 0px;
+	left: 0px;
+}
+
+	.bg img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+
+.logo {
+	width: 100px;
+	height: 100px;
+	margin: 70px 0 50px 0;
+}
+
+.card {
+	width: 400px;
+	max-width: 500px;
+	margin-top: 80px;
+}
+
+.finish_card {
+	border: unset;
+	width: 250px;
+	margin-left: auto;
+	margin-right: auto;
+}
+
+#eyes1, #eyes2 {
+	width: 18px;
+	position: absolute;
+	top: 290px;
+	right: 35px;
+}
+
+a {
+	color: #d1b101;
+	text-decoration: none;
+}
+
+#verify {
+	background-image: none;
+}
+/* Pad */
+@media(max-width:1024px) {
+	body {
+		/*		background-image: url(/images/FREONTEND/bg.jpg);
+		background-position: 0% 30%;*/
+	}
+
+	.card {
+		margin-top: 100px;
+	}
+}
+
+/* Phone */
+@media(max-width:450px) {
+	body {
+		/*		background-size: 100%;
+		background-position: 0% 0%;
+		background-repeat: no-repeat;*/
+	}
+
+	.logo {
+		margin: 100px 0 50px 0;
+	}
+
+	#eyes1, #eyes2 {
+		top: 320px;
+	}
+
+	.card {
+		width: unset;
+		margin-top: 20px;
+		/*		background-color: unset;
+		border: unset;*/
+	}
+
+	/* 忘記密碼頁面 */
+	#forget .card {
+		margin-top: 150px;
+	}
+
+	/* 公司完成申請頁面 */
+	.finish_card {
+		width: unset;
+		background-color: #fff;
+		border: 1px solid rgba(0,0,0,.125);
+		border-radius: 0.25rem;
+		padding: 25px 20px;
+	}
+}
+
+/* Phone Long*/
+@media screen and (max-width:450px) and (min-height:740px) {
+	body {
+		background-size: 140%;
+		background-position: 0% 0%;
+	}
+
+	.card {
+		margin-top: 50px;
+	}
+}

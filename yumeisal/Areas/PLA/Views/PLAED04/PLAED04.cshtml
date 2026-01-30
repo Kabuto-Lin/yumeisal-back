@@ -1,0 +1,438 @@
+﻿
+@{
+    ViewBag.Title = "首頁看板維護";
+    Layout = "~/Views/Shared/_MLayout.cshtml";
+}
+
+<!-- 按鈕 Panel panelMaster ------------------------------------------>
+
+@section RightNavBtn{
+    <div class="btn-section col-3 col-md-2 col-xl-1" ng-show="isBtnShow(&#x27;insert&#x27;) && !isBtnShow(&#x27;save&#x27;)">
+        <button class="btn btn-main" id="btnIns" ng-click="doInsert($event)" ng-disabled="!isBtnShow(&#x27;insert&#x27;)" title="&#x65B0;&#x589E;" type="button"><i class="fa-solid fa-plus"></i><span class="d-none d-md-inline">新增</span></button>
+    </div>
+    <div class="btn-section col-3 col-md-2 col-xl-1" ng-show="isBtnShow(&#x27;save&#x27;)">
+        <button class="btn btn-main" id="btnSave" ng-click="doSave()" ng-disabled="!isBtnShow(&#x27;save&#x27;)" title="&#x5B58;&#x6A94;" type="button"><i class="fa-regular fa-floppy-disk"></i><span class="d-none d-md-inline">存檔</span></button>
+        <span class="unsave-dot" ng-show="masterForm.$dirty"></span>
+    </div>
+    <div class="btn-section col-3 col-md-2 col-xl-1" ng-show="isBtnShow(&#x27;delete&#x27;)">
+        <button class="btn btn-main" id="btnDel" ng-click="doDelete($event)" ng-disabled="!isBtnShow(&#x27;delete&#x27;)" title="&#x522A;&#x9664;" type="button"><i class="fa-regular fa-trash-can"></i><span class="d-none d-md-inline">刪除</span></button>
+    </div>
+    <div class="btn-section col-3 col-md-2 col-xl-1" >
+        <button class="btn btn-main" id="btnSearch" ng-click="doShowSearchModal($event)" ng-disabled="" title="&#x67E5;&#x8A62;" type="button"><i class="fa-solid fa-magnifying-glass"></i><span class="d-none d-md-inline">查詢</span></button>
+    </div>
+}
+
+
+<!-- 主檔的Edit Panel panelMaster ------------------------------------------>
+@section panelMaster {
+    <form name="masterForm" class="form-horizontal" role="form" novalidate autocomplete="off">
+        <div class="form-group row">
+            <label for="txtBDATE" class="col-xs-6 col-sm-2 col-md-1 control-label" ng-class="isRequiredClass('BANNER_BDATE')">
+                <span>
+                    <i class="glyphicon glyphicon-warning-sign error-icon" ng-show="masterForm.txtBDATE.$error.required" data-toggle="tooltip" data-placement="right"></i>
+                </span>
+                起始日期
+            </label>
+            <div class="col-xs-6 col-sm-2 col-md-2">
+                <input name="txtBDATE" id="txtBDATE" type="text" class="form-control datepicker" ng-model="editRow.BANNER_BDATE" only-date required>
+                <div class="invalid-feedback">        </div>
+
+            </div>
+
+            <label for="txtEDATE" class="col-xs-6 col-sm-2 col-md-1 control-label" ng-class="isRequiredClass('BANNER_EDATE')">
+                <span>
+                    <i class="glyphicon glyphicon-warning-sign error-icon" ng-show="masterForm.txtEDATE.$error.required" data-toggle="tooltip" data-placement="right"></i>
+                </span>
+                結束日期
+            </label>
+            <div class="col-xs-6 col-sm-2 col-md-2">
+                <input name="txtEDATE" id="txtEDATE" type="text" class="form-control datepicker" ng-model="editRow.BANNER_EDATE" only-date required>
+                <div class="invalid-feedback">   </div>
+
+            </div>
+
+
+            <label for="txtIS_ON" class="col-xs-6 col-sm-2 col-md-1 control-label" ng-class="isRequiredClass('IS_ON')">
+                <span>
+                    <i class="glyphicon glyphicon-warning-sign error-icon" ng-show="masterForm.txtIS_ON.$error.required" data-toggle="tooltip" data-placement="right"></i>
+                </span>
+                是否上架
+            </label>
+            <div class="col-xs-6 col-sm-2 col-md-2">
+                <select name="txtIS_ON" id="txtIS_ON" class="form-control" ng-model="editRow.IS_ON" ng-options="D.KEY as D.DESC for D in opData.N_ISON" required>
+                    @*<option value=""></option>*@
+                </select>
+                <div class="invalid-feedback">        </div>
+
+            </div>
+        </div>
+
+        <div class="form-group row">
+            <label for="txtIMG" class="col-xs-6 col-sm-2 col-md-1 control-label" ng-class="isRequiredClass('BANNER_IMG')">圖片</label>
+            <div class="col-xs-6 col-sm-4 col-md-4">
+                <input name="txtIMG" id="txtIMG" type="text" class="form-control " ng-model="editRow.BANNER_IMG" ng-disabled="isReadOnly('BANNER_IMG')" readonly required>
+                <div class="invalid-feedback">       請上傳圖片      </div>
+
+                <input id="UploadFilebtn" name="stxFILENAME1" type="file" file-model="d_FILENAME1" class="form-control input-file" />
+
+                <button id="btnUpd_D1" class="btn btn-primary" style="display:inline;" ng-click="exeMasterUpload()" autofocus="autofocus">匯入</button>
+                <span>圖片建議尺寸：1920*600</span>
+            </div>
+           
+        </div>
+        <div class="form-group row">
+             <label for="txtIMG" class="col-xs-6 col-sm-2  col-md-1 control-label" ng-class="isRequiredClass('BANNER_IMG')">圖檔預覽</label>
+            <div class="col-xs-12 col-sm-10 col-md-4">
+                <img id="UploadFileImg" class="col-xs-12 w-100" src="#" />
+            </div>
+        </div>
+        <div class="form-group row">
+            <label for="txtNA" class="col-xs-6  col-sm-2 col-md-1 control-label" ng-class="isRequiredClass('BANNER_NA')">
+                <span>
+                    <i class="glyphicon glyphicon-warning-sign error-icon" ng-show="masterForm.txtNA.$error.required" data-toggle="tooltip" data-placement="right"></i>
+                </span>
+                名稱
+            </label>
+            <div class="col-xs-12  col-sm-10 col-md-8">
+                <input name="txtNA" id="txtNA" type="text" class="form-control " ng-model="editRow.BANNER_NA" max-length="50" required>
+                <div class="invalid-feedback">     </div>
+            </div>
+        </div>
+
+       @* <div class="form-group row">
+            <label for="txtURL" class="col-xs-6  col-sm-2 col-md-1 control-label" ng-class="isRequiredClass('BANNER_URL')">
+                <span>
+                    <i class="glyphicon glyphicon-warning-sign error-icon" ng-show="masterForm.txtURL.$error.required" data-toggle="tooltip" data-placement="right"></i>
+                </span>
+                相關連結
+            </label>
+            <div class="col-xs-12  col-sm-10 col-md-8">
+                <input name="txtURL" id="txtURL" type="text" class="form-control " ng-model="editRow.BANNER_URL" max-length="150" required>
+                <div class="invalid-feedback">     </div>
+            </div>
+        </div>*@
+
+
+        @*<div class="form-group row">
+            <label for="txtCONTENT" class="col-xs-6 col-sm-2 col-md-1 control-label" ng-class="isRequiredClass('BANNER_CONTENT')">
+                <span>
+                    <i class="glyphicon glyphicon-warning-sign error-icon" ng-show="masterForm.txtCONTENT.$error.required" data-toggle="tooltip" data-placement="right"></i>
+                </span>
+                內容
+            </label>
+            <div class="col-xs-12 col-sm-10  col-md-8">
+                 <textarea name="txtCONTENT" id="txtCONTENT" style="width:400px;height:150px;" class="form-control" ng-model="editRow.NEWS_CONTENT" ck-editor></textarea>
+                <textarea name="txtCONTENT" id="txtCONTENT" rows="3" class="form-control" ng-model="editRow.BANNER_CONTENT" ></textarea>
+                <div class="invalid-feedback">        </div>
+            </div>
+        </div>*@
+    </form>
+}
+
+
+<!-- 查詢的Search Panel panelSearch ------------------------------------------>
+@section panelSearch {
+    <form name="searchForm" class="form-horizontal" role="form" autocomplete="off">
+        <div class="form-group">
+            <label for="txtDATE_S" class="col-xs-4 control-label">發佈日期</label>
+            <div class="col-xs-4">
+                <input name="txtDATE_S" id="txtDATE_S" type="text" class="form-control datepicker" ng-model="searchData.BANNER_DATE" max-length="10">
+            </div>
+        </div>
+        <div class="form-group">
+            <label for="txtNA_S" class="col-xs-4 control-label">BANNER名稱</label>
+            <div class="col-xs-4">
+                <input name="txtNA_S" id="txtNA_S" type="text" class="form-control " ng-model="searchData.BANNER_NA">
+            </div>
+        </div>
+        <div class="form-group">
+            <label for="txtIS_ON_S" class="col-xs-4 control-label">是否上架</label>
+            <div class="col-xs-4">
+                <select name="txtIS_ON_S" id="txtIS_ON_S" class="form-control" ng-model="searchData.IS_ON" ng-options="D.KEY as D.DESC for D in opData.N_ISON">
+                    <option value=""></option>
+                </select>
+            </div>
+        </div>
+    </form>
+}
+
+
+
+@section Scripts {
+    <script src="~/lib/ckeditor/ckeditor.js"></script>
+    <script src="~/lib/ckeditor/config.js"></script>
+    <script type="text/javascript">
+        var myApp = angular.module('myApp', ['ngGrid', 'ksijs']);
+        //controller
+        myApp.controller('MCtrl', ['$scope', '$window', 'ksiEnum', 'ksiLib', '$compile', '$filter',
+            function ($scope, $window, Enum, myLib, $compile, $filter) {
+                //程式代碼
+                $scope.progNo = 'PLAED04';
+                //--初始化initializing ----取得程式初始設定，放入Master物件(傳入參數)//Resource.action([parameters], [success], [error])
+                myLib.init($scope, myLib);
+
+                //定義Grid欄位內容(放在後面init)
+                $scope.gridMaster.columnDefs = [];
+                $scope.gridMaster.columnDefs.push({ field: 'BANNER_DATE', displayName: '發佈日期', width: '100px', pinnable: true, cellTemplate: getCellTemplate_Date_lbl() });
+                $scope.gridMaster.columnDefs.push({ field: 'BANNER_NA', displayName: '名稱', width: '200px', pinnable: true });
+                $scope.gridMaster.columnDefs.push({ field: 'BANNER_CONTENT', displayName: '內容', width: '200px', pinnable: true, cellTemplate: "<div class=\"ngCellText\"  ng-click=\"row.toggleSelected($event)\" ><span ng-cell-text=\"\" class=\"ng-binding\" style=\"cursor: default;\" ng-bind-html=\"htmlToPlaintext(\COL_FIELD\)\" ></span></div>" });
+                $scope.gridMaster.columnDefs.push({ field: 'BANNER_BDATE', displayName: '起始日期', width: '100px', pinnable: true, cellTemplate: getCellTemplate_Date_lbl() });
+                $scope.gridMaster.columnDefs.push({ field: 'BANNER_EDATE', displayName: '結束日期', width: '100px', pinnable: true, cellTemplate: getCellTemplate_Date_lbl() });
+                $scope.gridMaster.columnDefs.push({ field: 'BANNER_IMG', displayName: '圖片', width: '200px', pinnable: true });
+                $scope.gridMaster.columnDefs.push({ field: 'IS_EXPIRED', displayName: '是否過期', width: '100px', pinnable: true });
+                $scope.gridMaster.columnDefs.push({ field: 'IS_ON_2', displayName: '是否上架', width: '100px', pinnable: true });
+                $scope.gridMaster.columnDefs.push({ field: 'CRT_NO', displayName: '建檔者代碼', width: '100px', pinnable: true });
+                $scope.gridMaster.columnDefs.push({ field: 'CRT_DATE1', displayName: '建檔日期', width: '200px', pinnable: true, cellTemplate: getCellTemplate_DateTime_lbl() });
+                $scope.gridMaster.columnDefs.push({ field: 'UPD_NO', displayName: '異動者代碼', width: '100px', pinnable: true });
+                $scope.gridMaster.columnDefs.push({ field: 'UPD_DATE1', displayName: '異動日期', width: '200px', pinnable: true, cellTemplate: getCellTemplate_DateTime_lbl() });
+
+
+                //HTML標籤轉為文字
+                $scope.htmlToPlaintext = function (value) {
+                    return value ? String(value).replace(/<[^>]*>/gm, '') : '';
+                }
+                //開啟Ckeditor
+                $scope.$on('scrolled', function (e, a_arg) {
+                    var editor = CKEDITOR.instances.txtCONTENT;
+                    if (editor) {
+                        editor.destroy(true);
+                    }
+                    CKEDITOR.replace('txtCONTENT');
+                });
+                //定義事件----------------------------------------
+                //--初始後事件 inited----------------------------
+                $scope.$on('inited', function (e, a_arg) {
+                    //預設為全不選
+                    $scope.displayRow.chk = "全選";
+                    $scope.displayRow.className = "glyphicon-check";
+
+                });
+
+
+                //--存檔前事件 posting----------------------------
+                $scope.$on('posting', function (e, a_arg) {
+
+                    if (a_arg.status == Enum.status.insert) {
+                        //  $window.alert('來自新增 ');
+                    }
+                    else if (a_arg.status == Enum.status.edit) {
+                        // $window.alert('來自修改 ');
+
+                    }
+                });
+
+                //--存檔後事件----------------------------------------
+                $scope.$on('posted', function (e, a_arg) {
+                    $("#UploadFilebtn").val("");/*上傳文字清空*/
+                    $scope.d_FILENAME1 = null;
+                    $scope.editRow.Fname = null;
+                    $scope.editRow.TMP = null;/*將TMP清空*/
+                    $scope.doSearch();/*重整頁面*/
+                    if (a_arg.status == Enum.status.insert) {
+                        //  $window.alert('來自新增 ');
+                    }
+                    else if (a_arg.status == Enum.status.edit) {
+                        //  $window.alert('來自修改 ');
+                    }
+                });
+
+                //--新增後事件 detailInserted-----------------------------------------
+                $scope.$on('inserted', function (e, a_arg) {
+                    $scope.editRow.BANNER_DATE = $filter('date')(new Date(), 'yyyy-MM-dd');
+                    $scope.editRow.IS_ON = "0";
+                    //$scope.editRow.NEWS_KIND = "01";
+
+                    $("#UploadFilebtn").val("");/*上傳文字清空*/
+                    $scope.d_FILENAME1 = null;
+                    $scope.editRow.Fname = null;
+                    $scope.editRow.TMP = null;/*將TMP清空*/
+                    $('#UploadFileImg').hide();/*將預覽圖片隱藏*/
+                });
+
+                $scope.$on("quModaling", function (e, a_arg, a_gridRow) {
+                    ////設定查詢子視窗屬性及預設參數
+                })
+                //--QuModal查詢子視窗回傳資料事件 quModalCallbacked ----------------------------------------
+                $scope.$on("quModalCallbacked", function (e, a_arg) {
+                })
+
+                //Grid Cell欄位值改變
+                $scope.$on('cellChanged', function (e, a_arg) {
+                    //取得row
+                    var l_row = a_arg.oldRow;
+                    //Grid Cell檢查資料
+                });
+
+
+
+                //--開始執行列印 printing ----------------------------------------
+                $scope.$on("printing", function (e, a_arg) {
+
+                    // a_arg.isConfirm = true;//加入是否[確認列印成功?]詢問訊息
+                });
+
+                //--開始執行列印 printing ----------------------------------------
+                $scope.$on("printed", function (e, a_arg) {
+                    $scope.searchData.PRINTTYPE = '1';
+                    // a_arg.isConfirm = true;//加入是否[確認列印成功?]詢問訊息
+
+                    if ($scope.details.length > 0) {
+                        $scope.doRefreshDetail($scope.masterDelta.oldRow);
+                    }
+                });
+
+                //--主檔圖片上傳事件
+                $scope.exeMasterUpload = function () {
+                    if ($scope.d_FILENAME1 != null) {
+                        var GetName = $scope.d_FILENAME1.name.split('_');
+                        if (GetName.length > 1) {
+                            swal("檔案名稱不能包含'_'");
+                            return;
+                        } else if ($scope.d_FILENAME1.size > 4096000) {
+                            swal("檔案大小不得超過MB！");
+                            return;
+                        }
+                        else {
+                            var f = $scope.d_FILENAME1;
+                            var re = /\.(jpg|jpeg|bmp|png)$/i;
+                            if (!re.test(f.name)) {
+                                alert("只允許上傳jpg、jpeg、bmp或png格式 !")
+                            }
+                            else {
+                                //d_FILENAME1
+                                $scope.editRow.Fname = f.name; //顯示在匯入後欄位名稱
+                                $scope.editRow.BANNER_IMG = f.name;
+                                $scope.editRow.d_FILENAME1 = f.name;
+
+                                $scope.doMasterUpload();
+                                $scope.masterForm.$setDirty();
+                            }
+                        }
+                    }
+                    else {
+                        swal("請先選擇檔案上傳");
+                        return;
+                    }
+                };
+                //--上傳前事件 masteruploading----------------------------------
+                $scope.$on("masteruploading", function (e, a_arg) {
+                    //主檔傳入檔名
+
+                    a_arg.files.push($scope.d_FILENAME1);
+                    //明細傳入檔名
+
+                });
+
+
+                // --主檔/明細圖片取得上傳結果
+                $scope.$on("masteruploaded", function (e, a_arg) {
+                    $scope.editRow.TMP = null;
+                    //主檔圖片傳入TMP
+                    if ($scope.d_FILENAME1 != null) {
+                        $scope.editRow.TMP = a_arg.files.data[0];
+                        //AGRNED01new_原檔名
+                        $scope.editRow.BANNER_IMG = "IMG_PLAED04PIC_" + $scope.editRow.Fname;
+                    }
+                    //明細圖片傳入TMP
+
+                })
+
+                //讀取檔案路徑
+                $scope.$on("scrolled", function (e, a_arg) {
+                    if ($scope.editRow['BANNER_IMG']) {
+                        var GetName = $scope.editRow.BANNER_IMG.split('_');
+                        $scope.ImageSrc = "/images/PLAED04/" + $scope.editRow.BANNER_ID + "/" + $scope.editRow.BANNER_IMG;
+                        console.log($scope.ImageSrc);
+                        $("#UploadFileImg").attr("src", $scope.ImageSrc);
+                    }
+                    else {
+                        $("#UploadFileImg").attr("src", "");
+                    }
+
+                })
+
+                //預覽圖片函式
+                $("#UploadFilebtn").change(function () {
+                    readURL(this);
+                    $('#UploadFileImg').show();
+                });
+
+                //--存檔前事件----------------------------------------
+                $scope.$on('posting', function (e, a_arg) {
+
+                    if ($scope.editRow.TMP == null) {
+                        $scope.editRow.TMP = null;
+                    }
+                    //圖片匯入檢查
+                    if ($scope.editRow.BANNER_IMG != "" && $scope.editRow.BANNER_IMG != null) {
+                        var GetName = $scope.editRow.BANNER_IMG.split('_');
+                        if (isEmpty($scope.editRow.d_FILENAME1) || isNull($scope.editRow.d_FILENAME1)) {
+                            $scope.editRow.TMP = null;
+                            //GetName[2]
+                        }
+                        if ($scope.d_FILENAME1 != undefined && ($scope.editRow.d_FILENAME1 != GetName[2])) {
+                            console.log('沒匯入')
+                            a_arg.cancel = true;
+                            swal("選擇檔案後，尚未匯入");
+                            return;
+                        }
+                    }
+                    var newCONTENT = CKEDITOR.instances.txtCONTENT.getData();
+                    if (newCONTENT != "") {
+                        $scope.editRow.BANNER_CONTENT = newCONTENT;
+                        console.log('newCONTENT', newCONTENT.length)
+                    } else {
+                        a_arg.cancel = true;
+                        swal("內容尚未輸入，請輸入內容");
+                        return;
+                    }
+                });
+
+                //--存檔後事件----------------------------------------
+                $scope.$on('posted', function (e, a_arg) {
+                    $("#UploadFilebtn").val("");/*上傳文字清空*/
+                    $scope.d_FILENAME1 = null;
+                    $scope.editRow.Fname = null;
+                    $scope.editRow.TMP = null;/*將TMP清空*/
+                    $scope.doSearch();/*重整頁面*/
+                });
+
+                //--刪除前事件 deleting ----------------------------------------
+                $scope.$on('deleting', function (e, a_arg) {
+                    //欄位值的檢查
+                    a_arg.message = '';
+                    a_arg.async = true;
+                    swal({
+                        title: "您確定要刪除此筆資料嗎？",
+                        text: "",
+                        type: "info",
+                        showCancelButton: true,
+                        confirmButtonText: '確定',
+                        cancelButtonText: "取消"
+                    }).then(function () {
+                        a_arg.defer.resolve();
+                    })
+                });
+
+                //--刪除前事件 刪除完回列表 ----------------------------------------
+                $scope.$on('deleted', function (e, a_arg) {
+                    //欄位值的檢查
+                    //$window.alert('來自刪除 ');
+                    $scope.doSearch();/*重整頁面*/
+
+                });
+            }]);//end of controller
+
+        //預覽圖片函式
+        function readURL(input) {
+            if (input.files && input.files[0]) {
+                var reader = new FileReader();
+                reader.onload = function (e) {
+                    $('#UploadFileImg').attr('src', e.target.result);
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+    </script>
+}
+

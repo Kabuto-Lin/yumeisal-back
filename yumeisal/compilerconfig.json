@@ -1,0 +1,22 @@
+﻿[
+  {
+    "outputFile": "wwwroot/css/Login.css",
+    "inputFile": "wwwroot/scss/Login.scss"
+  },
+  {
+    "outputFile": "wwwroot/css/Index.css",
+    "inputFile": "wwwroot/scss/Index.scss"
+  },
+  {
+    "outputFile": "wwwroot/css/Site.css",
+    "inputFile": "wwwroot/scss/Site.scss"
+  },
+  {
+    "outputFile": "wwwroot/css/Forget.css",
+    "inputFile": "wwwroot/scss/Forget.scss"
+  },
+  {
+    "outputFile": "wwwroot/css/Site_ui-select.css",
+    "inputFile": "wwwroot/scss/Site_ui-select.scss"
+  }
+]

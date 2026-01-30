@@ -1,0 +1,61 @@
+/* 統一RWD寬度 */
+
+.member{
+    max-width: 550px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* 功能選項 */
+.member_option a{
+    background-color: #F2F2F2;
+    text-decoration: none;
+    color: #000;
+    margin: 20px 0px;
+    padding: 20px 25px;
+    font-size: 1.2rem;
+    border-radius: 0.3rem;
+    transition-duration:0.2s;
+    transition-timing-function:cubic-bezier(0.42, 0, 0.58, 1);
+}
+.member_option a:hover{
+    transform: scale(1.05);
+    box-shadow: #9c9c9c 2px 2px 5px;
+    cursor: pointer; 
+}
+
+.member_option i{
+    font-size: 1.5rem;
+    color: #7B9414;
+    margin-right: 25px;
+}
+/*密碼眼睛*/
+#eyes1, #eyes2 {
+    position: absolute;
+    width: 18px;
+    top: 43px;
+    right: 12px;
+}
+/*分店建立*/
+.success {
+    color: #7B9414;
+}
+.border-bottom {
+    border-bottom: 1px dashed #dee2e6 !important;
+}
+
+.form-check-input:checked {
+    background-color: #7B9414;
+    border-color: #7B9414;
+}
+
+.form-check-input:focus {
+    outline: 0;
+    box-shadow: 0 0 0 0.25rem rgb(123,148,20,0.2);
+}
+@media screen and (max-width:576px) {
+    .download {
+        width: 100%;
+        margin-top: 8px;
+    }
+}

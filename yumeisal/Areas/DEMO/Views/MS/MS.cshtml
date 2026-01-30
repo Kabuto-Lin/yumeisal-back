@@ -1,0 +1,218 @@
+﻿@{
+    ViewBag.Title = "MS";
+    Layout = "~/Views/Shared/_MSLayout.cshtml";
+}
+
+<h2>MS</h2>
+
+<!-- 主檔的Edit Panel panelMaster ------------------------------------------>
+@section panelMaster {
+    <form name="masterForm" class="form-horizontal" role="form">
+        <div class="row form-group">
+            <div class="col-md-2 control-title">
+                <label for="txtID" class="control-label" ng-class="isRequiredClass('ID')">
+                    <span class="error-block">
+                        <i class="fa-solid fa-triangle-exclamation error-icon" ng-show="masterForm.txtID.$error.required" data-bs-toggle="tooltip" data-bs-placement="right" title="【編號】不可空白!"></i>
+                    </span>
+                    編號
+                </label>
+            </div>
+            <div class="col-md-4">
+                <input name="txtID" id="txtID" type="text" class="form-control " ng-model="editRow.ID" ng-required="isRequired('ID')" ng-disabled="isReadOnly('ID')">
+            </div>
+        </div>
+        <div class="row form-group">
+            <div class="col-md-2 control-title">
+                <label for="txtNAME" class="control-label" ng-class="isRequiredClass('NAME')">
+                    <span class="error-block">
+                        <i class="fa-solid fa-triangle-exclamation error-icon" ng-show="masterForm.txtNAME.$error.required" data-bs-toggle="tooltip" data-bs-placement="right" title="【姓名】不可空白!"></i>
+                    </span>
+                    姓名
+                </label>
+            </div>
+            <div class="col-md-4">
+                <input name="txtNAME" id="txtNAME" type="text" class="form-control " ng-model="editRow.NAME" ng-required="isRequired('NAME')" ng-disabled="isReadOnly('NAME')" max-length="10">
+            </div>
+        </div>
+        <div class="row form-group">
+            <div class="col-md-2 control-title">
+                <label for="rdoSEX" class="control-label" ng-class="isRequiredClass('SEX')">
+                    <span class="error-block">
+                        <i class="fa-solid fa-triangle-exclamation error-icon" ng-show="masterForm.rdoSEX.$error.required" data-bs-toggle="tooltip" data-bs-placement="right" title="【性別】不可空白!"></i>
+                    </span>
+                    性別
+                </label>
+            </div>
+            <div class="col-md-4">
+                <label class="radio-inline">
+                    <input name="rdoSEX" type="radio" ng-model="editRow.SEX" ng-required="isRequired('SEX')" ng-disabled="isReadOnly('SEX')" value="1">男
+                </label>
+                <label class="radio-inline">
+                    <input name="rdoSEX" type="radio" ng-model="editRow.SEX" ng-required="isRequired('SEX')" ng-disabled="isReadOnly('SEX')" value="0">女
+                </label>
+            </div>
+        </div>
+    </form>
+}
+
+
+
+<!-- 查詢的Search Panel panelSearch ------------------------------------------>
+@section panelSearch {
+    <form name="searchForm" class="form-horizontal" role="form">
+        <div class="row form-group">
+            <label for="txtNAME_S" class="col-md-4 control-label">名稱</label>
+            <div class="col-md-4">
+                <input name="txtNAME_S" id="txtNAME_S" type="text" class="form-control " ng-model="searchData.NAME" max-length="10">
+            </div>
+        </div>
+        <div class="row form-group">
+            <label for="rdoSEX_S" class="col-md-4 control-label">性別</label>
+            <div class="col-md-4">
+                <label class="radio-inline">
+                    <input name="rdoSEX_S" type="radio" ng-model="searchData.SEX" value="1">男
+                </label>
+                <label class="radio-inline">
+                    <input name="rdoSEX_S" type="radio" ng-model="searchData.SEX" value="0">女
+                </label>
+            </div>
+        </div>
+    </form>
+}
+
+
+
+@section Scripts {
+    <script type="text/javascript">
+        var myApp = angular.module('myApp', ['ngSanitize', 'ui.select', 'ngGrid', 'ksijs']);
+
+        //controller
+        myApp.controller('MCtrl', ['$scope', '$window', 'ksiEnum', 'ksiLib', '$compile', '$filter',
+            function ($scope, $window, Enum, myLib, $compile, $filter) {
+                //程式代碼
+                $scope.progNo = 'MS';
+                //--初始化initializing ----取得程式初始設定，放入Master物件(傳入參數)//Resource.action([parameters], [success], [error])
+                myLib.init($scope, myLib);
+
+                //定義Grid欄位內容(放在後面init)
+                $scope.gridMaster.columnDefs = [];
+                $scope.gridMaster.columnDefs.push({ field: 'ID', displayName: '代碼', width: '100px', pinnable: true });
+                $scope.gridMaster.columnDefs.push({ field: 'NAME', displayName: '名稱', width: '300px', pinnable: true });
+                $scope.gridMaster.columnDefs.push({ field: 'SEX', displayName: '性別 ', width: '100px', pinnable: true });
+
+                //定義事件----------------------------------------
+                //--初始後事件 inited----------------------------
+                $scope.$on('inited', function (e, a_arg) {
+                });
+
+                //--存檔前事件 posting----------------------------
+                $scope.$on('posting', function (e, a_arg) {
+                    if (a_arg.status == Enum.status.insert) {
+                        //  $window.alert('來自新增 ');
+                    }
+                    else if (a_arg.status == Enum.status.edit) {
+                        // $window.alert('來自修改 ');
+                    }
+                });
+
+                //--存檔後事件----------------------------------------
+                $scope.$on('posted', function (e, a_arg) {
+                    if (a_arg.status == Enum.status.insert) {
+                        //  $window.alert('來自新增 ');
+                    }
+                    else if (a_arg.status == Enum.status.edit) {
+                        //  $window.alert('來自修改 ');
+                    }
+                });
+
+                //--新增後事件 detailInserted-----------------------------------------
+                $scope.$on('inserted', function (e, a_arg) {
+
+                });
+
+                $scope.$on("quModaling", function (e, a_arg, a_gridRow) {
+                    ////設定查詢子視窗屬性及預設參數
+                })
+                //--QuModal查詢子視窗回傳資料事件 quModalCallbacked ----------------------------------------
+                $scope.$on("quModalCallbacked", function (e, a_arg) {
+                })
+
+                //Grid Cell欄位值改變
+                $scope.$on('cellChanged', function (e, a_arg) {
+                    //取得row
+                    var l_row = a_arg.oldRow;
+                    //Grid Cell檢查資料
+                });
+
+
+                //--Grid Row判斷是否唯讀事件--------------------------------------
+                //--依Detail Row之資料內容，以鎖定某些欄位為唯讀
+                $scope.$on("isReadOnly_D", function (e, a_arg) {
+                    //來自第1個GridDetail
+                    if (a_arg.index == 0) {
+
+                    }
+                })
+
+                //--明細[複製前]事件 detailCopying --------------------------------------
+                $scope.$on("detailCopying", function (e, a_arg) {
+                    //來自第1個GridDetail
+                    if (a_arg.index == 0) {
+                        //當code_no為'02'時，欄位PARA_CODE，PARA_CHR1唯讀
+
+                    }
+                })
+
+                //--明細[複製後]事件 detailCopyed --------------------------------------
+                $scope.$on("detailCopyed", function (e, a_arg) {
+                    //來自第1個GridDetail
+                    if (a_arg.index == 0) {
+
+                    }
+                })
+
+
+                //--[明細新增前]事件 detailInserting --------------------------------------
+                $scope.$on("detailInserting", function (e, a_arg) {
+                    //來自第1個GridDetail
+                    if (a_arg.index == 0) {
+
+                    }
+                })
+
+                //--[明細刪除前]事件 detailInserting --------------------------------------
+                $scope.$on("detailDeleting", function (e, a_arg) {
+                    //來自第1個GridDetail
+                    if (a_arg.index == 0) {
+                        //當狀態為編輯時，明細不可刪除
+
+                    }
+                })
+
+                //--[明細刪除後]事件 detailDeleted --------------------------------------
+                $scope.$on("detailDeleted", function (e, a_arg) {
+                    //來自第1個GridDetail
+                    if (a_arg.index == 0) {
+                        alert('明細已刪除！')
+                    }
+                })
+
+                //--開始執行列印 printing ----------------------------------------
+                $scope.$on("printing", function (e, a_arg) {
+
+                    // a_arg.isConfirm = true;//加入是否[確認列印成功?]詢問訊息
+                });
+
+                //--開始執行列印 printing ----------------------------------------
+                $scope.$on("printed", function (e, a_arg) {
+                    $scope.searchData.PRINTTYPE = '1';
+                    // a_arg.isConfirm = true;//加入是否[確認列印成功?]詢問訊息
+
+                    if ($scope.details.length > 0) {
+                        $scope.doRefreshDetail($scope.masterDelta.oldRow);
+                    }
+                });
+            }]);//end of controller
+    </script>
+}
+

@@ -1,0 +1,765 @@
+﻿@import "_config.scss";
+
+body, html {
+    height: 100%;
+}
+
+iframe {
+    body, html {
+        height: auto;
+    }
+}
+
+/* 上方navbar */
+.navbar {
+    margin-bottom: 0px;
+}
+
+.navbar-toggle {
+    z-index: 999;
+    margin-top: 3px;
+    margin-bottom: 0px;
+}
+
+/* 選單第2階 */
+.list-unstyled li > ul > li, .list-unstyled li > ul > li > ul > li {
+    margin-left: 8px;
+    padding-top: 2px;
+    padding-bottom: 2px;
+}
+
+/* 選單第3階 */
+.list-unstyled li > ul > li > ul > li {
+    margin-left: 25px;
+}
+
+#bodyContent {
+    height: calc(100% - 60px);
+    margin-top: 60px;
+    overflow: hidden;
+    padding-left: 0;
+    transition-delay: 0.2s;
+
+    & iframe {
+        height: 100%;
+        width: 100%;
+    }
+}
+.hc-nav-open {
+    @media(min-width:768px) {
+        #bodyContent {
+            padding-left: 320px;
+        }
+    }
+}
+
+
+.menu-search {
+    -webkit-border-radius: 14px;
+    -moz-border-radius: 14px;
+    border-radius: 14px;
+    height: 22px;
+    margin-top: 2px;
+    margin-bottom: 2px;
+    margin-right: 0px;
+    width: 190px;
+}
+
+.msg {
+    overflow: hidden;
+    height: 30px;
+    color: $msgColor;
+    /*color: #ffd586;*/
+    text-shadow: 0.1px 0.1px 1px #000;
+    cursor: pointer;
+    font-size: 18px;
+}
+
+#msgModal {
+    height: calc(100% - 60px);
+    margin-top: 60px;
+}
+
+.menu-r > ul > li {
+    padding-left: 0px;
+    padding-right: 0px;
+}
+
+#btnPinMenu > strong > .pinned {
+    -moz-transform: rotate(-42deg);
+    -webkit-transform: rotate(-42deg);
+    -o-transform: rotate(-42deg);
+    -ms-transform: rotate(-42deg);
+    transform: rotate(-42deg);
+}
+
+a.list-group-item:hover, a.list-group-item:focus {
+    color: #3a87ad;
+    background-color: #c4e3f3;
+}
+
+.list-group-item {
+    padding: 2px 10px;
+}
+
+.ks-nav {
+    & {
+        @include navbarBackground;
+        background-repeat: no-repeat;
+        text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.3);
+        box-shadow: 0px 2px 2px rgba(20%,20%,40%,0.18);
+        min-height: 20px;
+        height: 60px;
+        color: #dddddd;
+        /*border-color: #c1c1c1;*/
+        border-width: 0 0 0.5px 0;
+        z-index: 10000;
+    }
+
+    .container-fluid, .navbar-header {
+        height: 100%;
+        line-height: 100%;
+    }
+
+    .navbar-nav > li {
+        padding-top: 15px;
+        padding-bottom: 15px;
+        line-height: 30px;
+        font-size: 16px;
+    }
+    /* 以下改在.navbar-nav > li控制 */
+    .navbar-nav > li > a, .navbar-nav > li > a:hover {
+        padding-top: 0px;
+        padding-bottom: 0px;
+        height: 30px;
+        line-height: 30px;
+    }
+
+    .navbar-brand {
+        padding: 0px 0px;
+    }
+
+    .navbar-brand > img {
+        padding-top: 0px;
+        padding-bottom: 0px;
+        height: 40px;
+    }
+
+    .navbar-nav > li > a {
+        color: $systemNameColor;
+    }
+
+    .nav > li > a:hover, .nav > li > a:focus {
+        background-color: transparent;
+    }
+
+    .navbar-nav > .open > a, .navbar-nav > .open > a:hover, .navbar-nav > .open > a:focus {
+        background-color: transparent;
+        color: $systemNameColorHover;
+    }
+
+    #time_Now {
+        color: $systemNameColor;
+    }
+
+    .navbar .dropdown-menu {
+        text-shadow: none;
+    }
+
+    .dropdown-menu > li > a {
+        display: block;
+        padding: .2rem 1.2rem;
+        color: #333;
+        text-decoration: none;
+
+        &:hover, &:focus {
+            color: white;
+            background-color: $themeColor;
+        }
+    }
+}
+
+#navbarTitle {
+    margin: 10px 15px 10px 55px;
+    height: 40px;
+
+    .systemName {
+        height: 40px;
+        line-height: 40px;
+        padding: 0px;
+        font-size: 20px;
+        color: $systemNameColor;
+
+        &:hover {
+            color: $systemNameColorHover;
+        }
+    }
+
+    .updateInfo {
+        position: absolute;
+        top: 23px;
+        font-size: 11px;
+        width: 100%;
+        text-align: right;
+        color: #303030;
+        font-weight: bolder;
+        padding-right: 5px;
+    }
+}
+
+/*-------------------------------*/
+/*           Wrappers            */
+/*-------------------------------*/
+#searchbar {
+    margin-left: 10px;
+    width: calc(100% - 30px);
+}
+
+.searchbar {
+    padding: 10px 0px;
+}
+
+#sidebar-wrapper {
+    height: calc(100% - 60px);
+    top: 60px;
+    z-index: 1500;
+    left: 220px;
+    width: 0;
+    margin-left: -220px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    background: $themeColor;
+    -webkit-transition: all 0.5s ease;
+    -moz-transition: all 0.5s ease;
+    -o-transition: all 0.5s ease;
+    transition: all 0.5s ease;
+    border: none;
+}
+
+#wrapper.toggled #sidebar-wrapper {
+    width: 220px;
+}
+
+#page-content-wrapper {
+    width: 100%;
+}
+
+#wrapper.toggled #page-content-wrapper {
+    position: absolute;
+    margin-right: -220px;
+}
+
+/*-------------------------------*/
+/*      hc-offcanvas-nav      */
+/*-------------------------------*/
+.ks-nav {
+    .hc-nav-trigger {
+        position: absolute;
+        top: 15px;
+        z-index: 9980;
+        width: 30px;
+        min-height: 30px;
+        margin-left: 15px;
+    }
+}
+
+$theme-blue-color: #f5f5f5;
+/*$theme-blue-color: #263238;*/
+$hc-offcanvas-nav-color-hover: #f5f5f5;
+/*漢堡條*/
+.hc-nav-trigger span, .hc-nav-trigger span::before, .hc-nav-trigger span::after {
+    background: $systemNameColor;
+}
+
+
+.hc-offcanvas-nav:not(.touch-device) a:hover {
+    background-color: $hc-offcanvas-nav-color-hover;
+    color: $navbarColor;
+}
+
+.hc-offcanvas-nav {
+    &.hc-nav-1.nav-position-left .nav-container {
+        transform: translate3d(-320px, 0, 0);
+    }
+
+    & .searchbar {
+        & i {
+            display: inline-block;
+            color: rgba(0, 0, 0, 0.3);
+            padding-left: 17px;
+        }
+
+        & input {
+            margin-left: 5px;
+            width: 188px;
+            height: 30px;
+            display: inline-block;
+        }
+    }
+
+    & .nav-container {
+        top: 60px;
+        height: calc(100% - 60px);
+        width: 320px;
+    }
+
+    & .nav-wrapper {
+        background-color: $theme-blue-color;
+    }
+
+    & ul {
+        background-color: transparent;
+        /*box-shadow: inset 0px 3px 3px rgba(0,0,0,0.5);*/
+        box-shadow: inset 0px 1px 1px rgba(0,0,0,0.5);
+    }
+
+    & ul:first-of-type:not(:first-child) > li:first-child:not(.nav-back):not(.nav-close) > a {
+        border-top: transparent;
+        /*color: rgba(0,0,0,0.3);*/
+        &:hover {
+            color: $navbarColor;
+        }
+    }
+
+    .nav-wrapper.nav-wrapper-0 > .nav-content:first-child {
+        height: 100%;
+        /*軸軌*/
+        &::-webkit-scrollbar-track {
+            -webkit-box-shadow: inset 0 0 6px rgba(0,0,0,0.3);
+        }
+        /*軸寬*/
+        &::-webkit-scrollbar {
+            width: 0px;
+        }
+        /*軸角*/
+        &::-webkit-scrollbar-thumb {
+            border-radius: 10px;
+        }
+        /*滑鼠移過時*/
+        &:hover {
+            &::-webkit-scrollbar:vertical {
+                width: 10px;
+                position: fixed;
+            }
+
+            &::-webkit-scrollbar-track {
+                -webkit-box-shadow: inset 0 0 6px rgba(0,0,0,0.3);
+            }
+
+            &::-webkit-scrollbar-thumb {
+                border-radius: 10px;
+            }
+        }
+    }
+
+    h2 {
+        color: #ffffff;
+        font-size: 24px;
+    }
+    /*框線*/
+    &.nav-levels-expand .nav-container li.level-open a,
+    &.nav-levels-none .nav-container li.level-open a,
+    a,
+    .nav-item {
+        border-bottom: none;
+    }
+
+    .nav-content {
+        height: auto;
+        height: initial;
+        max-height: none;
+    }
+    /*選項右邊留白*/
+    & li.nav-parent .nav-item {
+        padding-right: 10px;
+        color: rgba(0, 0, 0, 0.8);
+    }
+    //遮罩於小頁面時才顯示
+    @media(min-width:768px) {
+        &.disable-body.nav-open::after, & .sub-level-open::after {
+            visibility: hidden;
+        }
+    }
+    /*藍色主題*/
+    &.theme-blue {
+        /*--選單顏色--*/
+        .nav-container {
+            background-color: $theme-blue-color;
+        }
+        /*--第一層展開時--*/
+        &.nav-levels-expand .nav-container li.level-open,
+        &.nav-levels-none .nav-container li.level-open {
+            background: transparent;
+        }
+        /*--第二層--*/
+        &.nav-levels-expand .nav-container ul .nav-wrapper.nav-wrapper-1 {
+            background-color: darken($theme-blue-color,4%);
+        }
+        /*--第三層--*/
+        &.nav-levels-expand .nav-container ul .nav-wrapper.nav-wrapper-2 {
+            background-color: darken($theme-blue-color,6%);
+        }
+        /*--第四層--*/
+        &.nav-levels-expand .nav-container ul .nav-wrapper.nav-wrapper-3 {
+            background-color: darken($theme-blue-color,8%);
+        }
+        /*--第五層--*/
+        &.nav-levels-expand .nav-container ul .nav-wrapper.nav-wrapper-4 {
+            background-color: darken($theme-blue-color,10%);
+        }
+        /*--第六層--*/
+        &.nav-levels-expand .nav-container ul .nav-wrapper.nav-wrapper-5 {
+            background-color: darken($theme-blue-color,10%);
+        }
+        /*--選擇--*/
+        &.nav-levels-expand .nav-container li.level-open a:hover,
+        &.nav-levels-none .nav-container li.level-open a:hover {
+            color: $navbarColor;
+        }
+        /*--打開--*/
+        &.nav-levels-expand .nav-container li.level-open a,
+        &.nav-levels-none .nav-container li.level-open a {
+            background: transparent;
+            border: none;
+        }
+        /*--關閉--*/
+        li.nav-close a, li.nav-back a {
+            background: #2c5d8f;
+            border-top: 1px solid #295887;
+            border-bottom: 1px solid #295887;
+        }
+        /*--選項--*/
+        & a, .hc-offcanvas-nav .nav-item {
+            color: rgba(0, 0, 0, 0.3);
+
+            &:hover {
+                color: $navbarColor;
+            }
+        }
+        /*--選單icon 程式--*/
+        & .nav-icon-program {
+            color: #409eff;
+        }
+        /*--選單icon 禁止--*/
+        & .nav-icon-stop {
+            color: #f66363;
+        }
+        /*--選單icon 資料夾--*/
+        & .nav-icon-folder {
+            color: #f6da63;
+        }
+
+
+        & span.nav-next::before, & li.nav-back span::before {
+            border-top: 2px solid rgba(0, 0, 0, 0.3);
+            border-left: 2px solid rgba(0, 0, 0, 0.3);
+        }
+
+        h2 {
+            color: rgba(0, 0, 0, 0.3);
+        }
+        /*--選單捲軸--*/
+        .nav-wrapper.nav-wrapper-0 > .nav-content:first-child {
+            /*軸軌*/
+            &::-webkit-scrollbar-track {
+                background-color: rgba(255,255,255,0);
+            }
+            /*軸寬*/
+            &::-webkit-scrollbar {
+                background-color: rgba(255,255,255,0);
+            }
+            /*軸角*/
+            &::-webkit-scrollbar-thumb {
+                background-color: #0063b1;
+            }
+            /*滑鼠移過時*/
+            &:hover {
+                &::-webkit-scrollbar:vertical {
+                    background-color: #F5F5F5;
+                }
+
+                &::-webkit-scrollbar-track {
+                    background-color: #F5F5F5;
+                }
+
+                &::-webkit-scrollbar-thumb {
+                    background-color: #738595;
+                }
+            }
+        }
+        /*--查詢結果--*/
+        & .searchResult {
+            background-color: rgba(255,255,255,0.2);
+        }
+    }
+}
+
+
+/*Conetnt PlaceHolder*/
+@keyframes placeHolderShimmer-xs {
+    0% {
+        background-position: -250px 0
+    }
+
+    100% {
+        background-position: 250px 0
+    }
+}
+
+@keyframes placeHolderShimmer-sm {
+    0% {
+        background-position: -360px 0
+    }
+
+    100% {
+        background-position: 360px 0
+    }
+}
+
+@keyframes placeHolderShimmer-md {
+    0% {
+        background-position: -470px 0
+    }
+
+    100% {
+        background-position: 470px 0
+    }
+}
+
+@keyframes placeHolderShimmer-lg {
+    0% {
+        background-position: -570px 0
+    }
+
+    100% {
+        background-position: 570px 0
+    }
+}
+
+#appPlaceholder {
+    @media(max-width:767px) {
+        height: 680px;
+    }
+
+    @media(min-width:768px) {
+        height: 600px;
+    }
+
+    overflow: hidden;
+    display: none;
+}
+
+.animated-background {
+    background-size: 100% 100px;
+
+    @media(max-width:767px) {
+        animation-name: placeHolderShimmer-xs;
+        background-size: 500px 100px;
+    }
+
+    @media(min-width:768px) {
+        animation-name: placeHolderShimmer-sm;
+    }
+
+    @media(min-width:992px) {
+        animation-name: placeHolderShimmer-md;
+    }
+
+    @media(min-width:1200px) {
+        animation-name: placeHolderShimmer-lg;
+    }
+
+    animation-duration: 1s;
+    animation-fill-mode: forwards;
+    animation-iteration-count: infinite;
+    animation-timing-function: linear;
+    background: #f6f7f8;
+    background: linear-gradient(to right, #dddddd 8%, #bbbbbb 18%, #dddddd 33%);
+    height: 100%;
+    position: relative;
+}
+
+/* Every thing below this is just positioning */
+
+.background-masker {
+    background-color: $bodyBackgroundColor;
+    position: absolute;
+
+    &.header-top {
+        height: 15px;
+        width: 100%;
+    }
+
+    &.header-content {
+        top: 11px;
+        height: 40px;
+        width: calc(50% + 8px);
+        left: -4px;
+        background-color: transparent;
+        border-radius: 12px;
+        border: solid 4px $bodyBackgroundColor;
+    }
+
+    &.header-right {
+        top: 15px;
+        height: 34px;
+        width: 50%;
+        left: 50%;
+    }
+
+    &.header-bottom {
+        top: 49px;
+        height: 20px;
+        width: 100%;
+    }
+
+    &.fn-1 {
+        top: 69px;
+        height: 34px;
+        width: 10px;
+        left: 12%;
+    }
+
+    &.fn-2 {
+        top: 69px;
+        height: 34px;
+        width: 10px;
+        left: calc(24% + 10px);
+    }
+
+    &.fn-3 {
+        top: 69px;
+        height: 34px;
+        width: 10px;
+        left: calc(36% + 20px);
+    }
+
+    &.fn-4 {
+        top: 69px;
+        height: 34px;
+        width: 10px;
+        left: calc(48% + 30px);
+    }
+
+    &.fn-5 {
+        top: 69px;
+        height: 34px;
+        width: 10px;
+        left: calc(60% + 40px);
+    }
+
+    &.fn-content-1 {
+        top: 65px;
+        height: 42px;
+        width: calc(12% + 8px);
+        left: -4px;
+        background-color: transparent;
+        border-radius: 12px;
+        border: solid 4px $bodyBackgroundColor;
+    }
+
+    &.fn-content-2 {
+        top: 65px;
+        height: 42px;
+        width: calc(12% + 8px);
+        left: calc(12% + 6px);
+        background-color: transparent;
+        border-radius: 12px;
+        border: solid 4px $bodyBackgroundColor;
+    }
+
+    &.fn-content-3 {
+        top: 65px;
+        height: 42px;
+        width: calc(12% + 8px);
+        left: calc(24% + 16px);
+        background-color: transparent;
+        border-radius: 12px;
+        border: solid 4px $bodyBackgroundColor;
+    }
+
+    &.fn-content-4 {
+        top: 65px;
+        height: 42px;
+        width: calc(12% + 8px);
+        left: calc(36% + 26px);
+        background-color: transparent;
+        border-radius: 12px;
+        border: solid 4px $bodyBackgroundColor;
+    }
+
+    &.fn-content-5 {
+        top: 65px;
+        height: 42px;
+        width: calc(12% + 8px);
+        left: calc(48% + 36px);
+        background-color: transparent;
+        border-radius: 12px;
+        border: solid 4px $bodyBackgroundColor;
+    }
+
+    &.fn-content-6 {
+        top: 65px;
+        height: 42px;
+        width: calc(12% + 8px);
+        left: calc(60% + 46px);
+        background-color: transparent;
+        border-radius: 12px;
+        border: solid 4px $bodyBackgroundColor;
+    }
+
+    &.fn-right {
+        top: 69px;
+        height: 34px;
+        width: calc(28.5% - 50px);
+        left: calc(72% + 50px);
+    }
+
+    &.fn-bottom {
+        top: 103px;
+        height: 15px;
+        width: 100%;
+    }
+
+    &.grid-top-content {
+        top: 114px;
+        height: 40px;
+        width: calc(100% + 8px);
+        left: -4px;
+        background-color: transparent;
+        border-radius: 12px;
+        border: solid 4px $bodyBackgroundColor;
+    }
+
+    &.grid-top {
+        top: 150px;
+        height: 5px;
+        width: 100%;
+    }
+
+    &.grid-center-content {
+        top: 151px;
+        height: 403px;
+        width: calc(100% + 8px);
+        left: -4px;
+        background-color: transparent;
+        border-radius: 12px;
+        border: solid 4px $bodyBackgroundColor;
+    }
+
+    &.grid-bottom-content {
+        top: 551px;
+        height: 52px;
+        width: calc(100% + 8px);
+        left: -4px;
+        background-color: transparent;
+        border-radius: 12px;
+        border: solid 4px $bodyBackgroundColor;
+    }
+
+    &.grid-bottom {
+        top: 550px;
+        height: 5px;
+        width: 100%;
+    }
+}

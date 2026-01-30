@@ -1,0 +1,210 @@
+﻿@using yumeisal.App_Libs;
+@using Microsoft.Extensions.Configuration
+@inject IConfiguration Configuration
+@using Microsoft.AspNetCore.Http.Extensions;
+@using publicLangString = yumeisal.Resources.PublicLangString;
+@using langString = yumeisal.Resources.Views.Shared.Layout
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+
+@functions{
+    public bool HasButton(NavBtn navBtn)
+    {
+        return CustomHtmlHelper.HasButton(navBtn, ViewBag);
+    }
+
+    public string GetMnuIdToken(string progNo, string mnuId)
+    {
+        string sourceString = string.Concat(progNo, ":", mnuId);
+        string projectName = Configuration.GetSection("appSettings")["AppName"];
+
+        return AesEncryptHelper.AesEncryptBase64(sourceString, projectName);
+    }
+}
+@{
+    int mnuId = -1;
+
+    if (new Uri(@Context.Request.GetDisplayUrl()).Segments.Count() >= 5)
+    {
+        int lastNum = new Uri(@Context.Request.GetDisplayUrl()).Segments.Count() - 1;
+        int.TryParse(new Uri(@Context.Request.GetDisplayUrl()).Segments[lastNum], out mnuId);
+    }
+}
+<!DOCTYPE html>
+<html ng-app="myApp">
+<head>
+    @await Html.PartialAsync("_PublicHeader.cshtml")
+    @RenderSection("AddToHead", required: false)
+</head>
+<body ng-controller="MCtrl" ng-cloak>
+    @*--最外層container----*@
+    <div class="container body-content">
+
+        @*--程式Title----*@
+        <div class="row text-center">
+            <div id="appTitle">
+                <span>
+                    <i class="fa-solid fa-gear"></i>
+                    @if ((ViewBag.Title_Auto != null) && (ViewBag.Title_Auto != ""))
+                    {@ViewBag.Title_Auto}
+                else
+                {@ViewBag.Title}
+                </span>
+            </div>
+        </div>
+
+        <!-- 主頁功能鍵  ------------------------------------------>
+        <div id="appFunction" class="row form-group gx-0">
+            @RenderSection("LeftNavBtn", required: false)
+
+            @if (ViewBag.disabledDefaultLeftBtn != true)
+            {
+                if (HasButton(NavBtn.Ins))
+                {
+                    <div class="col-4 col-sm-3 col-md-2 col-xl-1">
+                        <button type="button" id="btnSave" class="btn btn-main" ng-click="doBatchSave()"><i class="fa-solid fa-check"></i><span class="d-none d-md-inline">@langString.存檔</span></button>
+                    </div>
+                }
+                if (HasButton(NavBtn.Search))
+                {
+                    <div class="col-4 col-sm-3 col-md-2 col-xl-1">
+                        <button type="button" id="btnSearch" class="btn btn-main" ng-click="onBtnSearchClick()"><i class="fa-solid fa-magnifying-glass"></i><span class="d-none d-md-inline">@langString.查詢</span></button>
+                    </div>
+                }
+                if (HasButton(NavBtn.ExpXls) || HasButton(NavBtn.ExpDetailXls) || HasButton(NavBtn.Xls) || HasButton(NavBtn.Print) || HasButton(NavBtn.PrintOption))
+                {
+                    <div class="col-4 col-sm-3 col-md-2 col-xl-1">
+                        @Html.LayoutButton(NavBtn.PrintOption, langString.列印)
+                    </div>
+                }
+            }
+
+            @RenderSection("RightNavBtn", required: false)
+            <div class="btn-section col-4 col-sm-3 col-md-2 col-xl-1 ms-auto">
+                <button type="button" id="btnOK" class="btn btn-function" ng-show="isMultiSelect" ng-click='doGetMultiRow($event)'><i class="fa-solid fa-download"></i>@langString.確定</button>
+            </div>
+            <div class="btn-section col-4 col-sm-3 col-md-2 col-xl-1">
+                <button type="button" class="btn btn-function window_close" data-dismiss="modal" ng-show="isQuModal"><i class="fa-regular fa-circle-xmark"></i>@langString.離開</button>
+            </div>
+        </div>
+
+        <!-- GridMaster及Edit Panel ------------------------------------------>
+        <div id="appRoot" class="row">
+            <!-- 主檔的Edit Panel panelMaster ------------------------------------------>
+            <div id="panelMaster">
+                @RenderSection("panelMaster", true)
+            </div>
+            <!-- 主檔的Grid gridMaster ------------------------------------------>
+            <div id="panelGridMaster">
+                <div class="gridMasterStyle" ng-grid="gridMaster">
+                </div>
+                <div class="loading" ng-show="loading"></div>
+                <div class="loading-image" ng-show="loading"></div>
+            </div>
+            @RenderSection("endMaster", false)
+        </div>
+
+        <!-- 子查詢畫面 query Modal------------------------------------------>
+        <div class="modal fadeInDown" id="quModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-body">
+                        <iframe ng-repeat="qu in quModals" ng-show="qu.isShow" ng-src="{{qu.srcUrl}}"></iframe>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- end 子查詢條件 query Modal ------------------------------------------>
+        <!-- 列印畫面 Print Modal------------------------------------------>
+        <div class="modal fadeInDown-f" id="printOptionModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h4 class="modal-title" id="printOptionModalLabel">@langString.列印</h4>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="container-fluid">
+
+                            @RenderSection("panelPrint", required: false)
+
+                            @if (HasButton(NavBtn.ExpXls))
+                            {
+                                <div class="row">
+                                    <div class="col-xs-10 col-xs-offset-1 col-sm-6 col-sm-offset-3  col-md-4 col-md-offset-4  col-lg-4 col-lg-offset-4">
+                                        @Html.LayoutButton(NavBtn.ExpXls, langString.匯出)
+                                    </div>
+                                </div>
+                            }
+                            @if (HasButton(NavBtn.ExpDetailXls))
+                            {
+                                <div class="row">
+                                    <div class="col-xs-10 col-xs-offset-1 col-sm-6 col-sm-offset-3  col-md-4 col-md-offset-4  col-lg-4 col-lg-offset-4">
+                                        @Html.LayoutButton(NavBtn.ExpDetailXls, langString.匯出明細)
+                                    </div>
+                                </div>
+                            }
+                            @if (HasButton(NavBtn.Print))
+                            {
+                                <div class="row">
+                                    <div class="col-xs-10 col-xs-offset-1 col-sm-6 col-sm-offset-3  col-md-4 col-md-offset-4  col-lg-4 col-lg-offset-4">
+                                        @Html.LayoutButton(NavBtn.PreviewPdf, langString.預覽)
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-xs-10 col-xs-offset-1 col-sm-6 col-sm-offset-3  col-md-4 col-md-offset-4  col-lg-4 col-lg-offset-4">
+                                        @Html.LayoutButton(NavBtn.Print, langString.另存Pdf)
+                                    </div>
+                                </div>
+                            }
+                            @if (HasButton(NavBtn.Xls))
+                            {
+                                <div class="row">
+                                    <div class="col-xs-10 col-xs-offset-1 col-sm-6 col-sm-offset-3  col-md-4 col-md-offset-4  col-lg-4 col-lg-offset-4">
+                                        @Html.LayoutButton(NavBtn.Xls, langString.另存Excel)
+                                    </div>
+                                </div>
+                            }
+                            @if (HasButton(NavBtn.BatchPrintSetting))
+                            {
+                                <div class="row">
+                                    <div class="col-xs-10 col-xs-offset-1 col-sm-6 col-sm-offset-3  col-md-4 col-md-offset-4  col-lg-4 col-lg-offset-4">
+                                        @Html.LayoutButton(NavBtn.BatchPrintSetting, langString.批次設定)
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div> <!-- end 列印畫面 Print Modal ------------------------------------------>
+
+        @RenderSection("panelEnd", false)
+    </div>
+
+    <!-- javascript ------------------------------------------>
+
+    @RenderSection("scripts", required: false)
+
+    <script type="text/javascript">
+        /*--定義程式版型 -------------------- */
+        window._Layout = '_Q';
+        /*--(document).ready -------------------- */
+        documentReady_All();
+        $(document).ready(function () {
+            $(document).on('click', '.window_close', function () {
+                window.open('', '_self', '');
+                window.close();
+                //window.parent.document.getElementById("queryModal").modal('hide');
+                hideQuModal(); //close modal
+            })
+            //將焦點放到第一個欄位
+            setFocusFirst('S');
+        });
+        mnuIdToken = '@GetMnuIdToken(Context.Request.RouteValues["controller"].ToString(), mnuId.ToString())';
+    </script>
+
+    <!-- end javascript ------------------------------------------>
+
+</body>
+
+</html>

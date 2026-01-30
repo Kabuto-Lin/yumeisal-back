@@ -1,0 +1,420 @@
+﻿@{
+    ViewBag.Title = "匯出揀貨單";
+    Layout = "~/Views/Shared/_MDLayout.cshtml";
+}
+
+<!-- 按鈕 Panel panelMaster ------------------------------------------>
+@section RightNavBtn{
+    <div>
+        <div class="row form-group">
+            <div class="col-md-2 control-title">
+                <label for="searchSHIP_DATE" class="control-label">
+                    出貨日起
+                </label>
+            </div>
+            <div class="col-md-4">
+                <input name="SHIP_DATE_B" id="SHIP_DATE_B" type="text" class="form-control datepicker" ng-model="searchData.SHIP_DATE_B" only-date>
+            </div>
+        </div>
+                <div class="row form-group">
+            <div class="col-md-2 control-title">
+                <label for="searchSHIP_DATE" class="control-label">
+                    出貨日迄
+                </label>
+            </div>
+            <div class="col-md-4">
+                <input name="SHIP_DATE_E" id="SHIP_DATE_E" type="text" class="form-control datepicker" ng-model="searchData.SHIP_DATE_E" only-date>
+            </div>
+        </div>
+    </div>
+    <div class="btn-section col-md-2 col-sm-4 col-xs-4" ng-show="!isBtnShow('byself')">
+        <button type="button" id="btnNotice" class="btn btn-main col-sm-2" ng-click="GetTable()"><span>1、產生揀貨單</span></button>
+
+    </div>
+    <div class="btn-section col-md-2 col-sm-4 col-xs-4" ng-show="!isBtnShow('byself')">
+        <button type="button" id="btnNotice" class="btn btn-main col-sm-2" ng-click="EXEexcel()"><span>2、匯出揀貨單</span></button>
+
+    </div>
+    <div>
+        <table class="table table-bordered col-6 col-md-6 col-sm-6 col-xs-6">
+            <thead>
+                <tr>
+                    <td>產品名稱</td>
+                    <td>規格</td>
+                    <td>單位</td>
+                    <td ng-repeat="item2 in Shop" style="text-align:center;">{{item2.SHIP_DATE2}}</td>
+                    <td style="text-align:center;">合計</td>
+
+
+                </tr>
+            </thead>
+            <tbody>
+                <tr ng-repeat="item in List">
+                    <td>{{item.PRODUCT_NAME}}</td>
+                    <td>{{item.SPEC}}</td>
+                    <td>{{item.UNIT}}</td>
+                    <td ng-repeat="item2 in Shop" style="text-align:center;">{{item[item2.SHIP_DATE]}}</td>
+                    <td style="text-align:center;">{{item["合計"]}}</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+}
+
+    <!-- 主檔的Edit Panel panelMaster ------------------------------------------>
+    @section panelMaster {
+    <form name="masterForm" class="form-horizontal" role="form">
+        <div class="row form-group">
+            <div class="col-md-2 control-title">
+                <label for="txtORDER_ID" class="control-label" ng-class="isRequiredClass('ORDER_ID')">
+                    訂單流水號
+                </label>
+            </div>
+            <div class="col-md-4">
+                <input name="txtORDER_ID" id="txtORDER_ID" type="text" class="form-control " ng-model="editRow.ORDER_ID" ng-required="isRequired('ORDER_ID')" ng-disabled="isReadOnly('ORDER_ID')" readonly>
+            </div>
+            <div class="col-md-2 control-title">
+                <label for="txtORDER_NO" class="control-label" ng-class="isRequiredClass('ORDER_NO')">
+                    訂單編號
+                </label>
+            </div>
+            <div class="col-md-4">
+                <input name="txtORDER_NO" id="txtORDER_NO" type="text" class="form-control " ng-model="editRow.ORDER_NO" ng-required="isRequired('ORDER_NO')" ng-disabled="isReadOnly('ORDER_NO')" readonly>
+            </div>
+        </div>
+
+        <!-- 明細檔的Grid gridDetail ------------------------------------------>
+        <div id="panelGridDetail0">
+
+            <div class="gridDetailPanel" ng-show="editRow.STATUS < 10 || editRow.STATUS == 99 ">
+                <div class="gridDetailStyle" ng-grid="gridDetails[0]" style="height:500px;">
+                </div>
+            </div>
+            <div class="gridDetailPane2" ng-show="editRow.STATUS >= 10 && editRow.STATUS <= 90">
+                <div class="gridDetailStyle" ng-grid="gridDetails[1]" style="height:500px;">
+                </div>
+            </div>
+        </div>
+    </form>
+
+}
+
+
+
+    <!-- 查詢的Search Panel panelSearch ------------------------------------------>
+    @section panelSearch {
+    <form name="searchForm" class="form-horizontal" role="form">
+        <div class="row form-group">
+            <div class="col-md-4 control-title">
+                <label for="txtSTATUS" class="control-label">
+                    訂單狀態
+                </label>
+            </div>
+            <div class="col-md-4">
+                <select id="txtSTATUS" class="form-control" name="txtSTATUS" ng-model="searchData.STATUS" ng-options="m.KEY as m.DESC for m in opData.ORDER_STATUS_LIST" ng-required="isRequired('STATUS')">
+                    @*<option value=""></option>*@
+                </select>
+            </div>
+        </div>
+        <div class="row form-group">
+            <div class="col-md-4 control-title">
+                <label for="txtORDER_NO" class="control-label">
+                    訂單編號
+                </label>
+            </div>
+            <div class="col-md-4">
+                <input id="txtORDER_NO" class="form-control" name="txtORDER_NO" ng-model="searchData.ORDER_NO" />
+            </div>
+        </div>
+        <div class="row form-group">
+            <div class="col-md-4 control-title">
+                <label for="txtTRACK_NO" class="control-label">
+                    託運單號
+                </label>
+            </div>
+            <div class="col-md-4">
+                <input id="txtTRACK_NO" class="form-control" name="txtTRACK_NO" ng-model="searchData.TRACK_NO" />
+            </div>
+        </div>
+        <div class="row form-group">
+            <div class="col-md-4 control-title">
+                <label for="txtDELIVERY" class="control-label">
+                    配送方式
+                </label>
+            </div>
+            <div class="col-md-4">
+                <select id="txtDELIVERY" class="form-control" name="txtDELIVERY" ng-model="searchData.DELIVERY_ID" ng-options="m.KEY as m.DESC for m in opData.DELIVERY_GROUP_LIST" ng-required="isRequired('DELIVERY')">
+                    @*<option value="">請選擇</option>*@
+                </select>
+            </div>
+        </div>
+        <div class="row form-group">
+            <div class="col-md-4 control-title">
+                <label for="txtDELIVERY_TYPE" class="control-label">
+                    出貨類型
+                </label>
+            </div>
+            <div class="col-md-4">
+                <select id="txtDELIVERY_TYPE" class="form-control" name="txtDELIVERY_TYPE" ng-model="searchData.DELIVERY_SHIP_KIND" ng-options="m.KEY as m.DESC for m in opData.DELIVERY_TYPE_LIST" ng-required="isRequired('DELIVERY_SHIP_KIND')">
+                    @*<option value="">請選擇</option>*@
+                </select>
+            </div>
+        </div>
+        <div class="row form-group">
+            <div class="col-md-4 control-title">
+                <label for="txtSHOP_NAME" class="control-label">
+                    商家名稱
+                </label>
+            </div>
+            <div class="col-md-4">
+                <input id="txtSHOP_NAME" class="form-control" name="txtSHOP_NAME" ng-model="searchData.SHOP_NAME" />
+            </div>
+        </div>
+        <div class="row form-group">
+            <div class="col-md-4 control-title">
+                <label for="searchORDER_DATE" class="control-label">
+                    訂單日
+                </label>
+            </div>
+            <div class="col-md-4">
+                <input name="searchORDER_DATE_B" id="searchORDER_DATE_B" type="text" class="form-control datepicker" ng-model="searchData.ORDER_DATE_B" only-date>
+                ~
+                <input name="searchORDER_DATE_E" id="searchORDER_DATE_E" type="text" class="form-control datepicker" ng-model="searchData.ORDER_DATE_E" only-date>
+
+            </div>
+        </div>
+
+    </form>
+}
+
+    @section Scripts {
+    <script type="text/javascript">
+        var myApp = angular.module('myApp', ['ngGrid', 'ksijs']);
+        //controller
+        myApp.controller('MCtrl', ['$scope', '$window', 'ksiEnum', 'ksiLib', '$compile', '$filter',
+            function ($scope, $window, Enum, myLib, $compile, $filter) {
+                //程式代碼
+                $scope.progNo = 'PLAEQ02';
+                //--初始化initializing ----取得程式初始設定，放入Master物件(傳入參數)//Resource.action([parameters], [success], [error])
+                myLib.init($scope, myLib);
+
+                //定義Grid欄位內容(放在後面init)
+                $scope.gridMaster.columnDefs = [];
+                $scope.gridMaster.columnDefs.push({ field: 'chk', displayName: '選取', sortable: false, width: '45px', pinnable: false, cellTemplate: getCellTemplate_CHK('chk', '1', '0') });
+                $scope.gridMaster.columnDefs.push({ field: 'IS_SPECIAL', displayName: '是否有特殊品', width: '150px', pinnable: true });
+                $scope.gridMaster.columnDefs.push({ field: 'DELIVERY_GROUP_NAME', displayName: '配送方法', width: '100px', pinnable: true });
+                //$scope.gridMaster.columnDefs.push({ field: 'TRACK_NO', displayName: '黑貓託運單號', width: '200px', pinnable: true, cellTemplate: getCellTemplate_INPUT('TRACK_NO', '1', '0') });
+                $scope.gridMaster.columnDefs.push({ field: 'ORDER_NO', displayName: '訂單編號', width: '100px', pinnable: true });
+                //$scope.gridMaster.columnDefs.push({ field: 'VENDOR_NAME', displayName: '供應商', width: '100px', pinnable: true });
+                $scope.gridMaster.columnDefs.push({ field: 'SHOP_BNAME', displayName: '商家', width: '300px', pinnable: true });
+
+                $scope.gridMaster.columnDefs.push({ field: 'RECEIV_NAME', displayName: '收件人', width: '300px', pinnable: true });
+
+                //$scope.gridMaster.columnDefs.push({ field: 'ORDER_PAYMENT', displayName: '付款方式 ', width: '100px', pinnable: true });
+                $scope.gridMaster.columnDefs.push({ field: 'ORDER_STATUS', displayName: '訂單狀態', width: '100px', pinnable: true });
+                $scope.gridMaster.columnDefs.push({ field: 'SHIP_DATE', displayName: '出貨日期', width: '150px', pinnable: true });
+                $scope.gridMaster.columnDefs.push({ field: 'ORDER_DATE2', displayName: '訂單日期', width: '150px', pinnable: true });
+                //加入ng-change CHECK();
+                function getCellTemplate_CHK(a_col_Name, a_true, a_false) {
+                    return "<input type=\"checkbox\" class=\"checkBoxCell\" ng-model=\"COL_FIELD\" grid-cell-checkbox=\"COL_FIELD\" ng-true-value=\"'Y'\" ng-false-value=\"'N'\" ng-change=\"onCellSelectChanged(this,\'{{$parent.$parent.gridId}}\',row.entity,'" + a_col_Name + "\');CHECK(row.entity);\" ng-disabled=\"isReadOnly_D('{{$parent.$parent.gridId}}',row.entity,'" + a_col_Name + "')\" ng-focus=\"setOldValue($event)\" />";
+                }
+                //加入ng-change INPUT();
+                function getCellTemplate_INPUT(a_col_Name, a_true, a_false) {
+                    return "<input type=\"text\" class=\"form-control\" ng-model=\"COL_FIELD\" ng-change=\"onCellSelectChanged(this,\'{{$parent.$parent.gridId}}\',row.entity,'" + a_col_Name + "\');CHECK(row.entity);\" ng-disabled=\"isReadOnly_D('{{$parent.$parent.gridId}}',row.entity,'" + a_col_Name + "')\" max-length='100'/>";
+                }
+                //--以下為Detail init---------------------
+                //新增明細1
+                var l_gridDetail = $scope.addDetail(false, false, false);
+                //定義明細Grid欄位內容(放在後面init)
+                l_gridDetail.columnDefs.push({ field: "ORDER_DETAIL_ID", displayName: "明細編號", width: '100px', pinnable: false });
+                l_gridDetail.columnDefs.push({ field: "PRODUCT_ID", displayName: "商品編號", width: '100px', pinnable: false });
+                l_gridDetail.columnDefs.push({ field: "PRODUCT_NAME", displayName: "商品名稱", width: '300px', pinnable: false });
+                l_gridDetail.columnDefs.push({ field: "QTY", displayName: "原數量", width: '70px', pinnable: false });
+                l_gridDetail.columnDefs.push({ field: "QTY_NEW", displayName: "數量", width: '70px', pinnable: false, cellClass: 'cellToolTip', cellTemplate: getCellTemplate2("QTY_NEW", "【數量】", 100) });
+                l_gridDetail.columnDefs.push({ field: "PRICE", displayName: "價格", width: '50px', pinnable: false });
+                l_gridDetail.columnDefs.push({ field: "AMT", displayName: "總價", width: '100px', pinnable: false });
+                //新增明細2
+                var l_gridDetai2 = $scope.addDetail(false, false, false);
+                //定義明細Grid欄位內容(放在後面init)
+                l_gridDetai2.columnDefs.push({ field: "ORDER_DETAIL_ID", displayName: "明細編號", width: '100px', pinnable: false });
+                l_gridDetai2.columnDefs.push({ field: "PRODUCT_ID", displayName: "商品編號", width: '100px', pinnable: false });
+                l_gridDetai2.columnDefs.push({ field: "PRODUCT_NAME", displayName: "商品名稱", width: '300px', pinnable: false });
+                l_gridDetai2.columnDefs.push({ field: "QTY", displayName: "原數量", width: '70px', pinnable: false });
+                l_gridDetai2.columnDefs.push({ field: "QTY_NEW", displayName: "數量", width: '70px', pinnable: false });
+                l_gridDetai2.columnDefs.push({ field: "PRICE", displayName: "價格", width: '50px', pinnable: false });
+                l_gridDetai2.columnDefs.push({ field: "AMT", displayName: "總價", width: '100px', pinnable: false });
+
+                //定義事件----------------------------------------
+                //--初始後事件 inited----------------------------
+                $scope.$on('inited', function (e, a_arg) {
+                    $scope.searchData.SHIP_DATE_B = "@DateTime.Now.ToString("yyyy/MM/dd")";
+                    $scope.searchData.SHIP_DATE_E = "@DateTime.Now.AddDays(7).ToString("yyyy/MM/dd")";
+
+                    $("#panelGridMaster").hide();
+                });
+
+                //--滾動事件 inited----------------------------
+                $scope.$on('scrolled', function (e, a_arg) {
+
+                });
+                //--存檔前事件 posting----------------------------
+                $scope.$on('posting', function (e, a_arg) {
+                });
+
+                //--存檔後事件----------------------------------------
+                $scope.$on('posted', function (e, a_arg) {
+
+                    if (a_arg.status == Enum.status.insert) {
+                        //  $window.alert('來自新增 ');
+                    }
+                    else if (a_arg.status == Enum.status.edit) {
+                        //  $window.alert('來自修改 ');
+                    }
+                });
+
+                $scope.GetTable = function () {
+                    if ($scope.searchData.SHIP_DATE_B == null || $scope.searchData.SHIP_DATE_B == "") {
+                        swal('請輸入出貨日起', '', 'warning').catch(swal.noop);
+                        return;
+                    }
+if ($scope.searchData.SHIP_DATE_E == null || $scope.searchData.SHIP_DATE_E == "") {
+                        swal('請輸入出貨日迄', '', 'warning').catch(swal.noop);
+                        return;
+                    }
+
+                    if ($scope.searchData.SHIP_DATE_E <$scope.searchData.SHIP_DATE_B) {
+                        swal('出貨起日需大於迄日', '', 'warning').catch(swal.noop);
+                        return;
+                    }
+
+                    var l_delta = newDeltaQuOther();
+                    l_delta.name = "GetTable";
+                    l_delta.oldRow.SHIP_DATE_B = $scope.searchData.SHIP_DATE_B;
+                    l_delta.oldRow.SHIP_DATE_E = $scope.searchData.SHIP_DATE_E;
+
+                    $scope.doQuOther(l_delta).then(function (a_result) {
+                        $scope.List = a_result.result;
+                        $scope.Shop = a_result.shop;
+
+                    },
+                        //error
+                        function (a_err) {
+                            $scope.loading = false;
+
+                            if (a_err.data.Message) {
+                                $scope.error = '驗證錯誤訊息';
+                                swal($scope.error, '', 'warning').catch(swal.noop);
+                            } else {
+                                if (a_err.status == 404) {
+                                    $scope.error = '無法連線訊息';
+                                    swal($scope.error, '', 'warning').catch(swal.noop);
+                                } else {
+                                    $scope.error = '連線錯誤訊息';
+                                    swal($scope.error, '', 'warning').catch(swal.noop);
+                                }
+                            }
+                            $scope.loading = false;
+                        });
+                }
+
+                $scope.EXEexcel = function() {
+
+
+                    if ($scope.searchData.SHIP_DATE_B == null || $scope.searchData.SHIP_DATE_B == "") {
+                        swal('請輸入出貨日起', '', 'warning').catch(swal.noop);
+                        return;
+                    }
+
+                    if ($scope.searchData.SHIP_DATE_E == null || $scope.searchData.SHIP_DATE_E == "") {
+                        swal('請輸入出貨日迄', '', 'warning').catch(swal.noop);
+                        return;
+                    }
+                    if ($scope.searchData.SHIP_DATE_E <$scope.searchData.SHIP_DATE_B) {
+                        swal('出貨起日需大於迄日', '', 'warning').catch(swal.noop);
+                        return;
+                    }
+                    if ($scope.Shop.length == 0) {
+                        swal('請先產生檢貨單', '', 'warning').catch(swal.noop);
+                        return;
+                    }
+
+                    var gridMaster = [];
+                    var object = new Object();
+                    object.displayName = "產品名稱";
+                    object.field = "PRODUCT_NAME";
+                    object.index = 0;
+                    object.pinnable = true;
+                    object.width = "150px";
+                    gridMaster.push(object);
+                    object = new Object();
+                    object.displayName = "規格";
+                    object.field = "SPEC";
+                    object.index = 0;
+                    object.pinnable = true;
+                    object.width = "150px";
+                    gridMaster.push(object);
+                    object = new Object();
+                    object.displayName = "單位";
+                    object.field = "UNIT";
+                    object.index = 0;
+                    object.pinnable = true;
+                    object.width = "150px";
+                    gridMaster.push(object);
+                    for (var i = 0; i < $scope.Shop.length; i++) {
+                        object = new Object();
+                        object.displayName = $scope.Shop[i]["SHIP_DATE2"];
+                        object.field = $scope.Shop[i]["SHIP_DATE"];
+                        object.index = i + 1;
+                        object.pinnable = true;
+                        object.width = "150px";
+                        gridMaster.push(object);
+                    }
+
+                    object = new Object();
+                    object.displayName = "合計";
+                    object.field = "合計";
+                    object.index = 0;
+                    object.pinnable = true;
+                    object.width = "150px";
+                    gridMaster.push(object);
+
+
+                    var delta = newDeltaQuOther();
+                    delta.name = "doExportGrid2";
+                    delta.oldRow.columsData = JSON.stringify(gridMaster);
+                    delta.oldRow.masterData = JSON.stringify($scope.List);
+                    delta.oldRow.title = "分店對點單";
+                    delta.oldRow.SHIP_DATE = $scope.searchData.SHIP_DATE_B + '~' + $scope.searchData.SHIP_DATE_E;
+                    delta.oldRow.SHOP_NAME = $("#txtSTATUS OPTION:selected").text();
+
+                    $scope.doQuOther(delta).then(function(a_result) {
+                        //location.href = '/api/apiSys/getFile?FileName=' + a_result.FileName + "&SaveName=" + a_result.SaveName;
+
+                        if (a_result.FALSE == "TRUE") {
+
+                            swal("匯出EXCEL失敗", a_result.MSG, "error").then(function() {
+                                //$scope.refreshGridData(0);
+                                // $scope.goBack(); //回上一頁
+                                //$scope.doSearch();/*重整頁面*/
+                            });
+                        } else {
+                            location.href = '/api/apiSys/getFile?FileName=' + a_result.MSG.value.FileName + "&SaveName=" + a_result.MSG.value.SaveName;
+                        }
+                    });
+
+                    //$.ajax({
+                    //    type: 'POST',
+                    //    url: '/api/apiSys/ExportXls',
+                    //    data: JSON.stringify(delta),
+                    //    contentType: 'application/json; charset=utf-8',
+                    //    dataType: 'json',
+                    //    success: function(res) {
+                    //        console.log(res);
+                    //        location.href = '/api/apiSys/getFile?FileName=' + res.FileName + "&SaveName=" + res.SaveName;
+                    //    }
+                    //});
+                }
+
+            }]);//end of controller
+    </script>
+}

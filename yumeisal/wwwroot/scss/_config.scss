@@ -1,0 +1,369 @@
+﻿/*
+* Site參數檔
+*
+* @版本:v1.0.0
+* @更新日期:
+* @說明:
+*       網站共用css參數
+*       
+*/
+
+@import "compass/css3";
+
+
+//-主色系--------------------------------------------------------
+$themeColor: #F8D200;//主色
+$themeColorDark:darken($themeColor,10%);//最暗範圍
+$themeColorLight:lighten($themeColor,50%);//最亮範圍
+
+$themeTextColorLight : white;
+$themeTextColorDark : black;
+
+$bodyBackgroundColor: #f5f5f5;
+
+//-navbar顏色--------------------------------------------------
+$navbarColor: #7B9414;
+$navbarColorDark: $themeColorDark;
+
+//-navbar背景
+@mixin navbarBackground {
+    background-color: $navbarColor;
+    @include background($navbarColor);
+}
+
+//-navbar文字
+$systemNameColor:rgba(0,0,0,0.8);
+$systemNameColorHover: rgba(0,0,0,0.6);
+$msgColor: #38251e;
+
+//input text onfocus 邊框
+$input-text-focus-color: $themeColor;
+//input accent-color
+input {
+    accent-color: #F8D200;
+}
+
+
+//選單套件選擇時顏色
+@mixin jstreeClicked{
+    @include background(linear-gradient(to bottom, $themeColorLight 70%,$themeColorLight));  
+}
+
+//選單套件滑過時時顏色
+$jstreeHovered : lighten($themeColorLight,5%);
+
+//-button------------------------------------------------start---------------------------------------------------------------------------------
+
+//btnMain顏色
+$btnMainColor: #F8D200;
+$btnMainTextColor: #000;
+$btnMainColorHovered: lighten($btnMainColor,5%); 
+
+//  btn-main
+@mixin btnMainBg {
+    background: $btnMainColor;
+    color: $btnMainTextColor;
+    box-shadow: 2px 2px 3px -2px rgba(20%,20%,40%,0.3);
+    border: 1px solid $btnMainColor;
+    width:100%;
+    margin: 2px 0 2px 0;
+}
+
+//  btn-main滑鼠滑過時
+$btnMainTextColor-hover: $btnMainTextColor;
+
+@mixin btnMainBgHover {
+    background: $btnMainColorHovered;
+    color: $btnMainTextColor-hover;
+}
+
+// btn-main disabled
+// btn-main disabled顏色
+@mixin btnMainBgDisable {
+    background: $btnMainColor;
+    color: $btnMainTextColor;
+    opacity:0.4;
+}
+
+
+
+@mixin btnPrimaryBgDisable {
+    background: $btnPrimaryDisableColor;
+    color: $btnPrimaryDisableTextColor;
+}
+
+
+//btnFunction顏色
+$btnFunctionColor: #fffdf3;
+$btnFunctionTextColor: #cbac01;
+$btnFunctionColorHovered: lighten($btnFunctionColor,5%); 
+
+//  btn-function
+@mixin btnFunctionBg {
+    background: $btnFunctionColor;
+    color: $btnFunctionTextColor;
+    box-shadow: 2px 2px 3px -2px rgba(20%,20%,40%,0.3);
+    border: 1px solid $btnFunctionTextColor;
+    width: 100%;
+    margin: 2px 0 2px 0;
+}
+
+//  btn-function滑鼠滑過時
+$btnFunctionTextColor-hover: #fff;
+$btnFunctionColor-hover: $btnFunctionTextColor;
+
+@mixin btnFunctionBgHover {
+    background: $btnFunctionColor-hover;
+    color: $btnFunctionTextColor-hover;
+}
+
+//btnSecondary顏色
+$btnSecondaryColor: #F8D200;
+$btnSecondaryTextColor: #000;
+$btnSecondaryColorHovered: lighten($btnSecondaryColor,5%);
+
+//  btn-secondary
+@mixin btnSecondaryBg {
+    background: $btnSecondaryColor;
+    color: $btnSecondaryTextColor;
+    box-shadow: 2px 2px 3px -2px rgba(20%,20%,40%,0.3);
+    border: 1px solid $btnSecondaryColor;
+}
+
+//  btn-secondary滑鼠滑過時
+$btnSecondaryTextColor-hover: $btnSecondaryTextColor;
+
+@mixin btnSecondaryBgHover {
+    background: $btnSecondaryColorHovered;
+    color: $btnSecondaryTextColor-hover;
+}
+
+
+
+//confirm顏色
+$btnConfirmColor: #F8D200;
+$btnConfirmTextColor: #FFF;
+$btnConfirmColorHovered: lighten($btnConfirmColor,5%);
+
+//  btn-confirm
+@mixin btnConfirmBg {
+    background: $btnConfirmColor;
+    color: $btnConfirmTextColor;
+    box-shadow: 2px 2px 3px -2px rgba(20%,20%,40%,0.3);
+    border: 1px solid $btnConfirmColor;
+    /*width: 100%;*/
+    margin: 2px 0 2px 0;
+}
+
+//  btn-confirm滑鼠滑過時
+$btnConfirmTextColor-hover: $btnConfirmTextColor;
+
+@mixin btnConfirmBgHover {
+    background: $btnConfirmColorHovered;
+    color: $btnConfirmTextColor-hover;
+}
+
+// btn-confirm disabled
+// btn-confirm disabled顏色
+@mixin btnConfirmBgDisable {
+    background: $btnConfirmColor;
+    color: $btnConfirmTextColor;
+    opacity: 0.4;
+}
+
+
+//cancel顏色
+$btnCancelColor: #6f6f6f;
+$btnCancelTextColor: #FFF;
+$btnCancelColorHovered: lighten($btnCancelColor,5%);
+
+//  btn-cancel
+@mixin btnCancelBg {
+    background: $btnCancelColor;
+    color: $btnCancelTextColor;
+    box-shadow: 2px 2px 3px -2px rgba(20%,20%,40%,0.3);
+    border: 1px solid $btnCancelColor;
+    margin: 2px 0 2px 0;
+}
+
+//  btn-Cancel滑鼠滑過時
+$btnCancelTextColor-hover: $btnCancelTextColor;
+
+@mixin btnCancelBgHover {
+    background: $btnCancelColorHovered;
+    color: $btnCancelTextColor-hover;
+}
+
+// btn-cancel disabled
+// btn-cancel disabled顏色
+@mixin btnCancelBgDisable {
+    background: $btnCancelColor;
+    color: $btnCancelTextColor;
+    opacity: 0.4;
+}
+
+
+
+//  btnPrimary顏色
+$btnPrimaryColor : $themeColor;
+$btnPrimaryColorDark: $themeColorDark;
+$btnPrimaryColorLight: $themeColorLight;
+
+//  btn-primary
+    $btnPrimaryTextColor : $themeTextColorDark;
+    @mixin btnPrimaryBg{
+        @include background(linear-gradient($btnPrimaryColor 0%, $btnPrimaryColorDark 50%,$btnPrimaryColor));  
+        color:$btnPrimaryTextColor;
+        box-shadow: 4px 4px 6px -2px rgba(20%,20%,40%,0.5);
+        border: 1px solid lighten($btnPrimaryColorDark,5%);
+    }
+
+// btn-primary hover顏色
+$btnPrimaryHoverColor : darken($btnPrimaryColorLight,5%);
+$btnPrimaryHoverColorLight : $btnPrimaryColorLight;
+$btnPrimaryHoverTextColor : white;
+//  btn-primary hover 滑鼠滑過時
+    @mixin btnPrimaryBgHover{
+        @include background(linear-gradient($btnPrimaryHoverColor 0%, $btnPrimaryHoverColorLight 50%,$btnPrimaryHoverColor));  
+        border: 1px solid lighten($btnPrimaryHoverColor,50%);
+        color:$btnPrimaryHoverTextColor;
+    }
+
+// btn-primary focus active 
+    @mixin btnPrimaryBgActive{
+    }
+
+// btn-primary disabled
+// btn-primary disabled顏色
+    $btnPrimaryDisableColor : lighten($themeColor,50%);
+    $btnPrimaryDisableTextColor:gray;
+    @mixin btnPrimaryBgDisable{
+            background: $btnPrimaryDisableColor;
+            color: $btnPrimaryDisableTextColor;
+    }
+
+
+//  btn-default
+//  顏色
+    $btnDefaultColor : $themeColor;
+    $btnDefaultTextColor : #FFF;
+    @mixin btnDefaultBg{
+        @include background(linear-gradient(#6d7070, #474949 50%, #3d3f3f));  
+        color:$btnDefaultTextColor;
+        box-shadow: 4px 4px 6px -2px rgba(20%,20%,40%,0.5);
+        border: 1px solid #335;
+    }
+
+//  btn-default滑鼠滑過時
+    $btnDefaultTextColor-hover : $btnDefaultTextColor;
+    @mixin btnDefaultBgHover{
+                @include background(linear-gradient(#636565, #3d3f3f 50%, #333434));  
+            color:$btnDefaultTextColor-hover;
+    }
+
+// btn-default focus active 
+    $btnDefaultBg-active : #333434;
+    $btnDefaultTextColor-active : $btnDefaultTextColor;
+// btn-default disabled
+    $btnDefaultBg-disabled : #474949;
+    $btnDefaultTextColor-disabled : $btnDefaultTextColor;
+
+// btn-Info
+$btnInfoBgColor: $btnMainColor;
+$btnInfoBgHoverColor: lighten($btnInfoBgColor,5%); 
+
+
+
+ // 按鈕panel底色
+$panelHeadingColor : darken($themeColorLight,5%);
+$panelHeadingBorderColor : darken($themeColorLight,5%);
+
+//-button------------------------------------------------end---------------------------------------------------------------------------------
+
+//-tab-----------------------------------------------------start---------------------------------------------------------------------------------
+$tabColor : #fff;
+$tabContentBgColor: #e5edb2;
+$tabContentTextColor: #000;
+@mixin navTabsLiActiveBg {
+    background: $tabContentBgColor;
+    color:$themeTextColorDark;
+    border: 1px;
+    border-color: $tabContentBgColor;
+}
+
+@mixin navTabsLiBg {
+    background: $tabColor;
+    color: $tabContentTextColor;
+    border: solid 1px $tabContentBgColor;
+    border-bottom:none;
+}
+
+@mixin navTabsLiBgFocus {
+    background: lighten($tabContentBgColor,5%);
+    /*@include background(linear-gradient($tabContentBgColor,#474949 50%, $tabContentBgColor));*/
+    border: 1px solid $tabContentBgColor;
+    border-bottom: none;
+    color: $tabContentTextColor;
+}
+
+//-tab-----------------------------------------------------end---------------------------------------------------------------------------------
+
+
+
+
+
+
+
+
+
+
+
+
+
+//-ng-grid------------------------------------------------start---------------------------------------------------------------------------------
+
+//  欄位標題列顏色:
+    $ngGridColor: #7e8284;
+    $ngGridColorDark : $themeColorDark;
+    $ngGridColorLight : $themeColorLight;
+
+    $ngHeaderCellBgColor1 :  lighten($ngGridColorLight,5%);
+    $ngHeaderCellBgColor2 : $ngGridColor;
+    $ngHeaderCellBgColor3 :  lighten($ngGridColorLight,5%);
+@mixin ngHeaderCellBg {
+    background-color: $ngGridColor;
+}
+
+//  欄位標題列文字顏色:
+    $ngHeaderCellTextColor: white;
+//  欄位標題列底色
+    $ngTopPanelColor: white;
+//  Grid底部顏色:
+    $ngFooterPanelColor : white;
+// 列背景色-單數
+    $ngRow-even: rgba(255,255,255,1);
+// 列背景色-雙數
+    $ngRow-odd: #f5f5f5;
+//  列被選取時顏色:
+    $ngRowSelectedColor: #f8d2002b;
+    $ngRowSelectedTextColor: $themeTextColorDark;
+//-ng-grid-----------------------------------------------end------------------------------------------------------------------------------------
+
+/*-------------*/
+
+/**系統設定參數**/
+
+//網站字型大小
+$webFontSize: 16px;
+//form-group行高
+$formGroupLineHeight : 40px;
+//form-control高度
+$formControlHeight : 36px;
+//forn-group內的input-group
+$inputSelectPaddingTop : ( $formGroupLineHeight - $formControlHeight ) / 2;
+$inputSelectPaddingBottom : ( $formGroupLineHeight - $formControlHeight ) / 2;
+
+//grid內的form-control高度
+$ngGridFormControl : 30px;
+//一列的line height
+$ngCellLineHeight:46px;

@@ -1,0 +1,392 @@
+﻿<!--
+  程式名稱: 手動產生訂單-綜合廠商訂單登打
+  系統代號: PLAED33
+  作    者: 廖才智
+  日    期: 2023/03/01
+  異動記錄:
+  Date        PG         Memo
+  ---------   ---------  -------------------------
+
+  -->
+@{
+    ViewBag.Title = "綜合廠商訂單登打";
+    Layout = "~/Views/Shared/_MLayout.cshtml";
+
+    <h2>廠商訂單登打</h2>
+
+    <!-- 按鈕 Panel panelMaster ------------------------------------------>
+    @section RightNavBtn{
+        <div>
+            <div class="row form-group">
+                <div class="col-md-2 control-title">
+                    <label for="txtSHOP_LIST" class="control-label">
+                        店家
+                    </label>
+                </div>
+                <div class="col-md-4">
+                    <ui-select ng-model="searchData.SHOP_ID" theme="bootstrap" style=" width:200px">
+                        <ui-select-match placeholder="">{{$select.selected.DESC}}</ui-select-match>
+                        <ui-select-choices repeat="S4.KEY as S4 in opData.SHOP_ID | propsFilter: {KEY: $select.search, DESC: $select.search}">
+                            <div ng-bind-html="S4.DESC | highlight: $select.search"></div>
+                        </ui-select-choices>
+                    </ui-select>
+                </div>
+            </div>
+            <div class="row form-group">
+                <div class="col-md-2 control-title">
+                    <label for="txtPRODUCT_GROUP_LIST" class="control-label">
+                        商品群組
+                    </label>
+                </div>
+                <div class="col-md-4">
+                    <select id="txtPRODUCT_GROUP_LIST" class="form-control" name="txtPRODUCT_GROUP_LIST" ng-model="searchData.PRODUCT_GROUP_ID" ng-options="m.KEY as m.DESC for m in opData.PRODUCT_GROUP_LIST" ng-required="isRequired('PRODUCT_GROUP_ID')">
+                        <option value="">請選擇</option>
+                    </select>
+                </div>
+            </div>
+            <div class="row form-group" ng-show="false">
+                <div class="col-md-2 control-title">
+                    <label for="txtPRODUCT_TYPE_LIST" class="control-label">
+                        商品分類
+                    </label>
+                </div>
+                <div class="col-md-4">
+                    <select id="txtPRODUCT_TYPE_LIST" class="form-control" name="txtPRODUCT_TYPE_LIST" ng-model="searchData.PRODUCT_TYPE_ID" ng-options="m.KEY as m.DESC for m in opData.PRODUCT_TYPE_LIST" ng-required="isRequired('PRODUCT_TYPE_LIST')" ng-change="DList()">
+                        <option value="">全部</option>
+                    </select>
+                </div>
+            </div>
+            <div class="row form-group">
+                <div class="col-md-2 control-title">
+                    <label for="txtSHIP_DATE" class="control-label">
+                        出貨日
+                    </label>
+                </div>
+                <div class="col-md-4">
+                    <input name="txtSHIP_DATE" id="txtSHIP_DATE" type="text" class="form-control datepicker" ng-model="SHIP_DATE" only-date required>
+
+                </div>
+            </div>
+        </div>
+        <div class="btn-section col-md-2 col-sm-4 col-xs-4" ng-show="!isBtnShow('byself')">
+            <button type="button" id="btnNotice" class="btn btn-main col-sm-2" ng-click="GetTable()"><span>1、產生手打單</span></button>
+
+        </div>
+        <div class="btn-section col-md-2 col-sm-4 col-xs-4" ng-show="!isBtnShow('byself')">
+            <button type="button" id="btnNotice" class="btn btn-main col-sm-2" ng-click="OrderSave()"><span>2、儲存</span></button>
+
+        </div>
+        <div>
+
+            <table class="table table-bordered col-6 col-md-6 col-sm-6 col-xs-6">
+                <thead>
+                    <tr>
+                        <td>產品編號</td>
+                        <td>產品分類</td>
+                        <td>產品名稱</td>
+                        <td>規格</td>
+                        <td>單位</td>
+                        <td>售價</td>
+                        <td>數量</td>
+
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr ng-repeat="item in DList()">
+                        <td>{{item.PRODUCT_NO}}</td>
+                        <td>{{item.PRODUCT_TYPE_NAME}}</td>
+                        <td>{{item.PRODUCT_NAME}}</td>
+                        <td>{{item.SPEC}}</td>
+                        <td>{{item.UNIT}}</td>
+                        <td><input ng-model="item.PRICE" only-Integer-Str /></td>
+                        <td><input ng-model="item.QTY" only-Integer-Str /></td>
+
+                    </tr>
+                </tbody>
+            </table>
+
+        </div>
+    }
+
+    <!-- 查詢的Search Panel panelSearch ------------------------------------------>
+    @section panelSearch {
+        <form name="searchForm" class="form-horizontal" role="form">
+            <div class="form-group row">
+                <label for="txtPRODUCT_GROUP_NAME" class="col-md-4 control-label">商品群組名稱</label>
+                <div class="col-md-4">
+                    <input name="txtPRODUCT_GROUP_NAME" id="txtPRODUCT_GROUP_NAME" type="text" class="form-control" ng-model="searchData.PRODUCT_GROUP_NAME" max-length="30" />
+                </div>
+            </div>
+        </form>
+
+    }
+
+    <!-- 主檔的Edit Panel panelMaster ------------------------------------------>
+    @section panelMaster {
+        <form name="masterForm" class="form-horizontal" role="form">
+            <div class="form-group row">
+                <label for="txtPRODUCT_GROUP_NO" class="col-xs-6 col-sm-3 col-md-2 control-label" ng-class="isRequiredClass('PRODUCT_GROUP_NO')">
+                    <span>
+                        <i class="glyphicon glyphicon-warning-sign error-icon" data-toggle="tooltip" data-placement="right"></i>
+                    </span>
+                    通路群組編號
+                </label>
+                <div class="col-xs-6 col-sm-9 col-md-2">
+                    <input name="txtPRODUCT_GROUP_NO" id="txtPRODUCT_GROUP_NO" type="text" class="form-control " ng-model="editRow.PRODUCT_GROUP_NO" ng-required="isRequired('PRODUCT_GROUP_NO')" max-length="10">
+                </div>
+                <label for="txtPRODUCT_GROUP_NAME" class="col-xs-6 col-sm-3 col-md-2 control-label" ng-class="isRequiredClass('PRODUCT_GROUP_NAME')">
+                    <span>
+                        <i class="glyphicon glyphicon-warning-sign error-icon" data-toggle="tooltip" data-placement="right"></i>
+                    </span>
+                    通路群組名稱
+                </label>
+                <div class="col-xs-6 col-sm-9 col-md-2">
+                    <input name="txtPRODUCT_GROUP_NAME" id="txtPRODUCT_GROUP_NAME" type="text" class="form-control " ng-model="editRow.PRODUCT_GROUP_NAME" ng-required="isRequired('PRODUCT_GROUP_NAME')" max-length="30">
+                </div>
+            </div>
+            <div class="form-group row">
+                <label for="ckbIS_PRESET" class="col-xs-6 col-sm-3 col-md-2 control-label" ng-class="isRequiredClass('IS_PRESET')">
+
+                    是否預設
+                </label>
+                <div class="col-xs-6 col-sm-9 col-md-2">
+                    <input type="checkbox" class="form-control" id="ckbIS_PRESET" ng-model="editRow.IS_PRESET" name="ckbIS_PRESET" ng-true-value="'1'" ng-false-value="0" />
+
+                </div>
+                <label for="ckbIS_ON" class="col-xs-6 col-sm-3 col-md-2 control-label" ng-class="isRequiredClass('IS_ON')">
+
+                    是否上架
+                </label>
+                <div class="col-xs-6 col-sm-9 col-md-2">
+                    <input type="checkbox" id="ckbIS_ON" class="form-control" ng-model="editRow.IS_ON" name="ckbIS_ON" ng-true-value="'1'" ng-false-value="0" />
+
+                </div>
+            </div>
+            <!-- 明細檔的Grid gridDetail ------------------------------------------>
+            <div id="panelGridDetail0">
+                <div class="btn-toolbar" role="toolbar">
+                    <div class="btn-section col-md-1 col-sm-2 col-xs-2">
+                        <button type="button" id="btnIns_D1" class="btn btn-main" ng-click="doQuModal('btnMAT_DETAIL')"><i class="glyphicon glyphicon-plus"></i>新增</button>
+                    </div>
+                    <div class="btn-section col-md-1 col-sm-2 col-xs-2">
+                        <button type="button" id="btnDel_D1" class="btn btn-main" ng-click="doDelMutiDetailRow(0)"><i class="glyphicon glyphicon-minus"></i>刪除</button>
+                    </div>
+                    <div class="btn-section col-md-2 col-sm-4 col-xs-4">
+                        <button type="button" id="btnchk1" class="btn btn-main col-sm-2" ng-click="btn_price_on(0)" ng-if="price_on=='1'"><span>開啟庫存</span></button>
+                        <button type="button" id="btnchk2" class="btn btn-main col-sm-2" ng-click="btn_price_on(1)" ng-if="price_on=='0'"><span>開啟售價</span></button>
+
+                    </div>
+                    <div class="btn-section col-md-2 col-sm-4 col-xs-4">
+                        <button type="button" id="btnchk" class="btn btn-main col-sm-2" ng-click="allchk()"><span>{{displayRow.chk}}</span></button>
+                    </div>
+                    <div class="btn-section col-md-2 col-sm-4 col-xs-4">
+                        <button type="button" id="btnDel_D1" class="btn btn-main" data-bs-toggle="modal" data-bs-target="#importModal"><i class="glyphicon glyphicon-minus"></i>銷售迄日</button>
+                    </div>
+                </div>
+                <!--銷售迄日 ------------------------------------------>
+                <div class="modal fade" id="importModal" tabindex="-1" role="dialog" aria-labelledby="importModalLabel" aria-hidden="true">
+                    <div class="modal-dialog" role="document">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h4 class="modal-title" id="exampleModalLabel">統一更改迄日</h4>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-hidden="true"></button>
+                            </div>
+                            <div class="row form-group mt-3">
+                                <div class="col-md-2 control-label">
+                                    <label for="txtDATE" class="control-label">銷售迄日</label>
+                                </div>
+
+                                <div class="col-md-10">
+                                    <div class="d-flex">
+                                        <input name="txtDATE" id="txtDATE" type="text" class="datepicker col-md-4" ng-model="endDate" ng-required="isRequired('endDate')" only-date>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="modal-footer ">
+                                <div class="btn-section col-md-2 col-sm-2 col-xs-2">
+                                    <button type="button" class="btn btn-main" ng-click="upd_endDate()" data-bs-dismiss="modal"><i class="fa-solid fa-check"></i>送出</button>
+                                </div>
+                                <div class="btn-section col-md-2 col-sm-2 col-xs-2">
+                                    <button type="button" class="btn btn-main" data-bs-dismiss="modal"><span class="fa-solid fa-xmark"></span>取消</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="gridDetailStyle" ng-grid="gridDetails[0]" style="height:50vh;">
+                </div>
+            </div>
+        </form>
+    }
+
+    @section Scripts {
+        <script type="text/javascript">
+            var myApp = angular.module('myApp', ['ngSanitize', 'ui.select', 'ngGrid', 'ksijs']);
+            //controller
+            myApp.controller('MCtrl', ['$scope', '$window', 'ksiEnum', 'ksiLib', '$filter', '$http',
+                function ($scope, $window, Enum, myLib, $filter, $http) {
+
+                    $scope.progNo = 'PLAED33';/*程式代碼*/
+                    //--初始化initializing ----取得程式初始設定，放入Master物件(傳入參數)//Resource.action([parameters], [success], [error])
+                    myLib.init($scope, myLib);
+                    //--定義Grid欄位內容(放在後面init)--
+                    $scope.gridMaster.columnDefs = [];
+                    /*純文字*/
+                    $scope.gridMaster.columnDefs.push({ field: 'PRODUCT_GROUP_NO', displayName: '通路群組編號', width: '150px', pinnable: false, });
+                    $scope.gridMaster.columnDefs.push({ field: 'PRODUCT_GROUP_NAME', displayName: '通路群組名稱', width: '200px', pinnable: false, });
+                    $scope.gridMaster.columnDefs.push({ field: 'IS_PRESET_NA', displayName: '是否預設通路群組', width: '150px', pinnable: false, });
+                    $scope.gridMaster.columnDefs.push({ field: 'IS_ON_NA', displayName: '是否啟用', width: '80px', pinnable: false, });
+
+                    //--以下為Detail init---------------------
+                    //新增明細1
+                    var l_gridDetail = $scope.addDetail(true, false, true);/*(checkbox/複製/刪除)*/
+                    //定義明細Grid欄位內容(放在後面init)
+                    l_gridDetail.columnDefs.push({ field: 'PRODUCT_NO', displayName: '商品編號', width: '120px', pinnable: false }); //釘選：pinnable
+                    l_gridDetail.columnDefs.push({ field: 'PRODUCT_TYPE_NAME', displayName: '商品分類', width: '200px', pinnable: false }); //釘選：pinnable
+                    l_gridDetail.columnDefs.push({ field: 'PRODUCT_NAME', displayName: '商品名稱', width: '250px', pinnable: false }); //釘選：pinnable
+                    l_gridDetail.columnDefs.push({ field: 'SPEC', displayName: '規格', width: '100px', pinnable: false }); //釘選：pinnable
+                    $scope.SHOP_ID = 0;
+                    //--初始後事件 inited----------------------------
+                    $scope.$on('inited', function (e, a_arg) {
+                        $scope.delete_data = [];
+                        $scope.del_status = 0;
+                        $("#panelGridMaster").hide();
+                        $scope.SHIP_DATE = "@DateTime.Now.AddDays(1).ToString("yyyy/MM/dd")";
+                    });
+
+
+                    //--查詢前事件 searching ----------------------------------------
+                    $scope.$on("searching", function (e, a_arg) {
+
+                    });
+                    //--查詢後事件 searched ----------------------------------------
+                    $scope.$on("searched", function (e, a_arg) {
+
+                    });
+
+                    //--新增後事件----------------------------------------
+                    $scope.$on('inserted', function (e, a_arg) {
+                        //設定欄位預設值
+                        a_arg.newRow['IS_ON'] = '0';
+                        a_arg.newRow['IS_PRESET'] = '0';
+                    });
+
+
+
+                    //--存檔前事件----------------------------------------
+                    $scope.$on('posting', function (e, a_arg) {
+
+
+                        a_arg.message = '';
+                        a_arg.async = true;
+                        swal({
+                            title: "確定儲存資料？",
+                            text: "",
+                            type: "question",
+                            showCancelButton: true,
+                            confirmButtonText: '確定',
+                            cancelButtonText: "取消"
+                        }).then(function () {
+                            a_arg.defer.resolve();
+                        })
+
+                    });
+
+                    //--存檔後事件----------------------------------------
+                    $scope.$on('posted', function (e, a_arg) {
+
+                    });
+
+                    $scope.DList = function () {
+                        try {
+                            if ($scope.searchData.PRODUCT_TYPE_ID == null) {
+                                return $scope.List;
+                            } else {
+                                return $scope.List.filter(function (el) {
+                                    return el.PRODUCT_TYPE == $scope.searchData.PRODUCT_TYPE_ID;
+                                })
+                            }
+                        } catch (e) {
+                            return $scope.List;
+
+                        }
+
+                    }
+
+                    $scope.GetTable = function () {
+
+                        if ($scope.searchData.PRODUCT_GROUP_ID == null || $scope.searchData.PRODUCT_GROUP_ID == "") {
+                            swal('請選擇商品群組', '', 'warning').catch(swal.noop);
+                            return;
+                        }
+
+                        var l_delta = newDeltaQuOther();
+                        l_delta.name = "GetTable";
+                        l_delta.oldRow.PRODUCT_GROUP_ID = $scope.searchData.PRODUCT_GROUP_ID;
+                        $scope.doQuOther(l_delta).then(function (a_result) {
+                            $scope.List = a_result.result;
+
+                        },
+                            //error
+                            function (a_err) {
+                                $scope.loading = false;
+
+                                if (a_err.data.Message) {
+                                    $scope.error = '驗證錯誤訊息';
+                                    swal($scope.error, '', 'warning').catch(swal.noop);
+                                } else {
+                                    if (a_err.status == 404) {
+                                        $scope.error = '無法連線訊息';
+                                        swal($scope.error, '', 'warning').catch(swal.noop);
+                                    } else {
+                                        $scope.error = '連線錯誤訊息';
+                                        swal($scope.error, '', 'warning').catch(swal.noop);
+                                    }
+                                }
+                                $scope.loading = false;
+                            });
+                    }
+
+                    $scope.OrderSave = function () {
+
+
+                        var delta = newDeltaQuOther();
+                        delta.name = "doExportGrid2";
+                        delta.oldRow.masterData = JSON.stringify($scope.DList().filter(word => parseInt(word.QTY) > 0));
+                        delta.oldRow.title = "報價單";
+                        delta.oldRow.SHIP_DATE = $scope.SHIP_DATE;
+                        delta.oldRow.SHOP_ID = $scope.searchData.SHOP_ID;
+                        console.log($scope.searchData.SHOP_ID);
+                        $scope.loading = true;
+                        $scope.doQuOther(delta).then(function (a_result) {
+                            //location.href = '/api/apiSys/getFile?FileName=' + a_result.FileName + "&SaveName=" + a_result.SaveName;
+                            console.log(a_result);
+                            if (a_result.FALSE == "TRUE") {
+
+                                swal("匯出EXCEL失敗", a_result.MSG, "error").then(function () {
+                                    $scope.loading = false;
+                                    //$scope.refreshGridData(0);
+                                    // $scope.goBack(); //回上一頁
+                                    //$scope.doSearch();/*重整頁面*/
+                                });
+                            } else {
+                                swal("新增成功", "", "success").then(function () {
+                                    $scope.loading = false;
+                                    $scope.GetTable();
+                                });
+                            }
+                        });
+
+
+
+                    }
+
+
+
+                }]);//end of controller
+        </script>
+    }
+}
+
+
+

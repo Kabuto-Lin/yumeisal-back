@@ -1,0 +1,44 @@
+﻿@{
+    Layout = "~/Views/Shared/_BREADS.cshtml";
+    ViewBag.layoutType = "MD";
+}
+
+@section AddToHead{
+    @RenderSection("AddToHead", required: false)
+}
+
+@section LeftNavBtn{
+    @RenderSection("LeftNavBtn", required: false)
+}
+
+@section RightNavBtn{
+    @RenderSection("RightNavBtn", required: false)
+}
+
+@section funcMaster{
+    @RenderSection("funcMaster", false)
+}
+
+@section panelMaster{
+    @RenderSection("panelMaster", required: true)
+}
+
+@section endMaster{
+    @RenderSection("endMaster", required: false)
+}
+
+@section panelSearch{
+    @RenderSection("panelSearch", required: true)
+}
+
+@section panelPrint{
+    @RenderSection("panelPrint", required: false)
+}
+
+@section panelEnd{
+    @RenderSection("panelEnd", required: false)
+}
+
+@section scripts{
+    @RenderSection("scripts", required: false)
+}

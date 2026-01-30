@@ -1,0 +1,270 @@
+﻿@{
+    ViewBag.Title = "卷使用查詢";
+    Layout = "~/Views/Shared/_MLayout.cshtml";
+}
+<!-- 按鈕 Panel panelMaster ------------------------------------------>
+@section RightNavBtn{
+   
+}
+    <!-- 主檔的Edit Panel panelMaster ------------------------------------------>
+    @section panelMaster {
+   @* <form name="masterForm" class="form-horizontal" role="form" autocomplete="off">
+        <div class="form-group row ">
+            <label for="txtCOUPON_NAME" class="col-xs-6 col-sm-3 col-md-2  control-label" ng-class="isRequiredClass('COUPON_NAME')">
+                折價券名稱
+            </label>
+            <div class="col-xs-6 col-sm-9 col-md-2">
+                <input name="txtCOUPON_NAME" id="txtCOUPON_NAME" type="text" class="form-control " ng-model="editRow.COUPON_NAME" maxlength="30" required>
+            </div>
+
+            <label for="txtCOUPON_DATE" class="col-xs-6 col-sm-3 col-md-2 control-label" ng-class="isRequiredClass('COUPON_DATE')">
+                產生日期
+            </label>
+            <div class="col-xs-6 col-sm-9 col-md-2">
+                <input name="txtCOUPON_DATE" id="txtCOUPON_DATE" type="text" class="form-control datepicker" ng-model="editRow.COUPON_DATE" only-date required>
+            </div>
+        </div>
+
+        <div class="form-group row">
+            <label for="txtCOUPON_KIND" class="col-xs-6 col-sm-3 col-md-2 control-label" ng-class="isRequiredClass('COUPON_KIND')">
+                折價券種類
+            </label>
+            <div class="col-xs-6 col-sm-9 col-md-2">
+                <select class="form-control" ng-model="editRow.COUPON_KIND" ng-options="S1.KEY as S1.DESC for S1 in opData.COUPON_KIND" required>
+                    <option value="">--請選擇--</option>
+                </select>
+            </div>
+
+            <label for="txtCOUPON_TYPE" class="col-xs-6 col-sm-3 col-md-2 control-label" ng-class="isRequiredClass('COUPON_TYPE')">
+                折價券類型
+            </label>
+            <div class="col-xs-6 col-sm-9 col-md-2">
+                <select class="form-control" ng-model="editRow.COUPON_TYPE" ng-options="S2.KEY as S2.DESC for S2 in opData.COUPON_TYPE" required>
+                    <option value="">--請選擇--</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-group row">
+            <label for="txtPRODUCT_TYPE_ID" class="col-xs-6 col-sm-3 col-md-2 control-label" ng-class="isRequiredClass('PRODUCT_TYPE_ID')">
+                允許使用商品種類
+            </label>
+            <div class="col-xs-6 col-sm-9 col-md-2">
+                <select class="form-control" ng-model="editRow.PRODUCT_TYPE_ID" ng-options="S2.KEY as S2.DESC for S2 in opData.PRODUCT_TYPE_ID" >
+                    <option value="">--請選擇--</option>
+                </select>
+            </div>
+            <label for="txtSTATUS" class="col-xs-6 col-sm-3 col-md-2 control-label" ng-class="isRequiredClass('STATUS')">
+                折價券狀態
+            </label>
+            <div class="col-xs-6 col-sm-9 col-md-2">
+                <select class="form-control" ng-model="editRow.STATUS" ng-options="S3.KEY as S3.DESC for S3 in opData.STATUS" required>
+                    <option value="">--請選擇--</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-group row">
+            <label for="txtCOUPON_DAYS" class="col-xs-6  col-sm-3 col-md-2 control-label" ng-class="isRequiredClass('COUPON_DAYS')" ng-show="editRow.COUPON_TYPE == 02">
+                天數
+            </label>
+            <div class="col-xs-6 col-sm-9 col-md-2" ng-show="editRow.COUPON_TYPE == 02">
+                <input name="txtCOUPON_DAYS" id="txtCOUPON_DAYS" type="text" class="form-control " ng-model="editRow.COUPON_DAYS" only-p-integer>
+            </div>
+
+            <label for="txtCOUPON_DISCOUNT" class="col-xs-6 col-sm-3 col-md-2 control-label" ng-class="isRequiredClass('COUPON_DISCOUNT')" ng-show="editRow.COUPON_KIND == 02 || editRow.COUPON_KIND == 03">
+                折扣
+            </label>
+            <div class="col-xs-6 col-sm-9 col-md-2" ng-show="editRow.COUPON_KIND == 02 || editRow.COUPON_KIND == 03">
+                <input name="txtCOUPON_DISCOUNT" id="txtCOUPON_DISCOUNT" type="text" class="form-control " ng-model="editRow.COUPON_DISCOUNT" only-p-integer>
+            </div>
+        </div>
+
+        <div class="form-group row" ng-show="editRow.COUPON_TYPE == 01">
+            <label for="txtCOUPON_BDATE" class="col-xs-6 col-sm-3 col-md-2 control-label" ng-class="isRequiredClass('COUPON_BDATE')">
+                起始日期
+            </label>
+            <div class="col-xs-6 col-sm-9 col-md-2">
+                <input name="txtCOUPON_BDATE" id="txtCOUPON_BDATE" type="text" class="form-control datepicker" ng-model="editRow.COUPON_BDATE" only-date>
+            </div>
+
+            <label for="txtCOUPON_EDATE" class="col-xs-6 col-sm-3 col-md-2 control-label" ng-class="isRequiredClass('COUPON_EDATE')">
+                結束日期
+            </label>
+            <div class="col-xs-4 col-sm-9 col-md-2">
+                <input name="txtCOUPON_EDATE" id="txtCOUPON_EDATE" type="text" class="form-control datepicker" ng-model="editRow.COUPON_EDATE" only-date>
+            </div>
+        </div>
+
+        <div class="form-group row">
+            <label for="txtMEMO" class="col-xs-6 col-sm-3 col-md-2 control-label" ng-class="isRequiredClass('MEMO')">
+                備註
+            </label>
+            <div class="col-xs-6 col-sm-9 col-md-6">
+                <textarea name="txtMEMO" id="txtMEMO" type="text" class="form-control " ng-model="editRow.MEMO" rows="3"></textarea>
+            </div>
+        </div>
+    </form>*@
+}
+
+
+
+    <!-- 查詢的Search Panel panelSearch ------------------------------------------>
+    @section panelSearch {
+    <form name="searchForm" class="form-horizontal" role="form" autocomplete="off">
+       @* <div class="row form-group">
+            <div class="col-md-4 control-title">
+                <label for="txtCOUPON_NAME" class="control-label">
+                    折價券名稱
+                </label>
+            </div>
+            <div class="col-md-4">
+                <input id="txtCOUPON_NAME" class="form-control" name="txtCOUPON_NAME" ng-model="searchData.COUPON_NAME" />
+            </div>
+        </div>*@
+        <div class="row form-group">
+            <div class="col-md-4 control-title">
+                <label for="searchCOUPON_KIND" class="control-label">
+                    折價券種類
+                </label>
+            </div>
+            <div class="col-md-4">
+                <select class="form-control" ng-model="searchData.COUPON_KIND" ng-options="S2.KEY as S2.DESC for S2 in opData.COUPON_KIND">
+                    <option value="">--請選擇--</option>
+                </select>
+            </div>
+        </div>
+        <div class="row form-group">
+            <div class="col-md-4 control-title">
+                <label for="searchCOUPON_TYPE" class="control-label">
+                    折價券類型
+                </label>
+            </div>
+            <div class="col-md-4">
+                <select class="form-control" ng-model="searchData.COUPON_TYPE" ng-options="S2.KEY as S2.DESC for S2 in opData.COUPON_TYPE">
+                    <option value="">--請選擇--</option>
+                </select>
+            </div>
+        </div>
+        <div class="row form-group">
+            <div class="col-md-4 control-title">
+                <label for="searchSTATUS" class="control-label">
+                    折價券狀態
+                </label>
+            </div>
+            <div class="col-md-4">
+                <select class="form-control" ng-model="searchData.STATUS" ng-options="S2.KEY as S2.DESC for S2 in opData.STATUS">
+                    <option value="">--請選擇--</option>
+                </select>
+            </div>
+        </div>
+       @* <div class="row form-group">
+            <div class="col-md-4 control-title">
+                <label for="searchCOUPON_BDATE" class="control-label">
+                    起始日期
+                </label>
+            </div>
+            <div class="col-md-4">
+                <input name="searchCOUPON_BDATE" id="searchCOUPON_BDATE" type="text" class="form-control datepicker" ng-model="searchData.COUPON_BDATE" only-date>
+            </div>
+        </div>
+        <div class="row form-group">
+            <div class="col-md-4 control-title">
+                <label for="searchCOUPON_EDATE" class="control-label">
+                    結束日期
+                </label>
+            </div>
+            <div class="col-md-4">
+                <input name="searchCOUPON_EDATE" id="searchCOUPON_EDATE" type="text" class="form-control datepicker" ng-model="searchData.COUPON_EDATE" only-date>
+            </div>
+        </div>*@
+        <div class="row form-group">
+            <div class="col-md-4 control-title">
+                <label for="searchCOUPON_SENDDATE_B" class="control-label">
+                    發送日期
+                </label>
+            </div>
+            <div class="col-md-4">
+                <input name="searchCOUPON_SENDDATE_B" id="searchCOUPON_SENDDATE_B" type="text" class="form-control datepicker" ng-model="searchData.COUPON_SENDDATE_B" only-date>~
+                <input name="searchCOUPON_SENDDATE_E" id="searchCOUPON_SENDDATE_E" type="text" class="form-control datepicker" ng-model="searchData.COUPON_SENDDATE_E" only-date>
+            </div>
+        </div>
+    </form>
+}
+
+
+
+    @section Scripts {
+    <script type="text/javascript">
+        var myApp = angular.module('myApp', ['ngGrid', 'ksijs']);
+        //controller
+        myApp.controller('MCtrl', ['$scope', '$window', 'ksiEnum', 'ksiLib', '$compile', '$filter',
+            function($scope, $window, Enum, myLib, $compile, $filter) {
+                //程式代碼
+                $scope.progNo = 'PLAED39';
+                //--初始化initializing ----取得程式初始設定，放入Master物件(傳入參數)//Resource.action([parameters], [success], [error])
+                myLib.init($scope, myLib);
+
+                //定義Grid欄位內容(放在後面init)
+                $scope.gridMaster.columnDefs = [];
+                //$scope.gridMaster.columnDefs.push({ field: 'ORIGIN_TYPE_2', displayName: '公司類別', width: '100px', pinnable: true });
+                $scope.gridMaster.columnDefs.push({ field: 'COUPON_KIND', displayName: '折價卷類型', width: '100px', pinnable: true });
+                $scope.gridMaster.columnDefs.push({ field: 'SHOP_NAME', displayName: '店家名稱', width: '150px', pinnable: true });
+                $scope.gridMaster.columnDefs.push({ field: 'COUPON_DISCOUNT', displayName: '折扣', width: '70px', pinnable: true });
+                $scope.gridMaster.columnDefs.push({ field: 'SEND_DATE', displayName: '發送日期', width: '100px', pinnable: true });
+                $scope.gridMaster.columnDefs.push({ field: 'USE_DATE', displayName: '使用期限', width: '200px', pinnable: true });
+                $scope.gridMaster.columnDefs.push({ field: 'MEMO', displayName: '備註', width: '300px', pinnable: true });
+                $scope.gridMaster.columnDefs.push({ field: 'IS_ALREADY', displayName: '使用張數', width: '70px', pinnable: true });
+                $scope.gridMaster.columnDefs.push({ field: 'IS_NEVER', displayName: '未使用張數', width: '70px', pinnable: true });
+                $scope.gridMaster.columnDefs.push({ field: 'COUPON_QTY', displayName: '總張數', width: '70px', pinnable: true });
+                //定義事件----------------------------------------
+                //--初始後事件 inited----------------------------
+                $scope.$on('inited', function(e, a_arg) {
+                    $scope.searchData.COUPON_BDATE = "";
+                    $scope.searchData.COUPON_EDATE = "";
+                });
+
+                //--存檔前事件 posting----------------------------
+                $scope.$on('posting', function(e, a_arg) {
+                    if (a_arg.status == Enum.status.insert) {
+                        //  $window.alert('來自新增 ');
+                    }
+                    else if (a_arg.status == Enum.status.edit) {
+                        // $window.alert('來自修改 ');
+                    }
+                });
+
+                //--存檔後事件----------------------------------------
+                $scope.$on('posted', function(e, a_arg) {
+                    if (a_arg.status == Enum.status.insert) {
+                        //  $window.alert('來自新增 ');
+                    }
+                    else if (a_arg.status == Enum.status.edit) {
+                        //  $window.alert('來自修改 ');
+                    }
+                    $scope.doSearch();/*重整頁面*/
+                });
+
+                //--新增後事件 detailInserted-----------------------------------------
+                $scope.$on('inserted', function(e, a_arg) {
+                    $scope.editRow.COUPON_DATE = "@DateTime.Now.ToString("yyyy/MM/dd")";
+                    
+                });
+                $scope.$on('scrolled', function(e, a_arg) {
+                    $scope.gridMaster.dblClickFn = function() {
+                    }
+                })
+                //--Grid Row判斷是否唯讀事件--------------------------------------
+                //--依Detail Row之資料內容，以鎖定某些欄位為唯讀
+                $scope.$on("isReadOnly_D", function(e, a_arg) {
+                    //來自第1個GridDetail
+                    if (a_arg.index == 0) {
+
+                    }
+                })
+
+
+            }]);//end of controller
+    </script>
+}
+

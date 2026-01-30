@@ -1,0 +1,80 @@
+﻿<!--
+  程式名稱: LOG查詢程式
+  系統代號: SYS
+  作    者:
+  異動記錄:
+  DATE        PG         Memo
+  ---------   ---------  -------------------------
+-->
+@{
+    ViewBag.Title = "LOG查詢程式";
+    Layout = "~/Views/Shared/_QLayout.cshtml";
+}
+
+<!-- 查詢的Search Panel panelSearch ------------------------------------------>
+@section panelMaster {
+    <form name="searchForm" class="form-horizontal" role="form">
+        <div class="row form-group">
+            <label for="txtS_DATE" class="col-md-2 control-label" ng-class="isRequiredClass('S_DATE')">日期(起)</label>
+            <div class="col-md-4">
+                <input name="txtS_DATE" id="txtS_DATE" type="text" class="form-control datepicker" ng-model="searchData.S_DATE" maxDATE="txtE_DATE" only-date>
+            </div>
+        </div>
+        <div class="row form-group">
+            <label for="txtE_DATE" class="col-md-2 control-label" ng-class="isRequiredClass('E_DATE')">日期(迄)</label>
+            <div class="col-md-4">
+                <input name="txtE_DATE" id="txtE_DATE" type="text" class="form-control datepicker" ng-model="searchData.E_DATE" minDATE="txtS_DATE" only-date>
+            </div>
+        </div>
+        @*<div class="form-group" >
+                <label for="stxtPASS_NA" class="col-sm-1 control-label">使用者帳號</label>
+                <div class="col-xs-4">
+                    <input name="stxtPASS_NO" id="stxtPASS_NO" type="text" class="form-control" ng-model="searchData.PASS_NO" style="width:120px;display:inline;margin-left:15px;">
+                </div>
+            </div>*@
+        <div class="row form-group">
+            <label for="stxtPASS_NO" class="col-md-2 control-label">訊息</label>
+            <div class="col-md-4">
+                <label class="radio-inline">
+                    <input type="radio" ng-model="searchData.TYPE" value="0">
+                    全部
+                </label>
+                <label class="radio-inline">
+                    <input type="radio" ng-model="searchData.TYPE" value="1">
+                    登入
+                </label>
+                <label class="radio-inline">
+                    <input type="radio" ng-model="searchData.TYPE" value="2">
+                    登出
+                </label>
+            </div>
+        </div>
+    </form>
+}
+@section Scripts {
+    <script type="text/javascript">
+        var myApp = angular.module('myApp', ['ngGrid', 'ksijs']);
+        //controller
+        myApp.controller('MCtrl', ['$scope', '$window', 'ksiEnum', 'ksiLib',
+            function ($scope, $window, Enum, myLib) {
+                //程式代碼
+                $scope.progNo = 'SYSLOG';
+                //--初始化initializing ----取得程式初始設定，放入Master物件(傳入參數)//Resource.action([parameters], [success], [error])
+                myLib.init($scope, myLib);
+                //定義Grid欄位內容(放在後面init)
+                $scope.gridMaster.columnDefs = [
+                    { field: 'DATE', displayName: '時間', width: '180px' },
+                    { field: 'MESSAGE', displayName: '訊息', width: '150px' },
+                    { field: 'USERID', displayName: '使用者', width: '100px' }
+                ];
+
+                $scope.searchData.TYPE = '0';
+
+                $scope.$on('searching', function (e, a_arg) {
+                    debugger;
+                });
+            }]);//end of controller
+    </script>
+}
+
+

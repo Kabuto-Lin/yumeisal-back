@@ -1,0 +1,14 @@
+ol, ul {
+    padding-left: 1.5rem;
+    margin-bottom:0px;
+}
+li{
+    text-align:justify;
+    font-size:14px;
+}
+ol ol {
+    list-style-type: lower-roman;
+}
+.open {
+    color: #7B9414;
+}

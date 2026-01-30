@@ -1,0 +1,6 @@
+﻿namespace yumeisal.zTmpUp
+{
+    public class placeholder
+    {
+    }
+}

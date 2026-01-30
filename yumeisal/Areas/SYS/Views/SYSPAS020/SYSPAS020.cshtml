@@ -1,0 +1,125 @@
+﻿<!--
+  程式名稱: 使用者密碼變更
+  系統代號: sys
+  作    者: 張哲瑋
+  異動記錄:
+  Date        PG         Memo
+  ---------   ---------  -------------------------
+-->
+@{
+    ViewBag.Title = "使用者密碼變更";
+    Layout = "~/Views/Shared/_TLayout.cshtml";
+    ViewBag.btnBatchOKName = "變更";
+}
+
+<h2>SYSPAS020</h2>
+
+<!-- 查詢的Search Panel panelSearch ------------------------------------------>
+@section panelMaster {
+    <form name="searchForm" class="form-horizontal" role="form" AutoComplete="Off">
+        <div class="row form-group">
+            <div class="col-md-4 control-title">
+                <label for="txtPASS_NO" class="control-label required-label">帳號</label>
+            </div>
+            <div class="col-md-4">
+                <input name="txtPASS_NO" type="text" class="form-control" ng-model="searchData.PASS_NO" ng-required="true" ng-disabled=" true">
+            </div>
+        </div>
+        <div class="row form-group">
+            <div class="col-md-4 control-title">
+                <label for="txtPASS_NA" class="control-label">使用者名稱</label>
+            </div>
+            <div class="col-md-4">
+                <input name="txtPASS_NA" type="text" class="form-control" ng-model="searchData.PASS_NA" ng-disabled=" true">
+            </div>
+        </div>
+        <div class="row form-group">
+            <div class="col-md-4 control-title">
+                <label for="txtPASS_WD" class="control-label">原密碼</label>
+            </div>
+            <div class="col-md-4">
+                <input name="txtPASS_WD" type="password" class="form-control" ng-model="OLDPASS_WD">
+            </div>
+        </div>
+        <div class="row form-group">
+            <div class="col-md-4 control-title">
+                <label for="txtNEWPASS_WD" class="control-label">新密碼</label>
+            </div>
+            <div class="col-md-4">
+                <input name="txtNEWPASS_WD" type="password" class="form-control" ng-model="searchData.NEWPASS_WD">
+            </div>
+        </div>
+        <div class="row form-group">
+            <div class="col-md-4 control-title">
+                <label for="txtNEWPASS_WD_CHECK" class="control-label">密碼確認</label>
+            </div>
+            <div class="col-md-4">
+                <input name="txtNEWPASS_WD_CHECK" type="password" class="form-control" ng-model="NEWPASS_WD_CHECK">
+            </div>
+        </div>
+    </form>
+}
+
+
+@section Scripts {
+    <script type="text/javascript">
+        var myApp = angular.module('myApp', ['ngGrid', 'ksijs']);
+        //controller
+        myApp.controller('MCtrl', ['$scope', '$window', 'ksiEnum', 'ksiLib',
+            function ($scope, $window, Enum, myLib) {
+                //程式代碼
+                $scope.progNo = 'SYSPAS020';
+                //--初始化initializing ----取得程式初始設定，放入Master物件(傳入參數)//Resource.action([parameters], [success], [error])
+                myLib.init($scope, myLib);
+
+                $scope.$on("inited", function (e, a_arg) {
+                    $scope.PASS_WD = $scope.searchData.PASS_WD;
+                })
+
+                //--開始執行批次處理 batchOKing ----------------------------------------
+                $scope.$on("batchOKing", function (e, a_arg) {
+
+                    if ($scope.searchData.NEWPASS_WD.length < 8) {
+                        a_arg.cancel = true;
+                        a_arg.message = "密碼長度必須大於8";
+                        setFocusByName('txtPASS_WD');
+                        return;
+                    }
+                    if ($scope.searchData.NEWPASS_WD != $scope.NEWPASS_WD_CHECK) {
+                        a_arg.cancel = true;
+                        a_arg.message = "新密碼兩次輸入不一樣！";
+                        setFocusByName('txtNEWPASS_WD_CHECK');
+                        return;
+                    }
+                    if ($scope.searchData.NEWPASS_WD == $scope.OLDPASS_WD && $scope.searchData.NEWPASS_WD == $scope.NEWPASS_WD_CHECK) {
+                        a_arg.cancel = true;
+                        a_arg.message = "[新密碼]與[原密碼]不可相同！";
+                        setFocusByName('txtNEWPASS_WD');
+                        return;
+                    }
+                    if (!a_arg.cancel) {
+                        var l_delta = newDeltaQuOther();
+                        l_delta.name = "SYSPASMI";     //指定那一個查詢
+                        l_delta.oldRow.PASS_NO = $scope.searchData.PASS_NO; //參數值
+                        l_delta.oldRow.NEWPASS_WD = $scope.searchData.NEWPASS_WD; //參數值
+                        l_delta.oldRow.OLDPASS_WD = $scope.OLDPASS_WD; //參數值
+                        $scope.doQuUpdate(l_delta).then(function (a_result) {
+                            $scope.OLDPASS_WD = "";
+                            $scope.searchData.NEWPASS_WD = "";
+                            $scope.NEWPASS_WD_CHECK = "";
+                            // success
+                            swal('密碼已修改！ <br/>請重新登入', '', 'success').then(function () {
+                                location.href = '/Home/Logout';
+                            }, function () { });
+                            // setTimeout("history.go(0)",2000);
+                        });
+                    }
+                    a_arg.cancel = true;
+
+                })
+
+            }]);//end of controller
+    </script>
+}
+
+

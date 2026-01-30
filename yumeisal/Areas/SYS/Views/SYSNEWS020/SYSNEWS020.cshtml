@@ -1,0 +1,340 @@
+﻿<!--
+  程式名稱: 系統公佈欄畫面
+  系統代號: PR
+  作    者: 弘彬
+  異動記錄:
+  Date        PG         Memo
+  ---------   ---------  -------------------------
+  2016.01.5 弘彬 建立
+-->
+@{
+    ViewBag.Title = "系統公佈欄";
+    Layout = "~/Views/Shared/_QLayout.cshtml";
+}
+@using yumeisal.App_Libs;
+@section LeftNavBtn {
+    @*<div class="btn-section col-md-1 col-sm-2 col-xs-2">
+            <a id="btnSearch" class="btn btn-main" ng-click="onBtnSearchClick()"><i class="fa-solid fa-magnifying-glass"></i>查詢</a>
+        </div>*@
+    <div class="col-4 col-sm-3 col-md-2 col-xl-1">
+        <button type="button" id="btnImport" class="btn btn-main" data-bs-toggle="modal" data-bs-target="#importModal">
+            <i class="fa-solid fa-upload"></i><span class="d-none d-md-inline">匯入</span>
+        </button>
+    </div>
+    <div class="col-4 col-sm-3 col-md-2 col-xl-2">
+        <button type="button" id="btnRead" class="btn btn-main" ng-click="allRead()">
+           <span class="d-none d-md-inline">全部已讀</span>
+        </button>
+    </div>
+    <div class="col-4 col-sm-3 col-md-2 col-xl-1">
+        <button type="button" id="btnImport" class="btn btn-main" ng-click="SEND()">
+            <i class="fa-solid fa-upload"></i><span class="d-none d-md-inline">發信</span>
+        </button>
+    </div>
+    <!--------匯入excel-------------------------------------------------->
+    <div class="modal fade" id="importModal" tabindex="-1" role="dialog" aria-labelledby="importModalLabel" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4 class="modal-title" id="exampleModalLabel">選擇檔案(限定副檔名.xlsx)</h4>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-hidden="true"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <div class="input-group ">
+                            <label class="input-group-btn">
+                                <span class="btn btn-main">
+                                    選擇檔案<input name="stxtD_FILENAME1" type="file" file-model="d_FILENAME1" style="display: none;">
+                                </span>
+                            </label>
+                            <input name="show_file_name" type="text" class="form-control col-xs-10" readonly>
+                        </div>
+                        <div>
+                            <a href="~/zTemplate/TEST.xlsx">匯入範例下載</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer ">
+                    <div class="btn-section col-md-2 col-sm-2 col-xs-2">
+                        <button type="button" class="btn btn-main" ng-click="doMasterUpload()"><i class="fa-solid fa-check"></i>確定</button>
+                    </div>
+                    <div class="btn-section col-md-2 col-sm-2 col-xs-2">
+                        <button type="button" class="btn btn-main" data-bs-dismiss="modal" ng-click="doClear()"><span class="fa-solid fa-xmark"></span>取消</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<!-- 查詢的Search Panel panelSearch ------------------------------------------>
+@section panelMaster {
+    <form name="searchForm" class="form-horizontal" role="form">
+        <div class="form-group">
+            <label class="radio-inline">
+                <input type="radio" ng-model="searchData.ISREAD" value="">全部
+            </label>
+            <label class="radio-inline">
+                <input type="radio" ng-model="searchData.ISREAD" value="0">未讀
+            </label>
+            <label class="radio-inline">
+                <input type="radio" ng-model="searchData.ISREAD" value="1">已讀
+            </label>
+        </div>
+    </form>
+
+    <div class="modal fade" id="msgModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4 class="modal-title" id="myModalLabel">{{editRow.NEWS_NO}}. &nbsp;{{editRow.NEWS_TITLE}}</h4>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-hidden="true"></button>
+                </div>
+                <div class="modal-body">
+                    公告日期:{{editRow.NEWS_DATE}}
+                </div>
+                <div class="modal-body" ng-bind-html="showContent">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-bs-dismiss="modal">離開</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+
+@section Scripts {
+    <script type="text/javascript">
+        var myApp = angular.module('myApp', ['ngGrid', 'ksijs']);
+        //controller
+        myApp.controller('MCtrl', ['$scope', '$window', 'ksiEnum', 'ksiLib', '$filter','$sce',
+            function ($scope, $window, Enum, myLib, $filter, $sce) {
+
+                //程式代碼
+                $scope.progNo = 'SYSNEWS020';
+                //--初始化initializing ----取得程式初始設定，放入Master物件(傳入參數)//Resource.action([parameters], [success], [error])
+                myLib.init($scope, myLib);
+                //定義Grid欄位內容(放在後面init)
+                $scope.gridMaster.columnDefs = [];
+                $scope.gridMaster.columnDefs.push({ field: 'NEWS_NO', displayName: '編號', width: '80px', pinnable: true });
+
+                function getCellIButton(a_col_Name) {
+                    return "<a id=\"{{$parent.$parent.gridId}}_" + a_col_Name + "_{{$parent.$index}}\" class=\"form-control\" ng-model=\"ISREAD\" ng-click=\"checkIsread(row.entity)\" ></a>";
+                }
+
+                $scope.gridMaster.columnDefs.push({ field: 'ISREAD', displayName: '狀態', width: '70px', pinnable: true, cellTemplate: getCellTemplate_Common_lbl("{{\COL_FIELD\.toString()=='1'?'已讀':'未讀'}}") });
+                $scope.gridMaster.columnDefs.push({ field: 'NEWS_TITLE', displayName: '標題', width: '250px', pinnable: true });
+                $scope.gridMaster.columnDefs.push({ field: 'NEWS_CONTENT', displayName: '內容', width: '400px', pinnable: true, cellTemplate: "<div class=\"ngCellText\"  ng-click=\"row.toggleSelected($event)\" ><span ng-cell-text=\"\" class=\"ng-binding\" style=\"cursor: default;\" ng-bind-html=\"msgTrustAsHtml(\COL_FIELD\)\" ></span></div>" });
+                $scope.gridMaster.columnDefs.push({ field: 'NEWS_DATE', displayName: '公告日期', width: '150px', pinnable: false });
+                $scope.gridMaster.columnDefs.push({ field: 'CRT_USERNA', displayName: '管理員', width: '70px', pinnable: false });
+                //$scope.gridMaster.columnDefs.push({ field: 'AMOUNT', displayName: '金額', width: '100px', pinnable: false });
+                //$scope.gridMaster.columnDefs.push({ field: 'XTYPE', displayName: '類別', width: '100px', pinnable: false });
+                //$scope.gridMaster.columnDefs.push({ field: 'APPSIGN', displayName: '狀態', width: '100px', pinnable: false });
+                //定義子查詢視窗
+                //$scope.quModals.push({ sender: 'btnSYS_ID', url: '/Demo/Q', isMultiSelect: false, isAutoSearch: false });
+                //$scope.quModals.push({ sender: 'sbtnSYS_ID', url: '/Demo/Q', isMultiSelect: false, isAutoSearch: true });
+                //$scope.quModals.push({ sender: 'btnSearch', url: '/Demo/Q', isMultiSelect: false, isAutoSearch: true });
+                $scope.setGridMasterUI();
+
+                $scope.selectedRow = null;
+
+                $scope.allRead = () =>{
+                    swal({
+                        title:"全部已讀",
+                        text:"",
+                        type:'warning',
+                        showCancelButton:true
+                    }).then(
+                        ()=>{
+                            var l_delta = newDeltaQuOther();
+                            l_delta.name = "allRead";     //指定那一個查詢
+                            $scope.doQuOther(l_delta).then(function (a_result) {
+                                
+                                $scope.doSearch();/*重整頁面*/
+                            }, function (error) {
+                                //暫時不處理
+                                swal({
+                                    type: 'error',
+                                    title: '執行失敗！',
+                                    showConfirmButton: false,
+                                    timer: 3000
+                                })
+                            })
+                        }
+                    )
+                }
+                $scope.msgTrustAsHtml = function (value) {
+                    return $sce.trustAsHtml(value);
+                }
+
+                $scope.$on('searching', function () {
+                    debugger;
+                });
+
+                $scope.gridMaster.dblClickFn = function (a_row) {
+                    $scope.editRow = a_row;
+                    $scope.showContent = $scope.msgTrustAsHtml($scope.editRow.NEWS_CONTENT.replace(/\n/g, "<br/>").replace(/\s/g, "&nbsp"));
+                    $('#msgModal').modal('show');
+                    if (a_row.ISREAD == '' || a_row.ISREAD == '0') {
+                        $scope.checkIsread(a_row);
+                    }
+                }
+
+
+
+
+                //--QuModal查詢子視窗接收資料事件 quModalInited-- 將初始值放入查詢畫面欄位--------------------
+                $scope.$on("quModalInited", function (e, a_arg) {
+                    //$scope.searchData.COMM_NO_B = nvl(a_arg.oldRow['COMM_NO'], '');
+                    //$scope.searchData.COMM_NA = nvl(a_arg.oldRow['COMM_NA'], '');
+                    //$scope.searchData.SYS_ID = nvl(a_arg.oldRow['SYS_ID'], '');
+                    //if (a_arg.isAutoSearch)
+                    //    $scope.onBtnSearchClick();
+                })
+
+                //--QuModal查詢子視窗回傳資料前事件 quModalCallbacking -----------------------------------
+                //--檢查欲回傳之資料、或加入額外欲回傳的資料、或將回傳的資料加工--------------------------
+                $scope.$on("quModalCallbacking", function (e, a_arg) {
+                    // a_arg.oldRow['COMM_NA'] = a_arg.oldRow['COMM_NA'] + 'AA';
+                })
+
+
+                //--QuModal查詢子視窗(呼叫方)----------------------------------------------------------------------------
+                //--QuModal查詢子視窗顯示事件 quModaling --設定查詢子視窗屬性及預設參數--------------------------------------
+                $scope.$on("quModaling", function (e, a_arg, a_gridRow) {
+                    //設定查詢子視窗屬性及預設參數
+                })
+                //--QuModal查詢子視窗回傳資料事件 quModalCallbacked ----------------------------------------
+                $scope.$on("quModalCallbacked", function (e, a_arg) {
+
+                })
+
+                //--QuModal查詢子視窗接收資料事件 quModalInited-- 將初始值放入查詢畫面欄位--------------------
+                $scope.$on("posting", function (e, a_arg) {
+                    //angular.forEach(a_arg.rows, function (a_row) {
+                    //    var l_newRow = a_row.newRow;
+                    //    if (findRow($scope.gridMaster.selectedItems, "PPS_SEQ", l_newRow.PPS_SEQ)) {
+                    //        l_newRow['OK_YN'] = 'Y';
+                    //    }
+                    //})
+                })
+
+                $scope.checkIsread = function () {
+                    var l_delta = newDeltaQuOther();
+                    l_delta.name = "ISREAD";     //指定那一個查詢
+                    l_delta.isShowMessage = false;
+                    //查詢參數值
+                    l_delta.oldRow = [];
+                    angular.forEach($scope.masterData, function (a_row) {
+                        if (a_row.IBUTTON == "0") {
+                            l_delta.oldRow.push(a_row);
+                        }
+                    })
+                };
+
+                $scope.checkIsread = function (aRow) {
+                    var l_delta = newDeltaQuOther();
+                    l_delta.name = "READED";     //指定那一個查詢
+                    l_delta.isShowMessage = false;
+                    //查詢參數值
+                    l_delta.oldRow.NEWS_NO = aRow.NEWS_NO;
+                    l_delta.oldRow.ISREAD = aRow.ISREAD;
+                    $scope.doQuOther(l_delta).then(function (a_result) {
+                        var news_no = parseInt(a_result.no);
+                        $filter('filter')($scope.masterData, { NEWS_NO : news_no  }, true)[0].ISREAD = '1';
+                    }, function (error) {
+                        //暫時不處理
+                    })
+                };
+
+                //-------自定義事件-----------
+                //--------------------------
+                $(function () {
+                    $("input[type='file']").bind("change", function (event) {
+                        if (event.target.files.length > 0) {
+                            var file = event.target.files[0];
+                            $("input[name='show_file_name']").val(file.name);
+                        }
+                        else {
+                            $("input[name='show_file_name']").val('');
+                        }
+                    });
+                });
+
+                //--開始[上傳檔案] detailuploading ----------------------------------------
+                $scope.$on("masteruploading", function (e, a_arg) {
+                    var Errmsg = "";
+                    if (isEmpty($scope.d_FILENAME1)) {
+                        Errmsg = Errmsg + "請選擇檔案以供上傳！<br/>";
+                    } else {
+                        var FILE_EXT = $scope.d_FILENAME1.name.split('.');
+
+                        $scope.searchData.FILE_NAME = $scope.d_FILENAME1.name;
+                        if (FILE_EXT[FILE_EXT.length - 1] != "xlsx") {
+                            Errmsg = Errmsg + "副檔名非xlsx，請檢查檔案！<br/>";
+                        }
+                    }
+
+                    if (Errmsg != "") {
+                        swal("執行匯入時，<br/>" + Errmsg, '', 'warning').catch(swal.noop);
+                        a_arg.cancel = true;
+                    } else {
+                        a_arg.files.push($scope.d_FILENAME1);
+                    }
+
+                })
+
+                //--取得[上傳檔案]結果 detailuploaded ----------------------------------------
+                $scope.$on("masteruploaded", function (e, a_arg) {
+                    //取得[上傳檔案]名稱
+                    $scope.searchData.FILE_NAME = a_arg.files.data[0];
+                    a_arg.isShowMessage = false;
+                    if (!isEmpty($scope.searchData.FILE_NAME)) {
+                        $scope.doImpMasterXLS();//執行完upload後開始執行讀取EXCEL
+                        a_arg.isShowMessage = false;
+                    }
+                    else {
+                        a_arg.async = true;
+                        swal("請選擇檔案。", "", "warning").catch(swal.noop);
+                    }
+                })
+
+                //--匯入excel結果 impMasterXLSed ----------------------------------------
+                $scope.$on("impMasterXLSed", function (e, a_arg) {
+                    if (a_arg.message.indexOf("插入重複的索引鍵") != -1) {
+                        a_arg.message = "此資料已存在，無法儲存！";
+                    }
+                    else {
+                        a_arg.message = "已成功匯入，請重新查詢";
+                        $scope.searchData.FILE_NAME = "";
+                        $("input[name='show_file_name']").val('');//將名稱清空，避免重複上傳
+                        $("input[type='file']").val('');
+                        $scope.d_FILENAME1 = "";
+                        $('#importModal').modal('hide');
+                        //$scope.doSearch();
+                    }
+                })
+
+                //--匯入excel錯誤訊息 impMasterXLS_error----------------------------
+                $scope.$on("impMasterXLS_error", function (e, a_arg) {
+                    if (a_arg.msg.indexOf("重複的索引鍵") != -1) {
+                        a_arg.msg = "資料重複，請檢查後匯入！";
+                    }
+                    if (a_arg.msg.indexOf("字串或二進位資料會被截斷") != -1) {
+                        a_arg.msg = "資料格式錯誤，請檢查！";
+                    }
+                });
+
+                //取消匯入
+                $scope.doClear = function () {
+                    $scope.searchData.FILE_NAME = "";
+                    $("input[name='show_file_name']").val('');//將名稱清空，避免重複上傳
+                    $("input[type='file']").val('');
+                    $scope.d_FILENAME1 = "";
+                }
+
+            }]);//end of controller
+    </script>
+}
+}

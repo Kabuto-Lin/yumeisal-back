@@ -1,0 +1,267 @@
+﻿
+@{
+    ViewBag.Title = "店家帳號管理";
+    Layout = "~/Views/Shared/_MLayout.cshtml";
+}
+
+<!-- 主檔的Edit Panel panelMaster ------------------------------------------>
+<!-- 主檔查看 Panel panelMaster ----------------------------------------->
+@section panelMaster {
+    <form name="masterForm" class="form-horizontal" role="form" autocomplete="off">
+        <div class="form-group row ">
+            <label for="txtPASS_NO" class="col-xs-6 col-sm-3 col-md-2  control-label">
+                店家帳號
+            </label>
+            <div class="col-xs-6 col-sm-9 col-md-2 ">
+                <input name="txtPASS_NO" id="txtPASS_NO" type="text" class="form-control" ng-model="editRow.PASS_NO" ng-disabled="isReadOnly('PASS_NO')" readonly>
+            </div>
+
+            <label for="txtSHOP_NAME" class="col-xs-6 col-sm-3 col-md-2  control-label">
+                店家名稱
+            </label>
+            <div class="col-xs-6 col-sm-9 col-md-2">
+                <input name="txtSHOP_NAME" id="txtSHOP_NAME" type="text" class="form-control" ng-model="editRow.SHOP_NAME" ng-disabled="isReadOnly('SHOP_NAME')" readonly>
+            </div>
+
+            <label for="txtSHOP_SNAME" class="col-xs-6 col-sm-3 col-md-2 control-label">
+                店家簡稱
+            </label>
+            <div class="col-xs-6 col-sm-9 col-md-2">
+                <input name="txtSHOP_SNAME" id="txtSHOP_SNAME" type="text" class="form-control" ng-model="editRow.SHOP_SNAME" ng-disabled="isReadOnly('SHOP_SNAME')" readonly>
+            </div>
+        </div>
+
+        <div class="form-group row">
+            <label for="txtSHOP_CORP_NO" class="col-xs-6 col-sm-3 col-md-2 control-label">
+                統編
+            </label>
+            <div class="col-xs-6 col-sm-9 col-md-2">
+                <input name="txtSHOP_CORP_NO" id="txtSHOP_CORP_NO" type="text" class="form-control" ng-model="editRow.SHOP_CORP_NO" ng-disabled="isReadOnly('SHOP_CORP_NO')" readonly>
+            </div>
+
+            <label for="txtSHOP_BUYER_NA" class="col-xs-6 col-sm-3 col-md-2 control-label">
+                店家抬頭
+            </label>
+            <div class="col-xs-6 col-sm-9 col-md-2">
+                <input name="txtSHOP_BUYER_NA" id="txtSHOP_BUYER_NA" type="text" class="form-control" ng-model="editRow.SHOP_BUYER_NA" ng-disabled="isReadOnly('SHOP_BUYER_NA')" readonly>
+            </div>
+
+        </div>
+
+        <div class="form-group row">
+            <label for="txtSHOP_TYPE" class="col-xs-6 col-sm-3 col-md-2 control-label">
+                店家類別
+            </label>
+            <div class="col-xs-3 col-sm-2 col-md-1" style="line-height : 36px" ng-repeat=" TYPE in opData.S_TYPES">
+                <input name="txtSHOP_TYPE" id="txtSHOP_TYPE{{TYPE.KEY}}" type="checkbox" value="{{TYPE.KEY}}" ng-true-value="{{TYPE.KEY}}" ng-false-value="N" onclick="return false">
+                <span>{{TYPE.DESC}}</span>
+            </div>
+        </div>
+
+        <div class="form-group row">
+            <label for="txtSHOP_KIND" class="col-xs-6 col-sm-3 col-md-2 control-label">
+                店家種類
+            </label>
+            <div class="col-xs-3 col-sm-2 col-md-1" style="line-height : 36px" ng-repeat=" KIND in opData.S_KINDS">
+                <input name="txtSHOP_KIND" id="txtSHOP_KIND{{KIND.KEY}}" type="checkbox" value="{{KIND.KEY}}" ng-true-value="{{KIND.KEY}}" ng-false-value="N" onclick="return false">
+                <span>{{KIND.DESC}}</span>
+            </div>
+        </div>
+
+        <div class="form-group row">
+            <label for="txtSHOP_CONTACT" class="col-xs-6 col-sm-3 col-md-2 control-label">
+                聯絡人
+            </label>
+            <div class="col-xs-6 col-sm-9 col-md-2">
+                <input name="txtSHOP_CONTACT" id="txtSHOP_CONTACT" type="text" class="form-control" ng-model="editRow.SHOP_CONTACT" ng-disabled="isReadOnly('SHOP_CONTACT')" readonly>
+            </div>
+
+            <label for="txtSHOP_TEL" class="col-xs-6 col-sm-3 col-md-2 control-label">
+                聯絡電話
+            </label>
+            <div class="col-xs-6 col-sm-9 col-md-2">
+                <input name="txtSHOP_TEL" id="txtSHOP_TEL" type="text" class="form-control" ng-model="editRow.SHOP_TEL" ng-disabled="isReadOnly('SHOP_TEL')" readonly>
+            </div>
+
+            <label for="txtSHOP_MAIL" class="col-xs-6 col-sm-3 col-md-2 control-label">
+                E-mail
+            </label>
+            <div class="col-xs-6 col-sm-9 col-md-2">
+                <input name="txtSHOP_MAIL" id="txtSHOP_MAIL" type="text" class="form-control" ng-model="editRow.SHOP_MAIL" ng-disabled="isReadOnly('SHOP_MAIL')" readonly>
+            </div>
+        </div>
+
+        <div class="form-group row">
+            <label for="txtSHOP_CITY" class="col-xs-6 col-sm-3 col-md-2 control-label">
+                縣市
+            </label>
+            <div class="col-xs-6 col-sm-9 col-md-2">
+                <input name="txtSHOP_CITY" id="txtSHOP_CITY" type="text" class="form-control" ng-model="editRow.SHOP_CITY" ng-disabled="isReadOnly('SHOP_CITY')" readonly>
+            </div>
+
+            <label for="txtSHOP_COUNTRY" class="col-xs-6 col-sm-3 col-md-2 control-label">
+                區域
+            </label>
+            <div class="col-xs-6 col-sm-9 col-md-2">
+                <input name="txtSHOP_COUNTRY" id="txtSHOP_COUNTRY" type="text" class="form-control" ng-model="editRow.SHOP_COUNTRY" ng-disabled="isReadOnly('SHOP_COUNTRY')" readonly>
+            </div>
+        </div>
+
+        <div class="form-group row">
+            <label for="txtSHOP_ADDR" class="col-xs-6 col-sm-3 col-md-2 control-label">
+                詳細地址
+            </label>
+            <div class="col-xs-6 col-sm-9 col-md-10 ">
+                <input name="txtSHOP_ADDR" id="txtSHOP_ADDR" type="text" class="form-control" ng-model="editRow.SHOP_ADDR" ng-disabled="isReadOnly('SHOP_ADDR')" readonly>
+            </div>
+        </div>
+
+        <div class="form-group row">
+            <label for="txtINTRODUCTION" class="col-xs-6 col-sm-3 col-md-2 control-label">
+                簡介
+            </label>
+            <div class="col-xs-6 col-sm-9 col-md-10">
+                <input name="txtINTRODUCTION" id="txtINTRODUCTION" type="text" class="form-control" ng-model="editRow.INTRODUCTION" ng-disabled="isReadOnly('INTRODUCTION')" rows="3" readonly>
+            </div>
+        </div>
+    </form>
+}
+
+
+
+<!--查詢的 Search Panel panelSearch---暫定---->
+@section panelSearch{
+    <form name="searchForm" class="form-horizontal" role="form" autocomplete="off">
+        <div class="form-group">
+            <label for="txtPASS_NO" class="col-xs-4 control-label">店家帳號</label>
+            <div class="col-xs-4">
+                <input name="txtPASS_NO" id="txtPASS_NO" type="text" class="form-control" ng-model="searchData.PASS_NO" max-length="30" />
+            </div>
+        </div>
+        <div class="form-group">
+            <label for="txtSHOP_NAME" class="col-xs-4 control-label">店家名稱</label>
+            <div class="col-xs-4">
+                <input name="txtSHOP_NAME" id="txtSHOP_NAME" type="text" class="form-control" ng-model="searchData.SHOP_NAME" max-length="30" />
+            </div>
+        </div>
+    </form>
+}
+
+
+@section Scripts {
+    <script type="text/javascript">
+        var myApp = angular.module('myApp', ['ngGrid', 'ksijs']);
+        //controller
+        myApp.controller('MCtrl', ['$scope', '$window', 'ksiEnum', 'ksiLib', '$compile', '$filter',
+            function ($scope, $window, Enum, myLib, $compile, $filter) {
+                //程式代碼
+                $scope.progNo = 'PLAED12';
+                //--初始化initializing ----取得程式初始設定，放入Master物件(傳入參數)//Resource.action([parameters], [success], [error])
+                myLib.init($scope, myLib);
+
+                //定義Grid欄位內容(放在後面init)
+                $scope.gridMaster.columnDefs = [];
+                $scope.gridMaster.columnDefs.push({ field: 'PASS_NO', displayName: '店家帳號', width: '100px', pinnable: true });
+                $scope.gridMaster.columnDefs.push({ field: 'SHOP_NAME', displayName: '店家名稱', width: '100px', pinnable: true });
+                $scope.gridMaster.columnDefs.push({ field: 'SHOP_SNAME', displayName: '店家簡稱', width: '100px', pinnable: true });
+                $scope.gridMaster.columnDefs.push({ field: 'SHOP_BUYER_NA', displayName: '店家抬頭', width: '100px', pinnable: true });
+                $scope.gridMaster.columnDefs.push({ field: 'SHOP_CORP_NO', displayName: '統編', width: '100px', pinnable: true });
+                $scope.gridMaster.columnDefs.push({ field: 'SHOP_CONTACT', displayName: '聯絡人', width: '100px', pinnable: true });
+                $scope.gridMaster.columnDefs.push({ field: 'SHOP_TEL', displayName: '聯絡電話 ', width: '100px', pinnable: true });
+
+
+                //定義事件----------------------------------------
+                //--初始後事件 inited----------------------------
+                $scope.$on('inited', function (e, a_arg) {
+                  
+                });
+
+                //--存檔前事件 posting----------------------------
+                $scope.$on('posting', function (e, a_arg) {
+                    if (a_arg.status == Enum.status.insert) {
+                        //  $window.alert('來自新增 ');
+                    }
+                    else if (a_arg.status == Enum.status.edit) {
+                        // $window.alert('來自修改 ');
+                    }
+                });
+
+                //--存檔後事件----------------------------------------
+                $scope.$on('posted', function (e, a_arg) {
+                    if (a_arg.status == Enum.status.insert) {
+                        //  $window.alert('來自新增 ');
+                    }
+                    else if (a_arg.status == Enum.status.edit) {
+                        //  $window.alert('來自修改 ');
+                    }
+                    $scope.doSearch();/*重整頁面*/
+                });
+
+                //--修改後事件 edited----------------------------
+                $scope.$on('edited', function (e, a_arg) {
+                    //檢查顯示以選取的類別種類
+                    $scope.checkedType();
+                    $scope.checkedKind();
+                })
+
+                //--新增後事件 detailInserted-----------------------------------------
+                $scope.$on('inserted', function (e, a_arg) {
+
+                });
+
+                //--取得原先勾選類別(從資料庫) ---------------------------------------
+                $scope.checkedType = function () {
+                    var l_delta = newDeltaQuOther();
+
+                    l_delta.name = "GetCheckedType";
+                    l_delta.oldRow.CheckedTypes = {};
+                    l_delta.oldRow.SHOP_ID = $scope.editRow.SHOP_ID;
+                    $scope.doQuOther(l_delta).then(function (a_result) {
+                        if (a_result.CheckedTypes != null) {
+                            $scope.CheckedType = a_result.CheckedTypes;
+
+                            for (var x = 0; x < $scope.opData.S_TYPES.length; x++) {
+                                $('#txtSHOP_TYPE' + $scope.opData.S_TYPES[x].KEY).prop('checked', false);
+                            }
+
+                            for (var x = 0; x < $scope.opData.S_TYPES.length; x++) {
+                                for (var j = 0; j < $scope.CheckedType.length; j++) {
+                                    if ($('#txtSHOP_TYPE' + $scope.opData.S_TYPES[x].KEY).val() == $scope.CheckedType[j].TYPE_ID) {
+                                        $('#txtSHOP_TYPE' + $scope.opData.S_TYPES[x].KEY).prop('checked', true);
+                                    }
+                                }
+                            }
+                        }
+                    })
+                }
+
+                //--取得原先勾選種類(從資料庫) --------------------------------
+                $scope.checkedKind = function () {
+                    var l_delta = newDeltaQuOther();
+
+                    l_delta.name = "GetCheckedKind";
+                    l_delta.oldRow.CheckedKinds = {};
+                    l_delta.oldRow.SHOP_ID = $scope.editRow.SHOP_ID;
+                    $scope.doQuOther(l_delta).then(function (a_result) {
+                        if (a_result.CheckedKinds != null) {
+                            $scope.CheckedKind = a_result.CheckedKinds;
+
+                            for (var x = 0; x < $scope.opData.S_KINDS.length; x++) {
+                                $('#txtSHOP_KIND' + $scope.opData.S_KINDS[x].KEY).prop('checked', false);
+                            }
+
+                            for (var x = 0; x < $scope.opData.S_KINDS.length; x++) {
+                                for (var j = 0; j < $scope.CheckedKind.length; j++) {
+                                    if ($('#txtSHOP_KIND' + $scope.opData.S_KINDS[x].KEY).val() == $scope.CheckedKind[j].KIND_ID) {
+                                        $('#txtSHOP_KIND' + $scope.opData.S_KINDS[x].KEY).prop('checked', true);
+                                    }
+                                }
+                            }
+                        }
+                    })
+                }
+
+            }]);//end of controller
+    </script>
+}
+

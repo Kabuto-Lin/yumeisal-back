@@ -1,0 +1,14 @@
+/yumeisal/.vs
+/yumeisal/bin
+/yumeisal/obj
+/yumeisal/Properties/PublishProfiles
+/.vs
+
+# ===== temp output / runtime generated =====
+zTmp/
+ZTmp/
+
+# ===== generated files =====
+*.pdf
+*.xlsx
+*.tmp

@@ -1,0 +1,359 @@
+﻿@{
+    ViewBag.Title = "系統選單資料維護";
+    Layout = "~/Views/Shared/_MLayout.cshtml";
+    <!--
+      程式名稱: 系統選單資料維護
+      系統代號: Sys
+      異動記錄:
+      Date        PG         Memo
+      ---------   ---------  -------------------------
+    -->
+
+    <!-- 主檔的Edit Panel panelMaster ------------------------------------------>
+    @section panelMaster {
+        <form name="masterForm" class="form-horizontal" role="form">
+            <div class="row form-group">
+                <div class="col-md-2 control-title">
+                    <label for="txtPARENTID" class="control-label" ng-class="isRequiredClass('PARENTID')">
+                        目錄代碼
+                    </label>
+                </div>
+                <div class="col-md-4">
+                    <select class="form-control" ng-model="editRow.PARENTID" ng-options="m.KEY as m.DESC for m in opData.PARENTID">
+                        <option value=""></option>
+                    </select>
+                    @*<ui-select ng-model="editRow.PARENTID" theme="bootstrap" ng-disabled="isReadOnly('PARENTID')" title="請選擇一項" ng-required="isRequired('PARENTID')">
+                        <ui-select-match placeholder="選擇...">{{$select.selected.DESC}}</ui-select-match>
+                        <ui-select-choices repeat="m.KEY as m in opData.PARENTID | propsFilter: {KEY: $select.search, DESC: $select.search}">
+                            <div ng-bind-html="m.DESC | highlight: $select.search"></div>
+                        </ui-select-choices>
+                    </ui-select>*@
+                </div>
+                <div class="col-md-2 control-title">
+                    <label for="txtSORTNO" class="control-label" ng-class="isRequiredClass('SORTNO')">
+                        <span class="error-block">
+                            <i class="fa-solid fa-triangle-exclamation error-icon" ng-show="masterForm.txtSORTNO.$error.required" data-bs-toggle="tooltip" data-bs-placement="right" title="【排序編號】不可空白!"></i>
+                        </span>
+                        排序編號
+                    </label>
+                </div>
+                <div class="col-md-4">
+                    <input name="txtSORTNO" id="txtSORTNO" type="text" class="form-control " ng-model="editRow.SORTNO" ng-required="isRequired('SORTNO')" ng-disabled="isReadOnly('SORTNO')" only-integer max-length="3">
+                </div>
+            </div>
+
+            <div class="row form-group">
+                <div class="col-md-2 control-title">
+                    <label for="txtMNU_TYPE" class="control-label" ng-class="isRequiredClass('MNU_TYPE')">目錄或程式</label>
+                </div>
+                <div class="col-md-4">
+                    <label class="radio-inline">
+                        <input type="radio" ng-model="editRow.MNU_TYPE" value="P"> 程式
+                    </label>
+                    <label class="radio-inline">
+                        <input type="radio" ng-model="editRow.MNU_TYPE" value="M"> 目錄
+                    </label>
+                </div>
+            </div>
+
+            <div class="row form-group">
+                <div class="col-md-2 control-title">
+                    <label for="txtPROG_NO" class="control-label" ng-class="isRequiredClass('PROG_NO')">
+                        <span class="error-block">
+                            <i class="fa-solid fa-triangle-exclamation error-icon" ng-show="masterForm.txtPROG_NO.$error.required" data-bs-toggle="tooltip" data-bs-placement="right" title="【程式名稱】不可空白!"></i>
+                        </span>
+                        程式名稱
+                    </label>
+                </div>
+                <div class="col-md-4">
+                    <input name="txtPROG_NO" id="txtPROG_NO" type="text" class="form-control " ng-model="editRow.PROG_NO" ng-required="isRequired('PROG_NO')" ng-disabled="isReadOnly('PROG_NO')" max-length="20">
+                </div>
+
+                <div class="col-md-2 control-title">
+                    <label for="txtPROG_ID" class="control-label" ng-class="isRequiredClass('PROG_ID')">
+                        <span class="error-block">
+                            <i class="fa-solid fa-triangle-exclamation error-icon" ng-show="masterForm.txtPROG_ID.$error.required" data-bs-toggle="tooltip" data-bs-placement="right" title="【使用區分】不可空白!"></i>
+                        </span>
+                        使用區分
+                    </label>
+                </div>
+                <div class="col-md-4">
+                    <input name="txtPROG_ID" id="txtPROG_ID" type="text" class="form-control " ng-model="editRow.PROG_ID" ng-required="isRequired('PROG_ID')" ng-disabled="isReadOnly('PROG_ID')" max-length="8">
+                </div>
+            </div>
+
+            <div class="row form-group">
+                <div class="col-md-2 control-title">
+                    <label for="txtPROG_NA" class="control-label" ng-class="isRequiredClass('PROG_NA')">
+                        <span class="error-block">
+                            <i class="fa-solid fa-triangle-exclamation error-icon" ng-show="masterForm.txtPROG_NA.$error.required" data-bs-toggle="tooltip" data-bs-placement="right" title="【中文名稱】不可空白!"></i>
+                        </span>
+                        中文名稱
+                    </label>
+                </div>
+                <div class="col-md-4">
+                    <input name="txtPROG_NA" id="txtPROG_NA" type="text" class="form-control " ng-model="editRow.PROG_NA" ng-required="isRequired('PROG_NA')" ng-disabled="isReadOnly('PROG_NA')" max-length="80">
+                </div>
+            </div>
+
+            <div class="row form-group">
+                <div class="col-md-2 control-title">
+                    <label for="inputPassword3" class="control-label">
+                        系統代碼
+                    </label>
+                </div>
+                <div class="col-md-4">
+                    <select class="form-control" ng-model="editRow.SYS_ID" ng-options="m.KEY as m.DESC for m in opData.COMSYS_ID">
+                        <option value=""></option>
+                    </select>
+                </div>
+
+                <div class="col-md-2 control-title">
+                    <label for="txtMAXQUCNT" class="control-label" ng-class="isRequiredClass('MAXQUCNT')">
+                        <span class="error-block">
+                            <i class="fa-solid fa-triangle-exclamation error-icon" ng-show="masterForm.txtMAXQUCNT.$error.required" data-bs-toggle="tooltip" data-bs-placement="right" title="【最大查詢筆數; -1不限】不可空白!"></i>
+                        </span>
+                        最大查詢筆數
+                    </label>
+                </div>
+                <div class="col-md-4">
+                    <input name="txtMAXQUCNT" id="txtMAXQUCNT" type="text" class="form-control " ng-model="editRow.MAXQUCNT" ng-required="isRequired('MAXQUCNT')" ng-disabled="isReadOnly('MAXQUCNT')" only-integer max-length="8">
+                </div>
+            </div>
+
+            <div class="row form-group">
+                <div class="col-md-2 control-title">
+                    <label for="txtURL_PATH" class="control-label" ng-class="isRequiredClass('URL_PATH')">
+                        程式路徑
+                    </label>
+                </div>
+                <div class="col-md-4">
+                    <input name="txtURL_PATH" id="txtURL_PATH" type="text" class="form-control " ng-model="editRow.URL_PATH" ng-required="isRequired('URL_PATH')" ng-disabled="isReadOnly('URL_PATH')" max-length="50">
+                </div>
+
+                <div class="col-md-2 control-title">
+                    <label for="txtCLT_OK" class="control-label" ng-class="isRequiredClass('CLT_OK')">程式狀態</label>
+                </div>
+                <div class="col-md-4">
+                    <label class="checkbox-inline">
+                        <input name="txtCLT_OK" id="txtCLT_OK" type="checkbox" ng-model="editRow.CLT_OK" ng-true-value="'Y'" ng-false-value="'N'" ng-disabled="isReadOnly('CLT_OK')">已完成
+                    </label>
+                </div>
+            </div>
+
+            <div class="row form-group">
+                <div class="col-md-4 control-title">
+                    <label for="txtRUN_DAY" class="control-label" ng-class="isRequiredClass('RUN_DAY')">每月可執行(例：1;23;31)</label>
+                </div>
+                <div class="col-md-6">
+                    <input name="txtRUN_DAY" id="txtRUN_DAY" type="text" class="form-control " ng-model="editRow.RUN_DAY" ng-required="isRequired('RUN_DAY')" ng-disabled="isReadOnly('RUN_DAY')" max-length="50">
+                </div>
+            </div>
+
+            <div class="row form-group">
+                <div class="col-md-4 control-title">
+                    <label for="txtRUN_WDAY" class="control-label" ng-class="isRequiredClass('RUN_WDAY')">每星期可執行日(例：1;5;7)</label>
+                </div>
+                <div class="col-md-6">
+                    <input name="txtRUN_WDAY" id="txtRUN_WDAY" type="text" class="form-control " ng-model="editRow.RUN_WDAY" ng-required="isRequired('RUN_WDAY')" ng-disabled="isReadOnly('RUN_WDAY')" max-length="50">
+                </div>
+            </div>
+
+
+            <div class="row form-group">
+                <div class="col-md-4 control-title">
+                    <label for="txtRUN_TIME_B" class="control-label" ng-class="isRequiredClass('RUN_TIME_B')">每天可執行時間起(例：0800)</label>
+                </div>
+                <div class="col-md-6">
+                    <input name="txtRUN_TIME_B" id="txtRUN_TIME_B" type="text" class="form-control " ng-model="editRow.RUN_TIME_B" ng-required="isRequired('RUN_TIME_B')" ng-disabled="isReadOnly('RUN_TIME_B')" max-length="50">
+                </div>
+            </div>
+
+            <div class="row form-group">
+                <div class="col-md-4 control-title">
+                    <label for="txtRUN_TIME_E" class="control-label" ng-class="isRequiredClass('RUN_TIME_E')">每天可執行時間訖(例：1400)</label>
+                </div>
+                <div class="col-md-6">
+                    <input name="txtRUN_TIME_E" id="txtRUN_TIME_E" type="text" class="form-control " ng-model="editRow.RUN_TIME_E" ng-required="isRequired('RUN_TIME_E')" ng-disabled="isReadOnly('RUN_TIME_E')" max-length="50">
+                </div>
+            </div>
+
+            <!-- 明細檔的Grid gridDetail ------------------------------------------>
+            <div id="panelGridDetail0">
+                <div class="gridDetailToolbar" role="toolbar">
+                    <div class="btn-group btn-group-md">
+                        <button type="button" id="btnIns_D1" class="btn btn-secondary" ng-click="doInsDetailRow(0)"><i class="fa-solid fa-plus"></i>新增</button>
+                        <button type="button" id="btnDel_D1" class="btn btn-secondary" ng-click="doDelMutiDetailRow(0)"><i class=" fa-solid fa-minus"></i>刪除</button>
+                    </div>
+                </div>
+                <div class="gridDetailPanel">
+                    <div class="gridDetailStyle" ng-grid="gridDetails[0]" style="height:200px;">
+                    </div>
+                </div>
+            </div>
+        </form>
+    }
+    <!-- 查詢的Search Panel panelSearch ------------------------------------------>
+    @section panelSearch {
+        <form name="searchForm" class="form-horizontal" role="form">
+            <div class="row form-group">
+                <div class="col-md-4 control-title">
+                    <label for="txtPROG_NO" class="control-label">程式名稱</label>
+                </div>
+                <div class="col-md-4">
+                    <input name="txtPROG_NO" id="txtPROG_NO" type="text" class="form-control " ng-model="searchData.PROG_NO" max-length="10">
+                </div>
+            </div>
+            <div class="row form-group">
+                <div class="col-md-4 control-title">
+                    <label for="txtPROG_NA" class="control-label">中文名稱</label>
+                </div>
+                <div class="col-md-4">
+                    <input name="txtPROG_NA" id="txtPROG_NA" type="text" class="form-control " ng-model="searchData.PROG_NA" max-length="80">
+                </div>
+            </div>
+
+            <div class="row form-group">
+                <div class="col-md-4 control-title">
+                    <label for="txtSYS_ID" class="control-label">系統代碼</label>
+                </div>
+                <div class="col-md-4">
+                    <select class="form-control" ng-model="searchData.SYS_ID" ng-options="m.KEY as m.DESC for m in opData.COMSYS_ID">
+                        <option value="">全部</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="row form-group">
+                <div class="col-md-4 control-title">
+                    <label for="txtCLT_OK" class="control-label">程式狀態</label>
+                </div>
+                <div class="col-md-4">
+                    <label class="radio-inline">
+                        <input type="radio" ng-model="searchData.CLT_OK" value="">全部
+                    </label>
+                    <label class="radio-inline">
+                        <input type="radio" ng-model="searchData.CLT_OK" value="Y">完成
+                    </label>
+                    <label class="radio-inline">
+                        <input type="radio" ng-model="searchData.CLT_OK" value="N">未完成
+                    </label>
+                </div>
+            </div>
+
+            <div class="row form-group">
+                <div class="col-md-4 control-title">
+                    <label for="txtMNU_TYPE" class="control-label">程式/目錄</label>
+                </div>
+                <div class="col-md-4">
+                    <label class="radio-inline">
+                        <input type="radio" ng-model="searchData.MNU_TYPE" value="">全部
+                    </label>
+                    <label class="radio-inline">
+                        <input type="radio" ng-model="searchData.MNU_TYPE" value="P">程式
+                    </label>
+                    <label class="radio-inline">
+                        <input type="radio" ng-model="searchData.MNU_TYPE" value="M">目錄
+                    </label>
+                </div>
+            </div>
+        </form>
+    }
+
+    @section Scripts {
+        <script type="text/javascript">
+            var myApp = angular.module('myApp', ['ngGrid', 'ksijs', 'ui.select', 'ngSanitize']);
+            //controller
+            myApp.controller('MCtrl', ['$scope', '$window', 'ksiEnum', 'ksiLib',
+                function ($scope, $window, Enum, myLib) {
+                    //程式代碼
+                    $scope.progNo = 'SYSMNUMI';
+                    //--初始化initializing ----取得程式初始設定，放入Master物件(傳入參數)//Resource.action([parameters], [success], [error])
+                    myLib.init($scope, myLib);
+                    //定義Grid欄位內容(放在後面init)
+                    $scope.gridMaster.columnDefs = [{ field: 'PARENTID', displayName: '目錄代碼', width: '100px' },
+                    { field: 'UP_DPSNA', displayName: '中文', width: '180px' },
+                    { field: 'SORTNO', displayName: '項次', width: '50px' },
+                    { field: 'PROG_NO', displayName: '程式代碼', width: '130px' },
+                    { field: 'PROG_ID', displayName: '使用區分', width: '50px' },
+                    { field: 'PROG_NA', displayName: '程式中文', width: '250px' },
+                    { field: 'SYS_ID', displayName: '系統別', width: '100px', pinnable: false },
+                    { field: 'MNU_TYPE', displayName: '目錄或程式', width: '50px', pinnable: false },
+                    { field: 'CLT_OK', displayName: '狀態OK', width: '50px', pinnable: false },
+                    { field: 'URL_PATH', displayName: '程式路徑', width: '100px', pinnable: false }
+                    ];
+
+
+                    //--以下為Detail init---------------------
+                    //新增明細1
+                    var l_gridDetail = $scope.addDetail(true, false, true);
+                    //定義明細Grid欄位內容(放在後面init)
+                    l_gridDetail.columnDefs.push({ field: "ID", displayName: "語系編碼", width: '100px', pinnable: false, cellClass: 'cellToolTip', cellTemplate: getCellTemplate_Select2("ID", "序號", "opData.Culture") });
+                    l_gridDetail.columnDefs.push({ field: "NAME", displayName: "名稱", width: '200px', pinnable: false, cellClass: 'cellToolTip', cellTemplate: getCellTemplate2("NAME", "名稱", 50) });
+
+                    //--新增後事件----------------------------------------
+                    $scope.$on('inserted', function (e, a_arg) {
+                        //設定欄位預設值
+                        a_arg.newRow['MNU_TYPE'] = 'P';
+                        a_arg.newRow['PROG_ID'] = 0;
+                        a_arg.newRow['CLT_OK'] = 'N';
+                        a_arg.newRow['SORTNO'] = 0;
+                    });
+                    //以下為欄位連動Demo
+                    //MEMO預設值為SYS_ID欄位值：當SYS_ID異動時，檢查URL_PATH是否有值，若無，則帶入SYS_ID的值
+                    $scope.$watch('editRow.SYS_ID', function (a_newValue, a_oldValue) {
+                        if (isEmpty(a_newValue)) return;
+                        if (isEmpty($scope.editRow['URL_PATH']))
+                            $scope.editRow['URL_PATH'] = a_newValue;
+                    });
+                    //--存檔前事件----------------------------------------
+                    $scope.$on('posting', function (e, a_arg) {
+                        for (var i = 0; i < $scope.detailsData[0].length; i++) {
+                            for (var j = i + 1; j < $scope.detailsData[0].length; j++) {
+                                if ($scope.detailsData[0][i]["ID"] === $scope.detailsData[0][j]["ID"]) {
+                                    swal("語系編碼不可重複", '', 'warning').catch(swal.noop);
+                                    a_arg.cancel = true;
+                                    return;
+                                }
+
+                            }
+                        }
+
+                        //欄位值的檢查
+                        if ((a_arg.newRow['SYS_ID'] != a_arg.newRow['URL_PATH'])) {
+                            //a_arg.message = '程式路徑與系統代碼不同！是否送出? ';
+                            //確認視窗
+                            a_arg.async = true;
+                            swal({
+                                title: "程式路徑與系統代碼不同！確定嗎?",
+                                type: 'info',
+                                showCloseButton: true,
+                                showCancelButton: true
+                            }).then(function () {
+                                a_arg.defer.resolve();
+                            }, function () {
+                                a_arg.cancel = true;
+                                a_arg.defer.resolve();
+                            });
+                        }
+                    });
+
+                    //--存檔後事件----------------------------------------
+                    $scope.$on('posted', function (e, a_arg) {
+                        //if (a_arg.status == Enum.status.insert) {
+                        //    //  $window.alert('來自新增 ');
+                        //}
+                        //else if (a_arg.status == Enum.status.edit) {
+                        //    //  $window.alert('來自修改 ');
+                        //}
+                        //刷新下拉OpData資料 -- 傳入字串陣列，例: $scope.doRefreshOpData(["COMSYS_ID", "BUYER"]);
+                        $scope.doRefreshOpData(["PARENTID"]);
+                    });
+
+                }]);//end of controller
+        </script>
+    }
+}
+
+
+

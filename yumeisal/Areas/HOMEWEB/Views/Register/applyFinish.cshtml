@@ -1,0 +1,103 @@
+﻿@*申請完成*@
+
+@{
+    Layout = "~/Areas/HOMEWEB/Views/Shared/_HomeLayout.cshtml";
+}
+
+@section AddToHead{
+    <link href="~/css/YUMEI/Login.css" rel="stylesheet">
+}
+    <div class="bg">
+        <img src="~/images/FREONTEND/bg.jpg" alt="bg">
+    </div>
+    <div class="container">
+        <div class="card px-4 mx-auto">
+            <img class="logo mx-auto mb-3" src="~/images/FREONTEND/logo.png" alt="logo">
+            <div class="finish_card mt-md-3">
+                <h3 class="text-center tit">{{SHOP.SHOP_NAME}}你好</h3>
+                <div class="my-2">
+                    <p>您的資料正在審核中，審核流程約3~5個工作天，審核結果會以以Email通知。</p>
+                </div>
+                <div class="mb-2">
+                    <span>有任何疑問請透過以下方式詢問：</span>
+                    <p>
+                        Email：service@yumeifarm.tw
+                        <br>
+                        Line&nbsp;ID：@@tdk0118w
+                    </p>
+                </div>
+                <button type="submit" class="btn btn-main w-100 mb-5" ng-click="finish(e)">登出</button>
+            </div>
+        </div>
+    </div>
+
+    @section Scripts {
+    <script type="text/javascript">
+
+        var myApp = angular.module('myApp', ['ngResource']);
+        //資料Web Server 例︰http:/localhost/api/apiMKCCOM01/:action
+        myApp.factory('myServer', ['$resource', function($resource) {
+            return $resource('/api/:controller/:action', { action: 'Init' }, {
+                'QuOther': { method: 'POST', params: { action: 'QuOther' }, isArray: false }
+            });
+        }]);
+
+        //controller
+        myApp.controller('MCtrl', ['$scope', '$window', 'myServer',
+            function($scope, $window, myServer) {
+                //程式代碼
+
+                $scope.loading = false;
+                $scope.SHOP = new Object();
+                $scope.finish = function(e) {
+                    location.href = '/HOMEWEB/Register/Logout';
+                }
+
+                $(function() {
+                    $scope.getSHOPList();
+                })
+
+                $scope.getSHOPList = function() {
+                    //debugger;
+                    var l_delta = newDeltaQuOther();
+                    l_delta.name = "getShop";     //指定那一個查詢
+
+                    myServer.QuOther({ controller: 'BasicData_Submit' }, l_delta,
+                        //success
+                        function(a_data) {
+                            $scope.loading = false;
+
+                            var l_OK = a_data.OK;
+                            if (a_data.Result == "true") {
+                                if (a_data.dt1.length > 0) {
+                                    $scope.SHOP = a_data.dt1[0];
+
+                                }
+
+
+                            }
+                        },
+                        //error
+                        function(a_err) {
+                            $scope.loading = false;
+
+                            if (a_err.data.Message) {
+                                $scope.error = '驗證錯誤訊息';
+                                swal($scope.error, '', 'warning').catch(swal.noop);
+                            } else {
+                                if (a_err.status == 404) {
+                                    $scope.error = '無法連線訊息';
+                                    swal($scope.error, '', 'warning').catch(swal.noop);
+                                } else {
+                                    $scope.error = '連線錯誤訊息';
+                                    swal($scope.error, '', 'warning').catch(swal.noop);
+                                }
+                            }
+                            $scope.loading = false;
+                        }
+                    );
+                }
+
+            }]);
+    </script>
+}

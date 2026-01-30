@@ -1,0 +1,78 @@
+﻿@using publicLangString = yumeisal.Resources.PublicLangString;
+@using langString = yumeisal.Resources.Views.Shared.Layout;
+@using System.Text.RegularExpressions
+@using System.Globalization
+
+@{
+    Layout = null;
+    var culture = Context.Request.Path.Value.Split('/')[1];
+    var hasCultureFromUrl = Regex.IsMatch(culture, @"^[A-Za-z]{2}-[A-Za-z]{2}$");
+    culture = hasCultureFromUrl ? culture : CultureInfo.CurrentCulture.Name;
+}
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>@publicLangString.系統名稱</title>
+
+    <link href="~/build/css/webCss.css" rel="stylesheet" asp-append-version="true" />
+    <script src="~/build/js/modernizr.js"></script>
+
+    <!--[if IE]><!-->
+    <script src="~/build/js/forIE.js"></script>
+    <!--<![endif]-->
+
+    <script language="javascript" type="text/javascript">
+
+
+    </script>
+</head>
+
+<body>
+    @*--最外層container----*@
+    <div class="container body-content">
+
+        <!-- 程式內頁 GridMaster及Edit Panel ------------------------------------------>
+        <div class="panel panel-info mx-auto" style="width: 50%; margin-top: 15px;">
+            <div class="panel-heading">
+                <div class="row text-center">
+                    <h3 style="margin-top: 5px; margin-bottom: 5px; display: inline-block;color:white;">@langString.您已登出</h3>
+                </div>
+            </div>
+            <!-- Search Panel ------------------------------------------>
+            <div class="panel-body" style="position:relative;color: #dd1144">
+                <h3>@langString.將導向登入頁</h3>
+            </div>@*-end-panel-body--*@
+        </div>@*-end-panel*@
+    </div>@*-end-最外層container----*@
+
+    <!-- javascript ------------------------------------------>
+    <script src="~/build/js/jquery.js"></script>
+    <script src="~/build/js/bootstrap.js"></script>
+    <script src="~/build/js/angular.js"></script>
+    <script src="~/lib/lang/zh-tw.js" asp-append-version="true"></script>
+    <script src="~/lib/ksijs//ksijs-localized.js" asp-append-version="true"></script>
+    <script src="~/build/js/mylibs.js" asp-append-version="true"></script>
+
+    <script type="text/javascript">
+            /*--(document).ready -------------------- */
+        $(document).ready(function () {
+
+            swal.setDefaults({
+                allowOutsideClick: false
+            });
+
+            swal("@langString.您已登出",'', 'warning').then(function () {
+                window.location = '/HOME/LOGIN';
+            }).catch(swal.noop);
+
+            });
+
+    </script>
+
+</body>
+
+</html>

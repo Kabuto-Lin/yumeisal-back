@@ -1,0 +1,308 @@
+﻿<!--
+  程式名稱: 商品分類維護
+  系統代號: PLAED14
+  作    者: 沈舜鴻
+  異動記錄:
+  Date        PG         Memo
+  ---------   ---------  -------------------------
+-->
+@{
+    ViewBag.Title = "商品分類維護";
+    Layout = "~/Views/Shared/_MLayout.cshtml";
+}
+
+<!-- 按鈕 Panel panelMaster ------------------------------------------>
+
+@section RightNavBtn{
+    <div class=" btn-section  col-md-2 col-sm-4 col-xs-4" ng-show="isBtnShow('byself') && editRow.STATUS ==1">
+        <button type="button" id="btnImport" class="btn   btn-main  " ng-click="STOP()" ng-disabled="!isBtnShow('byself') ">
+            停用
+        </button>
+    </div>
+    <div class=" btn-section  col-md-2 col-sm-4 col-xs-4" ng-show="isBtnShow('byself') && editRow.STATUS ==0">
+        <button type="button" id="btnImport" class="btn   btn-main  " ng-click="START()" ng-disabled="!isBtnShow('byself')  ">
+            啟用
+        </button>
+    </div>
+    <div class=" btn-section  col-md-2 col-sm-4 col-xs-4" ng-show="isBtnShow('byself')">
+        <button type="button" id="btnImport" class="btn   btn-main  " ng-click="DELETE()" ng-disabled="!isBtnShow('byself') ">
+            <i class="fa-regular fa-trash-can"></i>
+            刪除
+        </button>
+    </div>
+     <div class="btn-section col-3 col-md-2 col-xl-1" ng-show="isBtnShow(&#x27;insert&#x27;) && !isBtnShow(&#x27;save&#x27;)">
+        <button class="btn btn-main" id="btnIns" ng-click="doInsert($event)" ng-disabled="!isBtnShow(&#x27;insert&#x27;)" title="&#x65B0;&#x589E;" type="button"><i class="fa-solid fa-plus"></i><span class="d-none d-md-inline">新增</span></button>
+    </div>
+    <div class="btn-section col-3 col-md-2 col-xl-1" ng-show="isBtnShow(&#x27;save&#x27;)">
+        <button class="btn btn-main" id="btnSave" ng-click="doSave()" ng-disabled="!isBtnShow(&#x27;save&#x27;)" title="&#x5B58;&#x6A94;" type="button"><i class="fa-regular fa-floppy-disk"></i><span class="d-none d-md-inline">存檔</span></button>
+        <span class="unsave-dot" ng-show="masterForm.$dirty"></span>
+    </div>
+    <div class="btn-section col-3 col-md-2 col-xl-1" >
+        <button class="btn btn-main" id="btnSearch" ng-click="doShowSearchModal($event)" ng-disabled="" title="&#x67E5;&#x8A62;" type="button"><i class="fa-solid fa-magnifying-glass"></i><span class="d-none d-md-inline">查詢</span></button>
+    </div>
+}
+<!-- 主檔的Edit Panel panelMaster ------------------------------------------>
+@section panelMaster {
+    <form name="masterForm" class="form-horizontal" role="form">
+        <div class="form-group row">
+            <label for="txtSORT" class="col-xs-6 col-sm-3 col-md-2 control-label" ng-class="isRequiredClass('SORT')">
+                分類排序
+            </label>
+            <div class="col-xs-6  col-sm-3 col-md-1">
+                <input name="txtSORT" id="txtSORT" type="text" class="form-control " ng-model="editRow.SORT" only-Integer-Str max-length="30">
+            </div>
+
+            <label for="txtPRODUCT_TYPE_NAME" class="col-xs-6  col-sm-3 col-md-2 control-label" ng-class="isRequiredClass('PRODUCT_TYPE_NAME')">
+                分類名稱
+            </label>
+            <div class="col-xs-6  col-sm-3 col-md-3">
+                <input name="txtPRODUCT_TYPE_NAME" id="txtPRODUCT_TYPE_NAME" type="text" class="form-control " ng-model="editRow.PRODUCT_TYPE_NAME" max-length="30" required>
+            </div>
+        </div>
+        <!-- 使用者資料頁面 -->
+    </form>
+        <!-- 明細檔的Grid gridDetail ------------------------------------------>
+        <!-- 頁籤 tabMaster ------------------------------------------>
+        <ul class="nav nav-tabs" id="tabGridDetail" ng-show="1==2">
+            <li class="nav-item">
+                <a class="active" href="#tabGridDetailD0" data-bs-toggle="tab">程式</a>
+            </li>
+        </ul>
+        <div class="tab-content" ng-show="1==2">
+            <div class="tab-pane active" id="tabGridDetailD0">
+                <div class="gridDetailToolbar">
+                   @* <div class="btn-group btn-group-md">
+                        <button type="button" id="btnInsD0" class="btn btn-secondary" ng-click="doInsDetailRow(0)"><i class="fa-solid fa-plus"></i>新增</button>
+                        <button type="button" id="btnDelD0" class="btn btn-secondary" ng-click="doDelMutiDetailRow(0)"><i class=" fa-solid fa-minus"></i>刪除</button>
+                    </div>*@
+                    <div class="btn-group btn-group-md">
+                        <button type="button" id="btnInsMD0" class="btn btn-secondary" ng-click="doQuModal('btnInsMD0')"><i class="fa-solid fa-circle-plus"></i>批次新增</button>
+                    </div>
+                </div>
+                <div class="gridDetailPanel">
+                    <div class="gridDetailStyle" ng-grid="gridDetails[0]" style="height:540px;">
+                    </div>
+                </div>
+            </div>
+          
+        </div>
+    
+}
+<!-- 查詢的Search Panel panelSearch ------------------------------------------>
+@section panelSearch {
+    <form name="searchForm" class="form-horizontal" role="form">
+        <div class="row form-group">
+            <label for="stxtPRODUCT_TYPE_NAME" class="col-md-4 control-label">分類名稱</label>
+            <div class="col-md-4">
+                <input name="stxtPRODUCT_TYPE_NAME" id="stxtPRODUCT_TYPE_NAME" type="text" class="form-control " ng-model="searchData.PRODUCT_TYPE_NAME" max-length="10">
+            </div>
+        </div>
+       
+    </form>
+}
+
+@section Scripts {
+    <script type="text/javascript">
+    var myApp = angular.module('myApp', ['ngGrid', 'ksijs']);
+    //controller
+
+    myApp.controller('MCtrl', ['$scope', '$window', 'ksiEnum', 'ksiLib','$compile', '$filter',
+        function ($scope, $window, Enum, myLib, $compile, $filter) 
+        {
+            //程式代碼
+            $scope.progNo = 'PLAED14';
+            //--初始化initializing ----取得程式初始設定，放入Master物件(傳入參數)//Resource.action([parameters], [success], [error])
+            myLib.init($scope, myLib);
+            //定義Grid欄位內容(放在後面init)
+            $scope.gridMaster.columnDefs = [];
+            $scope.gridMaster.columnDefs.push({ field: 'SORT', displayName: '分類排序', width: '100px', pinnable: false });
+            $scope.gridMaster.columnDefs.push({ field: 'PRODUCT_TYPE_NAME', displayName: '分類名稱', width: '100px', pinnable: false });
+            $scope.gridMaster.columnDefs.push({ field: 'C_STATUS', displayName: '使用狀態', width: '100px', pinnable: false });
+            
+            //--以下為Detail init---------------------
+            //新增明細1
+            var l_gridDetail = $scope.addDetail(true,false,true);
+            //定義明細Grid欄位內容(放在後面init)
+            //var getCellTemplate_CB = '<label class="checkbox-inline"><input type="checkbox" ng-model=\"COL_FIELD\" grid-cell-checkbox="COL_FIELD" ng-true-value="Y" ng-false-value="N" /></label>';
+            l_gridDetail.columnDefs.push({ field: "PRODUCT_NO", displayName: "商品代號", width: '150px', pinnable: false });
+            l_gridDetail.columnDefs.push({ field: "PRODUCT_NAME", displayName: "商品名稱", width: '200px', pinnable: false });
+            //定義子查詢視窗
+            $scope.quModals.push({ sender: 'btnInsMD0', url: '/PLA/PLAED14Q1', isMultiSelect: true, isAutoSearch: true });
+            //--end Detail init---------------------
+
+            //--新增後事件----------------------------------------
+            $scope.$on('inserted', function (e, a_arg) {
+                //設定欄位預設值
+                //a_arg.newRow['PASS_NA'] = "";
+            });
+
+            //--滾動事件----------------------------------------
+            $scope.$on('scrolled', function (e, a_arg) {
+                //設定欄位預設值
+                //a_arg.newRow['PASS_NA'] = "";
+                console.log('editrow',$scope.editRow)
+            });
+
+            //--明細新增後事件 detailInserted-----------------------------------------
+            $scope.$on('detailInserted', function (e, a_arg) {
+                //來自第1個明細的新增
+                    //設定欄位預設值
+                    //a_arg.newRow['CAN_USE'] = 'Y';
+                
+            });
+
+            //--主檔新增後details事件 inserted_details-----------------------------------------
+            //for沒有grid的detail初始化
+            $scope.$on('inserted_details', function (e, a_arg) {
+
+            });
+
+            //定義事件----------------------------------------
+            //--初使化事件 inited----------------------------
+            $scope.$on('doRefreshDetailed', function (e, a_arg) {
+
+            });
+
+            //--存檔前事件----------------------------------------
+            $scope.$on('posting', function (e, a_arg) {
+                //欄位值的檢查
+                //if (isEmpty(a_arg.newRow['PASS_NO'])) {
+                //    a_arg.message = '使用者代碼不可空白！ ';
+                //    a_arg.cancel = true;
+                //}
+            });
+
+            //--存檔後事件----------------------------------------
+            $scope.$on('posted', function (e, a_arg) {
+                if (a_arg.status == Enum.status.insert) {
+                    //  $window.alert('來自新增 ');
+
+                }
+                else if (a_arg.status == Enum.status.edit) {
+                    //  $window.alert('來自修改 ');
+                }
+                $scope.refreshGridData(0);
+                $scope.doSearch();/*重整頁面*/
+                //刷新下拉OpData資料 -- 傳入字串陣列
+                //$scope.doRefreshOpData(["GPASS_NO"]);
+
+            });
+
+            //--刪除前事件 deleting ----------------------------------------
+            $scope.$on('deleting', function (e, a_arg) {
+                //欄位值的檢查
+               
+            });
+
+            //--捲動事件 scrolled ----------------------------------------
+            $scope.$on('scrolled', function (e, a_arg) {
+                $('a[href="#tabGridDetailD0"]').click();
+            });
+
+
+
+            //以下為QuModal查詢子視窗 Demo Code -------------------------------------------------------------------
+            //--QuModal查詢子視窗顯示事件 quModaling --設定查詢子視窗屬性及預設參數--------------------------------------
+            $scope.$on("quModaling", function(e, a_arg, a_gridRow) {
+                console.log('editrow',$scope.editRow)
+                if ($scope.editRow.PRODUCT_TYPE_ID == null) {
+                    a_arg.oldRow["PRODUCT_TYPE_ID"] = 0;
+                }else{
+                    a_arg.oldRow["PRODUCT_TYPE_ID"] = $scope.editRow.PRODUCT_TYPE_ID;
+                }
+              
+            });
+
+            //--QuModal查詢子視窗回傳資料事件 quModalCallbacked ----------------------------------------
+            $scope.$on("quModalCallbacked", function(e, a_arg) {
+                if (a_arg.sender == "PLAED14Q1".toUpperCase() && a_arg.dst == "btnInsMD0".toUpperCase()) {
+                    angular.forEach(a_arg.rows, function(a_row) {
+                        var l_newRow = $scope.doInsDetailRow(0);
+                        console.log('row', a_row);
+                        l_newRow['PRODUCT_ID'] = a_row['PRODUCT_ID'];
+                         l_newRow['PRODUCT_NO'] = a_row['PRODUCT_NO'];
+                        l_newRow['PRODUCT_NAME'] = a_row['PRODUCT_NAME'];
+                        //l_newRow['SHOP_NAME'] = a_row['SHOP_NAME'];
+                        //l_newRow['SHOP_MAIL'] = a_row['SHOP_MAIL'];
+                    })
+                }
+            });
+
+            //Grid Cell欄位值改變
+            $scope.$on('cellChanged', function (e, a_arg) {
+               
+            });
+
+            $scope.STOP = () =>{
+                swal({
+                    title:"分類",
+                    text:"是否停用",
+                    type:'warning',
+                    showCancelButton:true
+                }).then(
+                    ()=>{
+                        var l_delta = newDeltaQuOther();
+                        l_delta.name = "STOP";
+                        l_delta.oldRow.PRODUCT_TYPE_ID = $scope.editRow.PRODUCT_TYPE_ID;
+                        $scope.doQuOther(l_delta).then(function (a_result) {
+                            swal("成功停用", "", "success").then(function () {
+                                $scope.refreshGridData(0);
+                                // $scope.goBack(); //回上一頁
+                                $scope.doSearch();/*重整頁面*/
+                            });
+                        });
+                    }
+                )
+                
+            }
+
+            $scope.START = () =>{
+                swal({
+                    title:"分類",
+                    text:"是否啟用",
+                    type:'warning',
+                    showCancelButton:true
+                }).then(
+                    ()=>{
+                        var l_delta = newDeltaQuOther();
+                        l_delta.name = "START";
+                        l_delta.oldRow.PRODUCT_TYPE_ID = $scope.editRow.PRODUCT_TYPE_ID;
+                        $scope.doQuOther(l_delta).then(function (a_result) {
+                            swal("成功啟用", "", "success").then(function () {
+                                $scope.refreshGridData(0);
+                                // $scope.goBack(); //回上一頁
+                                $scope.doSearch();/*重整頁面*/
+                            });
+                        });
+                    }
+                )
+                
+            }
+
+            $scope.DELETE = () => {
+                swal({
+                    title:"刪除",
+                    text:"是否刪除",
+                    type:'warning',
+                    showCancelButton:true
+                }).then(
+                    ()=>{
+                        var l_delta = newDeltaQuOther();
+                        l_delta.name = "DELETE";
+                        l_delta.oldRow.PRODUCT_TYPE_ID = $scope.editRow.PRODUCT_TYPE_ID;
+                        $scope.doQuOther(l_delta).then(function (a_result) {
+                            swal("成功刪除", "", "success").then(function () {
+                                $scope.refreshGridData(0);
+                                // $scope.goBack(); //回上一頁
+                                $scope.doSearch();/*重整頁面*/
+                            });
+                        });
+                    }
+                )
+            }
+        }]);//end of controller
+
+    </script>
+}
+
+

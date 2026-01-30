@@ -1,0 +1,369 @@
+﻿
+@{
+    ViewBag.Title = "訂單查詢";
+    Layout = "~/Views/Shared/_MDLayout.cshtml";
+}
+
+@section RightNavBtn{
+    <div class=" btn-section col-md-1 col-sm-3 col-xs-3" ng-show="status == '0'">
+        <p>總金額(元)：<span id="OrderAmt"></span> </p>
+    </div>
+
+}
+
+<!-- 主檔的Edit Panel panelMaster ------------------------------------------>
+<!-- 主檔查看 Panel panelMaster ----------------------------------------->
+@section panelMaster {
+    <form name="masterForm" class="form-horizontal" role="form" autocomplete="off">
+
+        <div class="form-group row ">
+            <label for="txtORDER_NO" class="col-xs-6 col-sm-3 col-md-2  control-label">
+                訂單編號
+            </label>
+            <div class="col-xs-6 col-sm-9 col-md-2 ">
+                <input name="txtORDER_NO" id="txtORDER_NO" type="text" class="form-control " ng-model="editRow.ORDER_NO" ng-disabled="isReadOnly('ORDER_NO')" readonly>
+            </div>
+
+            <label for="txtORDER_DATE_1" class="col-xs-6 col-sm-3 col-md-2  control-label">
+                訂單日期
+            </label>
+            <div class="col-xs-6 col-sm-9 col-md-2">
+                <input name="txtORDER_DATE_1" id="txtORDER_DATE_1" type="text" class="form-control " ng-model="editRow.ORDER_DATE_1" ng-disabled="isReadOnly('ORDER_DATE_1')" readonly>
+            </div>
+
+            <label for="txtORDER_STATUS" class="col-xs-6 col-sm-3 col-md-2 control-label">
+                訂單狀態
+            </label>
+            <div class="col-xs-6 col-sm-9 col-md-2">
+                <input name="txtORDER_STATUS" id="txtORDER_STATUS" type="text" class="form-control " ng-model="editRow.ORDER_STATUS" ng-disabled="isReadOnly('ORDER_STATUS')" readonly>
+            </div>
+        </div>
+
+        <div class="form-group row">
+            <label for="txtSHIP_DATE" class="col-xs-6 col-sm-3 col-md-2  control-label">
+                出貨日期
+            </label>
+            <div class="col-xs-6 col-sm-9 col-md-2">
+                <input name="txtSHIP_DATE" id="txtSHIP_DATE" type="text" class="form-control " ng-model="editRow.SHIP_DATE_1" ng-disabled="isReadOnly('SHIP_DATE')" readonly>
+            </div>
+            <label for="txtSHIP_TYPE_1" class="col-xs-6 col-sm-3 col-md-2 control-label">
+                配送種類
+            </label>
+            <div class="col-xs-6 col-sm-9 col-md-2">
+                <input name="txtSHIP_TYPE_1" id="txtSHIP_TYPE_1" type="text" class="form-control " ng-model="editRow.SHIP_TYPE_1" ng-disabled="isReadOnly('SHIP_TYPE_1')" readonly>
+            </div>
+
+            <label for="txtPAYMENT_METHOD_1" class="col-xs-6 col-sm-3 col-md-2 control-label">
+                付款方式
+            </label>
+            <div class="col-xs-6 col-sm-9 col-md-2">
+                <input name="txtPAYMENT_METHOD_1" id="txtPAYMENT_METHOD_1" type="text" class="form-control " ng-model="editRow.PAYMENT_METHOD_1" ng-disabled="isReadOnly('PAYMENT_METHOD_1')" readonly>
+            </div>
+
+            <label for="txtVENDOR_NAME" class="col-xs-6 col-sm-3 col-md-2 control-label">
+                供應商
+            </label>
+            <div class="col-xs-6 col-sm-9 col-md-2">
+                <input name="txtVENDOR_NAME" id="txtVENDOR_NAME" type="text" class="form-control " ng-model="editRow.VENDOR_NAME" ng-disabled="isReadOnly('VENDOR_NAME')" readonly>
+            </div>
+
+            <label for="txtSHOP_NAME" class="col-xs-6 col-sm-3 col-md-2 control-label">
+                客戶
+            </label>
+            <div class="col-xs-6 col-sm-9 col-md-2">
+                <input name="txtSHOP_NAME" id="txtSHOP_NAME" type="text" class="form-control " ng-model="editRow.SHOP_NAME" ng-disabled="isReadOnly('SHOP_NAME')" readonly>
+            </div>
+
+            <label for="txtSHIP_KIND_1" class="col-xs-6 col-sm-3 col-md-2 control-label">
+                配送方式
+            </label>
+            <div class="col-xs-6 col-sm-9 col-md-2">
+                <input name="txtSHIP_KIND_1" id="txtSHIP_KIND_1" type="text" class="form-control " ng-model="editRow.SHIP_KIND_1" ng-disabled="isReadOnly('SHIP_KIND_1')" readonly>
+            </div>
+
+            <label for="txtAMONT" class="col-xs-6 col-sm-3 col-md-2 control-label">
+                總金額(元)
+            </label>
+            <div class="col-xs-6 col-sm-9 col-md-2">
+                <input name="txtAMONT" id="txtAMONT" type="text" class="form-control " ng-model="editRow.AMONT" ng-disabled="isReadOnly('AMONT')" readonly>
+            </div>
+        </div>
+
+        <div class="form-group row">
+            <label for="txtRECEIV_NAME" class="col-xs-6 col-sm-3 col-md-2 control-label">
+                收件人
+            </label>
+            <div class="col-xs-6 col-sm-9 col-md-2">
+                <input name="txtRECEIV_NAME" id="txtRECEIV_NAME" type="text" class="form-control " ng-model="editRow.RECEIV_NAME" ng-disabled="isReadOnly('RECEIV_NAME')" readonly>
+            </div>
+
+            <label for="txtRECEIV_TEL" class="col-xs-6 col-sm-3 col-md-2 control-label">
+                聯絡電話
+            </label>
+            <div class="col-xs-6 col-sm-9 col-md-2">
+                <input name="txtRECEIV_TEL" id="txtRECEIV_TEL" type="text" class="form-control " ng-model="editRow.RECEIV_TEL" ng-disabled="isReadOnly('RECEIV_TEL')" readonly>
+            </div>
+        </div>
+
+        @*<div class="form-group">
+                <label for="txtRECEIV_CITY" class="col-xs-6 col-sm-3 col-md-2 control-label">
+                    縣市
+                </label>
+                <div class="col-xs-6 col-sm-9 col-md-2">
+                    <input name="txtRECEIV_CITY" id="txtRECEIV_CITY" type="text" class="form-control " ng-model="editRow.RECEIV_CITY" ng-disabled="isReadOnly('RECEIV_CITY')" readonly>
+                </div>
+
+                <label for="txtRECEIV_COUNTRY" class="col-xs-6 col-sm-3 col-md-2 control-label">
+                    區域
+                </label>
+                <div class="col-xs-6 col-sm-9 col-md-2">
+                    <input name="txtRECEIV_COUNTRY" id="txtRECEIV_COUNTRY" type="text" class="form-control " ng-model="editRow.RECEIV_COUNTRY" ng-disabled="isReadOnly('RECEIV_COUNTRY')" readonly>
+                </div>
+            </div>*@
+
+        <div class="form-group row">
+            <label for="txtRECEIV_ADDR" class="col-xs-6 col-sm-3 col-md-2 control-label">
+                詳細地址
+            </label>
+            <div class="col-xs-6 col-sm-9 col-md-10 ">
+                <input name="txtRECEIV_ADDR" id="txtRECEIV_ADDR" type="text" class="form-control " ng-model="editRow.RECEIV_ADDR" ng-disabled="isReadOnly('RECEIV_ADDR')" readonly>
+            </div>
+        </div>
+
+        <div class="form-group row">
+            <label for="txtBUYER_COPR_NO" class="col-xs-6 col-sm-3 col-md-2 control-label">
+                統編
+            </label>
+            <div class="col-xs-6 col-sm-9 col-md-10">
+                <input name="txtBUYER_COPR_NO" id="txtBUYER_COPR_NO" type="text" class="form-control " ng-model="editRow.BUYER_COPR_NO" ng-disabled="isReadOnly('BUYER_COPR_NO')" readonly>
+            </div>
+        </div>
+
+        <div class="form-group row">
+            <label for="txtMEMO" class="col-xs-6 col-sm-3 col-md-2 control-label">
+                備註
+            </label>
+            <div class="col-xs-6 col-sm-9 col-md-10">
+                <input name="txtMEMO" id="txtMEMO" type="text" class="form-control " ng-model="editRow.MEMO" ng-disabled="isReadOnly('MEMO')" rows="3" readonly>
+            </div>
+        </div>
+
+        <!--明細檔的Grid gridDetail-->
+        <div id="panelGridDetail0">
+            <div class="btn-toolbar" role="toolbar">
+                <div class="btn-group btn-group-sm">
+                    @*<button type="button" id="btnIns_D1" class="btn btn-primary" ng-click="doInsDetailRow(0)">
+                            <i class="glyphicon glyphicon-plus"></i>新增
+                        </button>
+                        <button type="button" id="btnDel_D1" class="btn btn-primary" ng-click="doDelMutiDetailRow(0)">
+                            <i class="glyphicon glyphicon-minus"></i>刪除
+                        </button>*@
+                </div>
+            </div>
+
+            <div class="gridDetailStyle" ng-grid="gridDetails[0]" style="height:500px;">
+
+            </div>
+        </div>
+    </form>
+}
+
+
+
+<!--查詢的 Search Panel panelSearch---暫定---->
+@section panelSearch{
+    <form name="searchForm" class="form-horizontal" role="form" autocomplete="off">
+        <div class="form-group">
+            <label for="txtORDER_NO" class="col-xs-4 control-label">訂單編號</label>
+            <div class="col-xs-4">
+                <input name="txtORDER_NO" id="txtORDER_NO" type="text" class="form-control" ng-model="searchData.ORDER_NO" max-length="30" />
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="txtORDER_STATUS_Q" class="col-xs-4 control-label">訂單狀態</label>
+            <div class="col-xs-4">
+                <select name="txtORDER_STATUS_Q" id="txtORDER_STATUS_Q" class="form-control" ng-model="searchData.ORDER_STATUS_Q" ng-options="D.KEY as D.DESC for D in opData.ORDER_STATUS_Q"></select>
+            </div>
+        </div>
+    </form>
+}
+
+
+@section Scripts {
+    <script type="text/javascript">
+        var myApp = angular.module('myApp', ['ngGrid', 'ksijs']);
+        //controller
+        myApp.controller('MCtrl', ['$scope', '$window', 'ksiEnum', 'ksiLib', '$compile', '$filter',
+            function ($scope, $window, Enum, myLib, $compile, $filter) {
+                //程式代碼
+                $scope.progNo = 'PLAED09';
+                //--初始化initializing ----取得程式初始設定，放入Master物件(傳入參數)//Resource.action([parameters], [success], [error])
+                myLib.init($scope, myLib);
+
+                //定義Grid欄位內容(放在後面init)
+                $scope.gridMaster.columnDefs = [];
+                $scope.gridMaster.columnDefs.push({ field: 'ORDER_NO', displayName: '訂單編號', width: '100px', pinnable: true });
+                $scope.gridMaster.columnDefs.push({ field: 'ORDER_DATE_1', displayName: '訂單日期', width: '100px', pinnable: true });
+                $scope.gridMaster.columnDefs.push({ field: 'ORDER_STATUS', displayName: '訂單狀態', width: '100px', pinnable: true });
+                $scope.gridMaster.columnDefs.push({ field: 'VENDOR_NAME', displayName: '供應商', width: '100px', pinnable: true });
+                $scope.gridMaster.columnDefs.push({ field: 'SHOP_NAME', displayName: '客戶', width: '100px', pinnable: true });
+                $scope.gridMaster.columnDefs.push({ field: 'AMONT', displayName: '總金額(元)', width: '100px', pinnable: true });
+
+
+                //--以下為Detail init---------------------
+                //新增明細1
+                var l_gridDetail = $scope.addDetail(false, true, true);
+                //定義明細Grid欄位內容(放在後面init)
+                l_gridDetail.columnDefs.push({ field: "DISPLAY_NAME", displayName: "商品名稱", width: '150px', pinnable: false, cellClass: 'cellToolTip' });
+                l_gridDetail.columnDefs.push({ field: "QTY", displayName: "數量", width: '80px', pinnable: false, cellClass: 'cellToolTip' });
+                l_gridDetail.columnDefs.push({ field: "PRICE", displayName: "單價", width: '80px', pinnable: false, cellClass: 'cellToolTip' });
+
+                $scope.OrderAmt = function () {
+                    var OrderAmt = 0;
+                    for (var i = 0; i < $scope.masterData.length; i++) {
+                        OrderAmt = OrderAmt + parseFloat($scope.masterData[i].AMONT);
+                    };
+                    OrderAmt = Math.round(OrderAmt);
+                    $("#OrderAmt").html(separator(OrderAmt));
+                };
+                function separator(numb) {
+                    var str = numb.toString().split(".");
+                    str[0] = str[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+                    return str.join(".");
+                }
+                //定義事件----------------------------------------
+                //--初始後事件 inited----------------------------
+                $scope.$on('inited', function (e, a_arg) {
+                    $scope.searchData.ORDER_STATUS_Q = "";
+                    $scope.OrderAmt();
+                });
+
+                //--查詢後事件 searched ----------------------------------------
+                $scope.$on("searched", function (e, a_arg) {
+                    //  alert('查詢成功！');
+                    $scope.OrderAmt();
+                });
+
+                //--存檔前事件 posting----------------------------
+                $scope.$on('posting', function (e, a_arg) {
+                    if (a_arg.status == Enum.status.insert) {
+                        //  $window.alert('來自新增 ');
+                    }
+                    else if (a_arg.status == Enum.status.edit) {
+                        // $window.alert('來自修改 ');
+                    }
+                });
+
+                //--存檔後事件----------------------------------------
+                $scope.$on('posted', function (e, a_arg) {
+                    if (a_arg.status == Enum.status.insert) {
+                        //  $window.alert('來自新增 ');
+                    }
+                    else if (a_arg.status == Enum.status.edit) {
+                        //  $window.alert('來自修改 ');
+                    }
+                    $scope.doSearch();/*重整頁面*/
+                });
+
+                //--新增後事件 detailInserted-----------------------------------------
+                $scope.$on('inserted', function (e, a_arg) {
+
+                });
+
+                $scope.$on("quModaling", function (e, a_arg, a_gridRow) {
+                    ////設定查詢子視窗屬性及預設參數
+                })
+                //--QuModal查詢子視窗回傳資料事件 quModalCallbacked ----------------------------------------
+                $scope.$on("quModalCallbacked", function (e, a_arg) {
+                })
+
+                //Grid Cell欄位值改變
+                $scope.$on('cellChanged', function (e, a_arg) {
+                    //取得row
+                    var l_row = a_arg.oldRow;
+                    //Grid Cell檢查資料
+                });
+
+
+                //--Grid Row判斷是否唯讀事件--------------------------------------
+                //--依Detail Row之資料內容，以鎖定某些欄位為唯讀
+                $scope.$on("isReadOnly_D", function (e, a_arg) {
+                    //來自第1個GridDetail
+                    if (a_arg.index == 0) {
+
+                    }
+                })
+
+                //--明細[複製前]事件 detailCopying --------------------------------------
+                $scope.$on("detailCopying", function (e, a_arg) {
+                    //來自第1個GridDetail
+                    if (a_arg.index == 0) {
+                        //當code_no為'02'時，欄位PARA_CODE，PARA_CHR1唯讀
+
+                    }
+                })
+
+                //--明細[複製後]事件 detailCopyed --------------------------------------
+                $scope.$on("detailCopyed", function (e, a_arg) {
+                    //來自第1個GridDetail
+                    if (a_arg.index == 0) {
+
+                    }
+                })
+
+
+                //--[明細新增前]事件 detailInserting --------------------------------------
+                $scope.$on("detailInserting", function (e, a_arg) {
+                    //來自第1個GridDetail
+                    if (a_arg.index == 0) {
+
+                    }
+                })
+
+                //--[明細刪除前]事件 detailInserting --------------------------------------
+                $scope.$on("detailDeleting", function (e, a_arg) {
+                    //來自第1個GridDetail
+                    if (a_arg.index == 0) {
+                        //當狀態為編輯時，明細不可刪除
+
+                    }
+                })
+
+                //--[明細刪除後]事件 detailDeleted --------------------------------------
+                $scope.$on("detailDeleted", function (e, a_arg) {
+                    //來自第1個GridDetail
+                    if (a_arg.index == 0) {
+                        alert('明細已刪除！')
+                    }
+                })
+
+                //--開始執行列印 printing ----------------------------------------
+                $scope.$on("printing", function (e, a_arg) {
+                    $scope.searchData.PRINTTYPE = '1';
+                    // a_arg.isConfirm = true;//加入是否[確認列印成功?]詢問訊息
+
+                    if ($scope.details.length > 0) {
+                        $scope.doRefreshDetail($scope.masterDelta.oldRow);
+                    }
+                });
+
+                //--開始執行列印 expXLSing ----------------------------------------
+                $scope.$on("expXLSing", function (e, a_arg) {
+                    $scope.searchData.ID = $scope.curRow[0]['ID'];
+                });
+
+                //--開始執行列印 printing ----------------------------------------
+                $scope.$on("printed", function (e, a_arg) {
+                    $scope.searchData.PRINTTYPE = '1';
+                    // a_arg.isConfirm = true;//加入是否[確認列印成功?]詢問訊息
+
+                    if ($scope.details.length > 0) {
+                        $scope.doRefreshDetail($scope.masterDelta.oldRow);
+                    }
+                });
+
+            }]);//end of controller
+    </script>
+}
+

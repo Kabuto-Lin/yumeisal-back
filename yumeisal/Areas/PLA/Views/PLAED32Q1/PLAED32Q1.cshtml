@@ -1,0 +1,79 @@
+﻿<!--
+  程式名稱: 訂單確認維護-商品明細
+  系統代號: PLAED32Q1
+  作    者: 沈舜鴻
+  異動記錄:
+  Date        PG         Memo
+  ---------   ---------  -------------------------
+-->
+@{
+    ViewBag.Title = "訂單出貨前修改-商品明細";
+    Layout = "~/Views/Shared/_QLayout.cshtml";
+}
+
+<!-- 查詢的Search Panel panelSearch ------------------------------------------>
+@section panelMaster {
+    <form name="searchForm" class="form-horizontal" role="form">
+        <div class="row form-group">
+            <label for="txtPRODUCT_NAME" class="col-md-2 control-label">商品名稱</label>
+            <div class="col-md-4">
+                <input type="text" name="txtPRODUCT_NAME" class="form-control" ng-model="searchData.PRODUCT_NAME">
+            </div>
+        </div>
+        <div class="row form-group">
+            <label for="txtPRODUCT_TYPE_ID" class="col-md-2 control-label">明細編號</label>
+            <div class="col-md-4">
+                <input type="text" name="txtPRODUCT_TYPE_ID" class="form-control" ng-model="searchData.PRODUCT_TYPE_ID">
+            </div>
+        </div>
+    </form>
+}
+@section Scripts {
+    <script type="text/javascript">
+        var myApp = angular.module('myApp', ['ngGrid', 'ksijs']);
+        //controller
+        myApp.controller('MCtrl', ['$scope', '$window', 'ksiEnum', 'ksiLib',
+            function ($scope, $window, Enum, myLib) {
+                //程式代碼
+                $scope.progNo = 'PLAED32Q1';
+                //--初始化initializing ----取得程式初始設定，放入Master物件(傳入參數)//Resource.action([parameters], [success], [error])
+                myLib.init($scope, myLib);
+                //定義Grid欄位內容(放在後面init)
+                $scope.gridMaster.columnDefs = [
+                    { field: 'PRODUCT_ID', displayName: '商品流水號', width: '100px', pinnable: false },
+                    { field: 'PRODUCT_NO', displayName: '商品編號', width: '150px', pinnable: false },
+                    { field: 'PRODUCT_NAME', displayName: '商品名稱', width: '300px', pinnable: false },
+
+                ];
+                //--設定gridMaster UI，QuModal子查詢程式需加這行--------------------
+                $scope.setGridMasterUI();
+
+                //--QuModal查詢子視窗接收資料事件 quModalInited-- 將初始值放入查詢畫面欄位--------------------
+                $scope.$on("quModalInited", function (e, a_arg) {
+                    //$scope.searchData = nvl(a_arg.oldRow, '');
+                    console.log('a_arg', a_arg)
+                    if (a_arg.oldRow["SHOP_ID"] != null) {
+                        $scope.searchData.SHOP_ID = nvl(a_arg.oldRow["SHOP_ID"], '');
+                    } else {
+                        $scope.searchData.SHOP_ID = '0';
+                    }
+
+                    if (a_arg.isAutoSearch)
+                        $scope.onBtnSearchClick();
+                })
+                $scope.$on("searching", function (e, a_arg) {
+                    console.log('a_arg', a_arg)
+                    console.log('e', e)
+                    console.log('search', $scope.searchData)
+                })
+
+                //--QuModal查詢子視窗回傳資料前事件 quModalCallbacking -----------------------------------
+                //--檢查欲回傳之資料、或加入額外欲回傳的資料、或將回傳的資料加工--------------------------
+                $scope.$on("quModalCallbacking", function (e, a_arg) {
+                    // a_arg.oldRow['COMM_NA'] = a_arg.oldRow['COMM_NA'] + 'AA';
+                })
+            }]);//end of controller
+    </script>
+}
+
+

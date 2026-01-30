@@ -1,0 +1,167 @@
+﻿@using yumeisal.App_Libs;
+@using publicLangString = yumeisal.Resources.PublicLangString;
+@using langString = yumeisal.Resources.Views.Shared.Layout;
+@functions{
+    public bool HasButton(NavBtn navBtn)
+    {
+        return CustomHtmlHelper.HasButton(navBtn, ViewBag);
+    }
+}
+
+<!DOCTYPE html>
+<html ng-app="myApp">
+<head>
+    @await Html.PartialAsync("_PublicHeader.cshtml")
+    @RenderSection("AddToHead", required: false)
+</head>
+<body ng-controller="MCtrl" ng-cloak>
+    @*--最外層container----*@
+    <div class="container body-content">
+
+        @*--程式Title----*@
+        <div class="row text-center">
+            <div id="appTitle">
+                <span>
+                    <i class="fa-solid fa-gear"></i>
+                    @if ((ViewBag.Title_Auto != null) && (ViewBag.Title_Auto != ""))
+                    {@ViewBag.Title_Auto}
+                else
+                {@ViewBag.Title}
+                </span>
+            </div>
+        </div>
+        <div class="loading" ng-show="loading"></div>
+
+        <!-- 程式內頁 GridMaster及Edit Panel ------------------------------------------>
+        <div id="appFunction" class="row">
+            <!-- 主頁功能鍵  ------------------------------------------>
+            @RenderSection("LeftNavBtn", required: false)
+            @RenderSection("RightNavBtn", required: false)
+
+            <div class="btn-section col-md-1 col-sm-2 col-xs-2 pull-right">
+                @Html.LayoutButton(NavBtn.Close, langString.離開, new { ng_show = "isQuModal" })
+            </div>
+        </div>
+        <div id="appItemControl" class="row">
+        </div>
+
+        <div id="appRoot" class="row">
+            <!-- 主檔的Edit Panel panelMaster ------------------------------------------>
+            <div id="panelMaster">
+                @RenderSection("panelMaster", true)
+            </div>
+
+            <div id="panelFooter" class="row">
+                <div class="offset-2 col-8">
+                    <div class="row">
+                        @if (HasButton(NavBtn.ExpXls))
+                        {
+                            <div class="btn-section col-md-4 col-lg-3">
+                                @Html.LayoutButton(NavBtn.ExpXls, langString.匯出)
+                            </div>
+                        }
+                        @if (HasButton(NavBtn.ExportOds))
+                        {
+                            <div class="btn-section col-md-4 col-lg-3">
+                                @Html.LayoutButton(NavBtn.ExportOds, langString.匯出Ods)
+                            </div>
+                        }
+                        @if (HasButton(NavBtn.ExpDetailXls))
+                        {
+                            <div class="btn-section col-md-4 col-lg-3">
+                                @Html.LayoutButton(NavBtn.ExpDetailXls, langString.匯出明細)
+                            </div>
+                        }
+                        @if (HasButton(NavBtn.Print))
+                        {
+                            <div class="btn-section col-md-4 col-lg-3">
+                                @Html.LayoutButton(NavBtn.PreviewPdf, langString.預覽)
+                            </div>
+                            <div class="btn-section col-md-4 col-lg-3">
+                                @Html.LayoutButton(NavBtn.Print, langString.另存Pdf)
+                            </div>
+                        }
+                        @if (HasButton(NavBtn.Xls))
+                        {
+                            <div class="btn-section col-md-4 col-lg-3">
+                                @Html.LayoutButton(NavBtn.Xls, langString.另存Excel)
+                            </div>
+                        }
+                        @if (HasButton(NavBtn.Ods))
+                        {
+                            <div class="btn-section col-md-4 col-lg-3">
+                                @Html.LayoutButton(NavBtn.Ods, langString.另存Ods)
+                            </div>
+                        }
+                        @if (HasButton(NavBtn.Doc))
+                        {
+                            <div class="btn-section col-md-4 col-lg-3">
+                                @Html.LayoutButton(NavBtn.Doc, langString.另存Word)
+                            </div>
+                        }
+                        @if (HasButton(NavBtn.Odt))
+                        {
+                            <div class="btn-section col-md-4 col-lg-3">
+                                @Html.LayoutButton(NavBtn.Odt, langString.另存Odt)
+                            </div>
+                        }
+                        @if (HasButton(NavBtn.BatchPrintSetting))
+                        {
+                            <div class="btn-section col-md-4 col-lg-3">
+                                @Html.LayoutButton(NavBtn.BatchPrintSetting, langString.批次設定)
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+            @RenderSection("endMaster", false)
+        </div>
+
+        <!-- 子查詢畫面 query Modal------------------------------------------>
+        <div class="modal fadeInDown" id="quModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-body">
+                        <iframe ng-repeat="qu in quModals" ng-show="qu.isShow" ng-src="{{qu.srcUrl}}"></iframe>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- end 子查詢條件 query Modal ------------------------------------------>
+        <div id="loadingMask" class="loading" ng-show="loading" style="background-color:black;z-index:9999;">
+        </div>
+    </div>@*-end-最外層container----*@
+
+
+
+    <!-- javascript ------------------------------------------>
+    @RenderSection("scripts", required: false)
+
+    <script type="text/javascript">
+        /*--定義程式版型 -------------------- */
+        window._Layout = '_R';
+
+        var g_PROG = "@Context.Request.RouteValues["controller"]";
+        var g_AREA = "@ViewContext.RouteData.DataTokens["area"]";
+
+        /*--(document).ready -------------------- */
+        documentReady_All();
+        $(document).ready(function () {
+            $(document).on('click', '.window_close', function () {
+                window.open('', '_self', '');
+                window.close();
+                hideQuModal(); //close modal
+            })
+            //hide all alert
+            //$(".alert").alert('close');
+            //將焦點放到第一個欄位
+            setFocusFirst('S');
+        });
+
+    </script>
+
+    <!-- end javascript ------------------------------------------>
+
+</body>
+
+</html>

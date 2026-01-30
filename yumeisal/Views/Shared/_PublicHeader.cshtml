@@ -1,0 +1,42 @@
+﻿@*<link href="~/css/Site.min.css" rel="stylesheet" />
+    <link href="~/css/Index.min.css" rel="stylesheet" />
+    <link href="~/css/reset.css" rel="stylesheet" />
+    <link href="~/lib/bootstrap/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="~/lib/ng-grid/css/ng-grid-2.0.11.css" rel="stylesheet" />
+    <link href="~/lib/ui-select/select.css" rel="stylesheet" />
+    <link href="~/lib/sweetalert2/6.4.2/sweetalert2.min.css" rel="stylesheet" />
+    <link href="~/lib/jquery/css/jquery-ui-1.10.4.Datepicker.css" rel="stylesheet" />
+    <link href="~/lib/jquery/css/jquery-ui-timepicker-addon.css" rel="stylesheet" />*@
+@using System.Text.RegularExpressions
+@using System.Globalization
+@{
+    var culture = Context.Request.Path.Value.Split('/')[1];
+    var hasCultureFromUrl = Regex.IsMatch(culture, @"^[A-Za-z]{2}-[A-Za-z]{2}$");
+    culture = hasCultureFromUrl ? culture : CultureInfo.CurrentCulture.Name.ToLower();
+    var cultureJS = culture + ".js";
+}
+
+<link href="~/build/css/webCss.css" rel="stylesheet" asp-append-version="true"/>
+<link href="~/lib/fontawesome/6.0.0/css/all.min.css" rel="stylesheet" />
+
+<!--[if IE]><!-->
+<script src="~/build/js/forIE.js"></script>
+<!--<![endif]-->
+
+<script src="~/build/js/spin.js"></script>
+
+<script src="~/build/js/modernizr.js" asp-append-version="true"></script>
+
+<script src="~/build/js/jquery.js"></script>
+<script src="~/build/js/bootstrap.js"></script>
+
+<script src="~/build/js/angular.js"></script>
+@*@CultureHelper.LocalizedJsBundle(@"~/Scripts/mylibsLocalized")*@
+<script src="~/lib/lang/@cultureJS"></script>
+<script src="~/lib/ksijs//ksijs-localized.js"></script>
+<script src="~/build/js/mylibs.js"></script>
+
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width" />
+<title>@yumeisal.Resources.PublicLangString.系統名稱</title>

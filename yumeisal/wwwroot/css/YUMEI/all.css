@@ -1,0 +1,243 @@
+:root {
+    --bs-pink: #C98168;
+    --bs-orange: #D08B40;
+    --bs-yellow: #F8D200;
+    --bs-green: #7B9414;
+    --bs-gray: #9A9A9A;
+    --bs-gray-dark: #788573;
+    --bs-purple: #9F819C;
+    --bs-blue: #6397B7;
+    --cancel: #F2F2F2;
+}
+
+
+/* 按鈕主色 */
+.btn-main{
+    background-color: var(--bs-yellow);
+    height: 50px;
+}
+
+/* 標題字粗 */
+.tit {
+    font-weight: 600;
+    color: #4d4d4d;
+}
+
+/* 顏色列表 */
+.bgc_gray{
+    background-color: var(--bs-gray);
+}
+.bgc_yellow {
+    background-color: var(--bs-yellow);
+}
+.bgc_orange {
+    background-color: var(--bs-orange);
+}
+.bgc_pink{
+    background-color: var(--bs-pink);
+}
+.bgc_green{
+    background-color: var(--bs-green);
+}
+.bgc_darkgreen{
+    background-color: var(--bs-gray-dark);
+}
+/* 常溫 */
+.bgc_normal {
+    background-color: #ffad60 !important;
+}
+/* 冷藏 */
+.bgc_cold {
+    background-color: #55daff !important;
+}
+/* 冷凍 */
+.bgc_frozen {
+    background-color: #5177ff !important;
+}
+
+/* 必填*字號 */
+.must::after {
+    display: inline-flex;
+    content: '*';
+    color: var(--bs-pink);
+}
+
+/* NAVBAR */
+nav{
+    position: absolute;
+    width: 100%;
+    top: 72px;
+    text-align: center;
+    background-color: rgba(255, 255, 255, 0.9);
+    z-index: 1000;
+}
+.menu{
+    height: 100vh;
+}
+.menu_item{
+    font-size: 25px;
+    font-weight: 600;
+    display: block;
+    text-decoration: none;
+    color: var(--bs-green);
+    margin: 8px 0px 15px 0px;
+    padding: 5px;
+    transition-duration:0.3s;
+    transition-timing-function:cubic-bezier(0.42, 0, 0.58, 1);
+}
+.menu_item:hover{
+    font-size: 30px;
+    background-color: var(--bs-green);
+    color: #fff;
+}
+
+/* 非註冊頁面的HEADER */
+header{
+    display: flex;
+    background-color: #fff;
+    width: 100%;
+    margin-bottom: 5px;
+}
+header img{
+    height: 2.5rem;
+}
+header a{
+    margin-top: auto;
+    margin-bottom: auto;
+    text-decoration: none;
+}
+header i{
+    color: var(--bs-green);
+    font-size: 1.5rem;
+}
+
+
+/* MingYu */
+.menu_icon {
+    top: 23px
+}
+.fd{
+    font-size:1rem;
+}
+.fm {
+    font-size: 1.125rem;
+}
+
+.fs {
+    font-size: 0.875rem;
+}
+
+.product_tag {
+    color: #879440;
+}
+
+.alert-warning {
+    background-color: #FFF8D1;
+    border-color: #FFF8D1;
+}
+
+    .alert-warning i {
+        color: #F98F02;
+    }
+.bgc_drak_gray {
+    background-color: #D8D8D8;
+}
+.bgc_purple {
+    background-color: var(--bs-purple);
+}
+
+.bgc_blue {
+    background-color: var(--bs-blue);
+}
+.bgc_lightgray {
+    background-color: var(--cancel);
+}
+.pbanner {
+    padding-top: 7px;
+    padding-bottom: 7px;
+}
+/*彈跳視窗*/
+.swal2-icon.swal2-success .placeholder {
+    background-color: rgba(255, 255, 255, 0);
+    border-color: rgba(165, 220, 134, 0.5);
+}
+.swal2-container button{
+    color:black !important;
+    font-weight:bold !important;
+}
+.swal2-confirm {
+    background-color: var(--bs-yellow) !important;
+    border-left-color: var(--bs-yellow) !important;
+    border-right-color: var(--bs-yellow) !important;
+}
+.swal2-cancel {
+    background-color: var(--cancel) !important;
+    border-left-color: var(--cancel) !important;
+    border-right-color: var(--cancel) !important;
+}
+.swal2-content{
+    font-weight:bold;
+}
+/* input number預設樣式*/
+input[type=number] {
+    -moz-appearance: textfield;
+}
+
+input[type=number]::-webkit-inner-spin-button,
+input[type=number]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+
+/*loading動畫*/
+.loadingClass {
+    position: absolute;
+    top: 0px;
+    left: 0px;
+    height: 100%;
+    width: 100%;
+    background-color: rgba(0, 0, 0, 0.2);
+    z-index: 999;
+}
+
+    .loadingClass div {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        height: 90px;
+        width: 66px;
+        margin-top: -45px;
+        margin-left: -33px;
+    }
+
+    .loadingClass span {
+        padding-top: 12px;
+        position: absolute;
+        font-size: 32px;
+        margin-left: -36px;
+    }
+/*通知*/
+.notice {
+    display: flex;
+    width: 20px;
+    height: 20px;
+    top: -10px;
+    border: 2px white solid;
+}
+
+    .notice .count {
+        width: 100%;
+        height: 100%;
+        top: -1px;
+        font-size: 0.75rem;
+        transform: scale(0.833333);
+    }
+.shopcart{
+    right:5px;
+}
+@media screen and (max-width:768px){
+    .shopcart {
+        right: 0px;
+    }
+}

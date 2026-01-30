@@ -1,0 +1,186 @@
+﻿
+@{
+    ViewBag.Title = "資料歷程記錄控制";
+    Layout = "~/Views/Shared/_MDLayout.cshtml";
+}
+
+<!-- 主檔的Edit Panel panelMaster ------------------------------------------>
+@section panelMaster {
+    <form name="masterForm" class="form-horizontal" role="form">
+        <div class="row form-group">
+            <label for="txtTABLE_NAME" class="col-md-4 control-label" ng-class="isRequiredClass('TABLE_NAME')">
+                <span class="error-block">
+                    <i class="fa-solid fa-triangle-exclamation error-icon" ng-show="masterForm.TABLE_NAME.$error.required" data-bs-toggle="tooltip" data-bs-placement="right" title="【資料表名稱】不可空白!"></i>
+                </span>資料表名稱
+            </label>
+            <div class="col-md-4">
+                <select class="form-control" ng-model="editRow.TABLE_NAME" ng-options="m.KEY as m.KEY for m in opData.TABLE_NAME" ng-required="isRequired('TABLE_NAME')" ng-disabled="isReadOnly('TABLE_NAME')">
+                    <option ng-if=""></option>
+                </select>
+            </div>
+        </div>
+        <div class="row form-group">
+            <label for="txtTABLE_VERSION" class="col-md-4 control-label">資料表版本</label>
+            <div class="col-md-4">
+                <input name="txtTABLE_VERSION" id="txtTABLE_VERSION" type="text" class="form-control" ng-model="editRow.TABLE_VERSION" ng-required="isRequired('TABLE_VERSION')" ng-disabled="isReadOnly('TABLE_VERSION')" only-p-integer>
+            </div>
+        </div>
+        <div class="row form-group">
+            <label for="txtIS_ENABLED" class="col-md-4 control-label">啟用歷程記錄</label>
+            <div class="col-md-4 radio-inline">
+                <input name="txtIS_ENABLED" id="txtIS_ENABLED" type="checkbox" ng-model="editRow.IS_ENABLED">
+            </div>
+        </div>
+        <div class="row form-group">
+            <div class="text-center">
+                <button id="btnMOVE_LOG_DATA" name="btnMOVE_LOG_DATA" type="button" class="btn btn-primary" ng-click="MOVE_DATA_LOG()" ng-disabled="status == 1">搬移歷程記錄</button>
+            </div>
+        </div>
+        <div class="form-group">
+            <label for="txtUPD_NO" class="col-xs-1 control-label" ng-show="editRow.UPD_NO" ng-class="isRequiredClass('UPD_NO')">異動者代碼</label>
+            <div class="col-xs-2" ng-show="editRow.UPD_NO">
+                <input name="txtUPD_NO" id="txtUPD_NO" type="text" class="form-control" ng-model="editRow.UPD_NO" ng-required="isRequired('UPD_NO')" ng-disabled="isReadOnly('UPD_NO')" max-length="20">
+            </div>
+            <div class="error-block col-xs-1" ng-show="editRow.UPD_NO">
+                <i class="fa-solid fa-triangle-exclamation error-icon" ng-show="masterForm.txtUPD_NO.$error.required" data-bs-toggle="tooltip" data-bs-placement="right" title="【異動者代碼】不可空白!"></i>
+            </div>
+            <label for="txtUPD_DATE" class="col-xs-1 control-label" ng-show="editRow.UPD_NO" ng-class="isRequiredClass('UPD_DATE')">異動日期</label>
+            <div class="col-xs-2" ng-show="editRow.UPD_NO">
+                <input name="txtUPD_DATE" id="txtUPD_DATE" type="text" class="form-control " ng-model="editRow.UPD_DATE" ng-required="isRequired('UPD_DATE')" ng-disabled="isReadOnly('UPD_DATE')" only-date-time>
+            </div>
+            <div class="error-block col-xs-1" ng-show="editRow.UPD_NO">
+                <i class="fa-solid fa-triangle-exclamation error-icon" ng-show="masterForm.txtUPD_DATE.$error.required" data-bs-toggle="tooltip" data-bs-placement="right" title="【異動日期】不可空白!"></i>
+            </div>
+            <label for="txtCRT_NO" class="col-xs-1 control-label" ng-show="editRow.UPD_NO" ng-class="isRequiredClass('CRT_NO')">建檔者代碼</label>
+            <div class="col-xs-2" ng-show="editRow.UPD_NO">
+                <input name="txtCRT_NO" id="txtCRT_NO" type="text" class="form-control " ng-model="editRow.CRT_NO" ng-required="isRequired('CRT_NO')" ng-disabled="isReadOnly('CRT_NO')" max-length="20">
+            </div>
+            <div class="error-block col-xs-1" ng-show="editRow.UPD_NO">
+                <i class="fa-solid fa-triangle-exclamation error-icon" ng-show="masterForm.txtCRT_NO.$error.required" data-bs-toggle="tooltip" data-bs-placement="right" title="【建檔者代碼】不可空白!"></i>
+            </div>
+            <label for="txtCRT_DATE" class="col-xs-1 control-label" ng-show="editRow.UPD_NO" ng-class="isRequiredClass('CRT_DATE')">建檔日期</label>
+            <div class="col-xs-2" ng-show="editRow.UPD_NO">
+                <input name="txtCRT_DATE" id="txtCRT_DATE" type="text" class="form-control datepicker " ng-model="editRow.CRT_DATE" ng-required="isRequired('CRT_DATE')" ng-disabled="isReadOnly('CRT_DATE')" only-date-time>
+            </div>
+            <div class="error-block col-xs-1" ng-show="editRow.UPD_NO">
+                <i class="fa-solid fa-triangle-exclamation error-icon" ng-show="masterForm.txtCRT_DATE.$error.required" data-bs-toggle="tooltip" data-bs-placement="right" title="【建檔日期】不可空白!"></i>
+                <i class="fa-solid fa-triangle-exclamation error-icon" ng-show="masterForm.txtCRT_DATE.$error.date" data-bs-toggle="tooltip" data-bs-placement="right" title="【建檔日期】有誤!"></i>
+            </div>
+        </div>
+
+        <!-- 明細檔的Grid gridDetail ------------------------------------------>
+        <div id="panelGridDetail0" ng-hide="status == 1">
+            <div class="gridDetailStyle" ng-grid="gridDetails[0]" style="height:500px;">
+            </div>
+        </div>
+
+    </form>
+}
+
+
+
+<!-- 查詢的Search Panel panelSearch ------------------------------------------>
+@section panelSearch {
+    <form name="searchForm" class="form-horizontal" role="form">
+        <div class="row form-group">
+            <label for="stxtTABLE_NAME" class="col-md-4 control-label">資料表名稱</label>
+            <div class="col-md-4">
+                <input name="stxtTABLE_NAME" id="stxtTABLE_NAME" type="text" class="form-control " ng-model="searchData.TABLE_NAME" max-length="30">
+            </div>
+        </div>
+        <div class="row form-group">
+            <label for="stxtONLY_ENABLED" class="col-md-4 control-label">只包含啟用歷程記錄的資料表</label>
+            <div class="col-md-4 align-self-center">
+                <input name="stxtONLY_ENABLED" id="stxtONLY_ENABLED" type="checkbox" ng-model="searchData.ONLY_ENABLED">
+            </div>
+        </div>
+    </form>
+}
+
+
+
+@section Scripts {
+    <script type="text/javascript">
+        var myApp = angular.module('myApp', ['ngGrid', 'ksijs']);
+        //controller
+        myApp.controller('MCtrl', ['$scope', '$window', '$http', 'ksiEnum', 'ksiLib', '$compile', '$filter',
+            function ($scope, $window, $http, Enum, myLib, $compile, $filter) {
+                //程式代碼
+                $scope.progNo = 'SYSLOG010';
+                //--初始化initializing ----取得程式初始設定，放入Master物件(傳入參數)//Resource.action([parameters], [success], [error])
+                myLib.init($scope, myLib);
+
+                //定義Grid欄位內容(放在後面init)
+                $scope.gridMaster.columnDefs = [];
+                $scope.gridMaster.columnDefs.push({ field: 'TABLE_NAME', displayName: '資料表名稱', width: '100px', pinnable: true });
+                $scope.gridMaster.columnDefs.push({ field: 'IS_ENABLED', displayName: '啟用資料歷程', width: '90px', pinnable: false });
+
+
+                //--以下為Detail init---------------------
+                //新增明細1
+                var l_gridDetail = $scope.addDetail(false, false, false);
+                //定義明細Grid欄位內容(放在後面init)
+                l_gridDetail.columnDefs.push({ field: "LOG_TABLE_NAME", displayName: "資料歷程資料表名稱", width: '200px', pinnable: false, cellClass: 'cellToolTip' });
+                l_gridDetail.columnDefs.push({ field: "CREATE_DATE", displayName: "產生日期", width: '150px', pinnable: false, cellClass: 'cellToolTip', cellTemplate: getCellTemplate_DateTime_lbl() });
+                l_gridDetail.columnDefs.push({ field: "IS_ARCHIVE", displayName: "是否封存", width: '150px', pinnable: false, cellClass: 'cellToolTip' });
+                l_gridDetail.columnDefs.push({ field: "ARCHIVE_NO", displayName: "封存者代碼", width: '150px', pinnable: false, cellClass: 'cellToolTip' });
+                l_gridDetail.columnDefs.push({ field: "ARCHIVE_DATE", displayName: "封存日期", width: '150px', pinnable: false, cellClass: 'cellToolTip', cellTemplate: getCellTemplate_DateTime_lbl() });
+                l_gridDetail.columnDefs.push({ field: "RESTORE_NO", displayName: "還原者代碼", width: '150px', pinnable: false, cellClass: 'cellToolTip' });
+                l_gridDetail.columnDefs.push({ field: "RESTORE_DATE", displayName: "還原日期", width: '150px', pinnable: false, cellClass: 'cellToolTip', cellTemplate: getCellTemplate_DateTime_lbl() });
+
+                //定義事件----------------------------------------
+                //--初始後事件 inited----------------------------
+                $scope.$on('inited', function (e, a_arg) {
+                });
+
+                //--存檔前事件 posting----------------------------
+                $scope.$on('posting', function (e, a_arg) {
+                    if (a_arg.status == Enum.status.insert) {
+                        //  $window.alert('來自新增 ');
+                    }
+                    else if (a_arg.status == Enum.status.edit) {
+                        // $window.alert('來自修改 ');
+                    }
+                });
+
+                //--存檔後事件----------------------------------------
+                $scope.$on('posted', function (e, a_arg) {
+                    if (a_arg.status == Enum.status.insert) {
+                        $scope.doRefreshOpData(["ON_EDIT_TABLE_NAME"]);
+                    }
+                    else if (a_arg.status == Enum.status.edit) {
+                        //  $window.alert('來自修改 ');
+                    }
+                });
+
+                //--新增後事件 detailInserted-----------------------------------------
+                $scope.$on('inserted', function (e, a_arg) {
+                    $scope.editRow.IS_ENABLED = false;
+                    $scope.editRow.TABLE_VERSION = 1;
+                });
+
+                $scope.$on('scrolled', function (e, a_arg) {
+                    if ($scope.status == Enum.status.insert) {
+                        $scope.doRefreshOpData(["ON_INSERT_TABLE_NAME"]);
+                    }
+                    else {
+                        $scope.doRefreshOpData(["ON_EDIT_TABLE_NAME"]);
+                    }
+                });
+
+                $scope.MOVE_DATA_LOG = function () {
+                    $http.post('/api/apiSYSLOG010/MoveLogData', { 'TABLE_NAME': $scope.editRow.TABLE_NAME }).then(function (response) {
+                        if (response.data.success) {
+                            swal('資料搬移完成', '', 'success');
+                        }
+                        else {
+                            swal('資料搬移時發生錯誤', response.data.errorMessage, 'error');
+                        }
+                    }).catch(function (response) {
+                        swal('資料搬移時發生錯誤', response.data.ExceptionMessage, 'error');
+                    });;
+                }
+            }]);//end of controller
+    </script>
+}
+

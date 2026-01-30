@@ -1,0 +1,12 @@
+﻿<!DOCTYPE html>
+<div class="ngTopPanel categoryStyle">
+    <div class="ngHeaderContainer" style="height:{{30}}px;">
+        <div class="categoryHeaderScroller" style="height:{{30}}px;position:absolute">
+            <!-- fixes scrollbar issue -->
+            <div class="ngHeaderSortColumn ngHeaderCell {{cat.colClass}}" ng-repeat="cat in categories" style="{{cat.pinned?'':'left:'+cat.left+'px; width:'+cat.width+'px'}}">
+                <div class="ngVerticalBar" style="height:100%" ng-class="{ ngVerticalBarVisible: !$last }">&nbsp;</div>
+                <div class="ngHeaderText" style="text-align:center">{{cat.displayName}}</div>
+            </div>
+        </div>
+    </div>
+</div>

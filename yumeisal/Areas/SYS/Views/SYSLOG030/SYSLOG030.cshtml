@@ -1,0 +1,54 @@
+﻿
+@{
+    ViewBag.Title = "封存資料歷程資料表";
+    Layout = "~/Views/Shared/_TLayout.cshtml";
+}
+
+<!-- 查詢的Search Panel panelSearch ------------------------------------------>
+@section panelMaster {
+    <form name="searchForm" class="form-horizontal" role="form">
+        <div class="row form-group">
+            <label for="stxtLOG_TABLE_NAME" class="col-md-4 required-label control-label">資料歷程資料表</label>
+            <div class="col-md-4">
+                <select id="stxtLOG_TABLE_NAME" name="stxtLOG_TABLE_NAME" class="form-control" multiple ng-model="searchData.LOG_TABLE_NAME" ng-options="m.KEY as m.KEY for m in opData.LOG_TABLE_NAME" ng-required="true"></select>
+            </div>
+        </div>
+        <div class="row form-group">
+            <label for="stxtUSER_ID" class="col-md-4 required-label control-label">資料庫帳號(admin權限)</label>
+            <div class="col-md-4">
+                <input id="stxtUSER_ID" name="stxtUSER_ID" class="form-control" ng-model="searchData.USER_ID" ng-required="true" />
+            </div>
+        </div>
+        <div class="row form-group">
+            <label for="stxtPASS_WD" class="col-md-4 required-label control-label">資料庫密碼</label>
+            <div class="col-md-4">
+                <input id="stxtPASS_WD" name="stxtPASS_WD" type="password" class="form-control" ng-model="searchData.PASS_WD" ng-required="true" />
+            </div>
+        </div>
+    </form>
+}
+
+
+@section Scripts {
+    <script type="text/javascript">
+        var myApp = angular.module('myApp', ['ngGrid', 'ksijs']);
+        //controller
+        myApp.controller('MCtrl', ['$scope', '$window', 'ksiEnum', 'ksiLib',
+            function ($scope, $window, Enum, myLib) {
+                //程式代碼
+                $scope.progNo = 'SYSLOG030';
+                //--初始化initializing ----取得程式初始設定，放入Master物件(傳入參數)//Resource.action([parameters], [success], [error])
+                myLib.init($scope, myLib);
+
+                //--開始執行批次處理 batchOKing ----------------------------------------
+                $scope.$on("batchOKing", function (e, a_arg) {
+
+                })
+                //--取得執行批次處理結果 batchOKed ----------------------------------------
+                $scope.$on("batchOKed", function (e, a_arg) {
+                    $scope.doRefreshOpData(["LOG_TABLE_NAME"]);
+                })
+
+            }]);//end of controller
+    </script>
+}

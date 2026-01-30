@@ -1,0 +1,1366 @@
+﻿@{
+    ViewBag.Title = "客戶維護";
+    Layout = "~/Views/Shared/_MLayout.cshtml";
+}
+
+
+<!-- 按鈕 Panel panelMaster ------------------------------------------>
+@section RightNavBtn{
+    @*<div class=" btn-section col-md-1 col-sm-3 col-xs-3" ng-show="!isMobile">
+        <button type="button" id="btnImport" class="btn   btn-main  " ng-click="GET_Check(90)" ng-disabled="!isBtnShow('byself')" data-toggle="modal" data-target="#importModal">
+            審核成功
+        </button>
+    </div>
+    <div class=" btn-section col-md-1 col-sm-3 col-xs-3" ng-show="!isMobile">
+        <button type="button" id="btnImport" class="btn   btn-main " ng-click="GET_Check(99)" ng-disabled="!isBtnShow('byself')" data-toggle="modal" data-target="#importModal">
+            審核失敗
+        </button>
+    </div>*@
+    @* <div class="btn-section col-3 col-md-2 col-xl-1" ng-show="isBtnShow(&#x27;insert&#x27;) && !isBtnShow('byself')">
+        <button class="btn btn-main" id="btnIns" ng-click="doInsert($event)" ng-disabled="!isBtnShow(&#x27;insert&#x27;)" title="&#x65B0;&#x589E;" type="button"><i class="fa-solid fa-plus"></i><span class="d-none d-md-inline">新增</span></button>
+    </div>*@
+    <div class="btn-section col-3 col-md-2 col-xl-1" ng-show="isBtnShow(&#x27;save&#x27;)">
+        <button class="btn btn-main" id="btnSave" ng-click="doSave()" ng-disabled="!isBtnShow(&#x27;save&#x27;)" title="&#x5B58;&#x6A94;" type="button"><i class="fa-regular fa-floppy-disk"></i><span class="d-none d-md-inline">存檔</span></button>
+        <span class="unsave-dot" ng-show="masterForm.$dirty"></span>
+    </div>
+    <div class="btn-section col-3 col-md-2 col-xl-1" ng-show="isBtnShow(&#x27;save&#x27;) && isBtnShow(&#x27;delete&#x27;) && (editRow.STATUS != 0) ">
+        <button class="btn btn-main" id="btnDel" ng-click="customOff()" ng-disabled="!isBtnShow(&#x27;delete&#x27;)" title="&#x522A;&#x9664;" type="button"><i class="fa-regular fa-trash-can"></i><span class="d-none d-md-inline">停用</span></button>
+    </div>
+    <div class="btn-section col-3 col-md-2 col-xl-1" ng-show="isBtnShow(&#x27;save&#x27;) && isBtnShow(&#x27;delete&#x27;) && editRow.STATUS == 0 ">
+        <button class="btn btn-main" id="btnDel" ng-click="customOn()" ng-disabled="!isBtnShow(&#x27;delete&#x27;)" title="&#x522A;&#x9664;" type="button"><i class="fa-regular fa-trash-can"></i><span class="d-none d-md-inline">啟用</span></button>
+    </div>
+    @*<div class="btn-section col-3 col-md-2 col-xl-1" ng-show="!isMobile">
+        <button class="btn btn-main" id="btnSearch" ng-click="doShowSearchModal($event)" ng-disabled="" title="&#x67E5;&#x8A62;" type="button"><i class="fa-solid fa-magnifying-glass"></i><span class="d-none d-md-inline">查詢</span></button>
+    </div>*@
+    <div class="btn-section col-3 col-md-2 col-xl-1" ng-show="1==2">
+        <button class="btn btn-main" id="btnPrintOption" ng-click="doShowPrintOption($event)" ng-disabled="" title="&#x5217;&#x5370;" type="button"><i class="fa-solid fa-print"></i><span class="d-none d-md-inline">列印</span></button>
+    </div>
+
+}
+
+    <!-- 主檔的Edit Panel panelMaster ------------------------------------------>
+    @section panelMaster {
+    <form name="masterForm" class="form-horizontal" role="form" autocomplete="off">
+        <div class="form-group row ">
+            @*<label for="txtAUDIT_RECIEVE_DATE" class="col-xs-6 col-sm-3 col-md-2  control-label" ng-class="isRequiredClass('AUDIT_RECIEVE_DATE')">
+        <span>
+        <i class="glyphicon glyphicon-warning-sign error-icon" ng-show="masterForm.AUDIT_RECIEVE_DATE.$error.required" data-toggle="tooltip" data-placement="right"></i>
+        </span>
+        送審日期
+        </label>
+        <div class="col-xs-6 col-sm-9 col-md-2 ">
+        <input name="txtAUDIT_RECIEVE_DATE" id="txtAUDIT_RECIEVE_DATE" type="text" class="form-control " ng-model="editRow.AUDIT_RECIEVE_DATE1" ng-disabled="isReadOnly('AUDIT_RECIEVE_DATE')" readonly>
+        </div>*@
+            <label for="txtAUDIT_DATE" class="col-xs-6 col-sm-3 col-md-2  control-label" ng-class="isRequiredClass('AUDIT_DATE')">
+                <span>
+                    <i class="glyphicon glyphicon-warning-sign error-icon" ng-show="masterForm.txtAUDIT_DATE.$error.required" data-toggle="tooltip" data-placement="right"></i>
+                </span>
+                審核日期
+            </label>
+            <div class="col-xs-6 col-sm-9 col-md-2">
+                <input name="txtAUDIT_DATE" id="txtAUDIT_DATE" type="text" class="form-control " ng-model="editRow.AUDIT_DATE1" ng-disabled="isReadOnly('AUDIT_DATE')" readonly>
+            </div>
+
+            <label for="txtAUDIT_STATUS_2" class="col-xs-6 col-sm-3 col-md-2 control-label" ng-class="isRequiredClass('AUDIT_STATUS_2')">
+                <span>
+                    <i class="glyphicon glyphicon-warning-sign error-icon" ng-show="masterForm.txtAUDIT_STATUS_2.$error.required" data-toggle="tooltip" data-placement="right"></i>
+                </span>
+                審核狀態
+            </label>
+            <div class="col-xs-6 col-sm-9 col-md-2">
+                <input name="txtAUDIT_STATUS_2" id="txtAUDIT_STATUS_2" type="text" class="form-control " ng-model="editRow.AUDIT_STATUS_2" ng-disabled="isReadOnly('AUDIT_STATUS_2')" readonly>
+            </div>
+
+        </div>
+        <div class="form-group row">
+            <label for="txtPASS_NO" class="col-xs-6 col-sm-3 col-md-2 control-label" ng-class="isRequiredClass('PASS_NO')">
+                <span>
+                    <i class="glyphicon glyphicon-warning-sign error-icon" ng-show="masterForm.txtPASS_NO.$error.required" data-toggle="tooltip" data-placement="right"></i>
+                </span>
+                使用者帳號
+            </label>
+            <div class="col-xs-6 col-sm-9 col-md-2">
+                <input name="txtPASS_NO" id="txtPASS_NO" type="text" class="form-control " ng-model="editRow.PASS_NO" ng-disabled="isReadOnly('PASS_NO')" readonly>
+            </div>
+            <label for="txtPASSWORD" class="col-xs-6 col-sm-3 col-md-2 control-label" ng-class="isRequiredClass('PASSWORD')">
+                <span>
+                    <i class="glyphicon glyphicon-warning-sign error-icon" ng-show="masterForm.txtPASSWORD.$error.required" data-toggle="tooltip" data-placement="right"></i>
+                </span>
+                使用者密碼
+            </label>
+            <div class="col-xs-6 col-sm-9 col-md-2">
+                <input name="txtPASSWORD" id="txtPASSWORD" type="text" class="form-control " ng-model="editRow.PASSWORD" pattern="(?=.*\d)(?=.*[a-zA-z]).{8,}" oninput="setCustomValidity('');" oninvalid="setCustomValidity('密碼之長度至少8位(含)以上、英、數字混合且至少大小寫英文各一碼！');">
+            </div>
+            <label for="txtBTY_CUSTOMER_ID" class="col-xs-6 col-sm-3 col-md-2 control-label" ng-class="isRequiredClass('BTY_CUSTOMER_ID')">
+                <span>
+                    <i class="glyphicon glyphicon-warning-sign error-icon" ng-show="masterForm.txtBTY_CUSTOMER_ID.$error.required" data-toggle="tooltip" data-placement="right"></i>
+                </span>
+                MIS虛擬ID
+            </label>
+            <div class="col-xs-6 col-sm-9 col-md-2">
+                <input name="txtBTY_CUSTOMER_ID" id="txtBTY_CUSTOMER_ID" type="text" class="form-control " ng-model="editRow.BTY_CUSTOMER_ID" ng-disabled="isReadOnly('BTY_CUSTOMER_ID')" >
+            </div>
+        </div>
+
+        <div class="form-group row">
+            <label for="txtSHOP_BNAME" class="col-xs-6 col-sm-3 col-md-2 control-label" ng-class="isRequiredClass('txtSHOP_BNAME')">
+                <span>
+                    <i class="glyphicon glyphicon-warning-sign error-icon" ng-show="masterForm.txtORIGIN_NA.$error.required" data-toggle="tooltip" data-placement="right"></i>
+                </span>
+                餐廳名稱
+            </label>
+            <div class="col-xs-6 col-sm-9 col-md-2">
+                <input name="txtSHOP_BNAME" id="txtSHOP_BNAME" type="text" class="form-control " ng-model="editRow.SHOP_BNAME" maxlength="10">
+            </div>
+            <label for="txtSHOP_NAME" class="col-xs-6 col-sm-3 col-md-2 control-label" ng-class="isRequiredClass('SHOP_NAME')">
+                <span>
+                    <i class="glyphicon glyphicon-warning-sign error-icon" ng-show="masterForm.txtSHOP_NAME.$error.required" data-toggle="tooltip" data-placement="right"></i>
+                </span>
+                客戶名稱
+            </label>
+            <div class="col-xs-6 col-sm-9 col-md-2">
+                <input name="txtSHOP_NAME" id="txtSHOP_NAME" type="text" class="form-control " ng-model="editRow.SHOP_NAME" ng-disabled="isReadOnly('SHOP_NAME')">
+            </div>
+            <label for="txtSHOP_CLASS" class="col-xs-6 col-sm-3 col-md-2 control-label" ng-class="isRequiredClass('txtSHOP_CLASS')">
+                <span>
+                    <i class="glyphicon glyphicon-warning-sign error-icon" ng-show="masterForm.txtSHOP_CLASS.$error.required" data-toggle="tooltip" data-placement="right"></i>
+                </span>
+                餐廳分類
+            </label>
+            <div class="col-xs-6 col-sm-9 col-md-2">
+                <select class="form-control" ng-model="editRow.SHOP_CLASS" ng-options="m.KEY as m.DESC for m in opData.SHOP_CLASS_LIST" ng-required="isRequired('SHOP_CLASS')">
+                    <option value="">--請選擇--</option>
+                </select>
+
+            </div>
+        </div>
+
+        <div class="form-group row">
+            <label for="txtSHOP_NO" class="col-xs-6 col-sm-3 col-md-2 control-label" ng-class="isRequiredClass('SHOP_NO')">
+                <span>
+                    <i class="glyphicon glyphicon-warning-sign error-icon" ng-show="masterForm.txtSHOP_NO.$error.required" data-toggle="tooltip" data-placement="right"></i>
+                </span>
+                客戶編號
+            </label>
+            <div class="col-xs-6 col-sm-9 col-md-2">
+                @*開放後台修改，玉美要求可以修改客戶編號->玉美先到MIS手動更改，再到系統更改 0618 改為鎖上*@
+                <input name="txtSHOP_NO" id="txtSHOP_NO" type="text" class="form-control " ng-model="editRow.SHOP_NO" ng-disabled="isReadOnly('SHOP_NO')" >
+            </div>
+            <label for="txtSHOP_BUYER_NA" class="col-xs-6 col-sm-3 col-md-2 control-label" ng-class="isRequiredClass('SHOP_BUYER_NA')">
+                <span>
+                    <i class="glyphicon glyphicon-warning-sign error-icon" ng-show="masterForm.txtORIGIN_NA.$error.required" data-toggle="tooltip" data-placement="right"></i>
+                </span>
+                發票抬頭
+            </label>
+            <div class="col-xs-6 col-sm-9 col-md-2">
+                <input name="txtSHOP_BUYER_NA" id="txtSHOP_BUYER_NA" type="text" class="form-control " ng-model="editRow.SHOP_BUYER_NA" ng-disabled="isReadOnly('SHOP_BUYER_NA')">
+            </div>
+
+
+
+            <label for="txtSHOP_CORP_NO" class="col-xs-6 col-sm-3 col-md-2 control-label" ng-class="isRequiredClass('SHOP_CORP_NO')">
+                <span>
+                    <i class="glyphicon glyphicon-warning-sign error-icon" ng-show="masterForm.txtSHOP_CORP_NO.$error.required" data-toggle="tooltip" data-placement="right"></i>
+                </span>
+                統編
+            </label>
+            <div class="col-xs-6 col-sm-9 col-md-2">
+                <input name="txtSHOP_CORP_NO" id="txtSHOP_CORP_NO" type="text" class="form-control " ng-model="editRow.SHOP_CORP_NO" ng-disabled="isReadOnly('SHOP_CORP_NO')" ng-change="CHG_SHOP_CORP_NO()">
+            </div>
+            <label for="txtIS_ON_CORP" class="col-xs-6  col-sm-3 col-md-2 control-label" ng-class="isRequiredClass('IS_ON_CORP')">
+                <span>
+                    <i class="glyphicon glyphicon-warning-sign error-icon" ng-show="masterForm.txtIS_ON_CORP.$error.required" data-toggle="tooltip" data-placement="right"></i>
+                </span>
+                是否打統編
+            </label>
+            <div class="col-xs-6 col-sm-9 col-md-2">
+                <input name="txtIS_ON_CORP" id="txtIS_ON_CORP" type="checkbox" class="form-control " ng-model="editRow.IS_ON_CORP" ng-true-value="'1'" ng-false-value="0">
+            </div>
+            <label for="txtIS_ON_DILL" class="col-xs-6  col-sm-3 col-md-2 control-label" ng-class="isRequiredClass('IS_ON_DILL')">
+                <span>
+                    <i class="glyphicon glyphicon-warning-sign error-icon" ng-show="masterForm.txtIS_ON_DELL.$error.required" data-toggle="tooltip" data-placement="right"></i>
+                </span>
+                是否開發票
+            </label>
+            <div class="col-xs-6 col-sm-9 col-md-2">
+                <input name="txtIS_ON_DILL" id="txtIS_ON_DILL" type="checkbox" class="form-control " ng-model="editRow.IS_ON_DILL" ng-true-value="'1'" ng-false-value="0">
+            </div>
+        </div>
+        <div class="form-group row">
+            <label for="txtSHOP_KIND" class="col-xs-6 col-sm-3 col-md-2 control-label" ng-class="isRequiredClass('SHOP_KIND')">
+                <span>
+                    <i class="glyphicon glyphicon-warning-sign error-icon" ng-show="masterForm.txtSHOP_PRINCIPAL.$error.required" data-toggle="tooltip" data-placement="right"></i>
+                </span>
+                單店/連鎖
+            </label>
+            <div class="col-xs-6 col-sm-9 col-md-2">
+                <label class="radio-inline">
+                    <input type="radio" ng-model="editRow.SHOP_KIND" value="01" ng-disabled="isReadOnly('SHOP_KIND')" ng-required="isRequired('SHOP_KIND')">單店
+                </label>
+                <label class="radio-inline">
+                    <input type="radio" ng-model="editRow.SHOP_KIND" value="02" ng-disabled="isReadOnly('SHOP_KIND')" ng-required="isRequired('SHOP_KIND')">連鎖
+                </label>
+            </div>
+
+            <label for="txtSHOP_TYPE" class="col-xs-6 col-sm-3 col-md-2 control-label" ng-class="isRequiredClass('SHOP_TYPE')" ng-show="editRow.SHOP_KIND == 2">
+                <span>
+                    <i class="glyphicon glyphicon-warning-sign error-icon" ng-show="masterForm.txtSHOP_PRINCIPAL_TEL.$error.required" data-toggle="tooltip" data-placement="right"></i>
+                </span>
+                店家類型
+            </label>
+            <div class="col-xs-6 col-sm-9 col-md-2" ng-show="editRow.SHOP_KIND == 2">
+                <label class="radio-inline">
+                    <input type="radio" ng-model="editRow.SHOP_TYPE" value="01" ng-disabled="isReadOnly('SHOP_TYPE')" ng-required="isRequired('SHOP_TYPE')">總店
+                </label>
+                <label class="radio-inline">
+                    <input type="radio" ng-model="editRow.SHOP_TYPE" value="02" ng-disabled="isReadOnly('SHOP_TYPE')" ng-required="isRequired('SHOP_TYPE')">分店
+                </label>
+            </div>
+            <label for="txtFARTHER_ID" class="col-xs-5 col-sm-2 col-md-1 control-label" ng-class="isRequiredClass('FARTHER_ID')" ng-show="editRow.SHOP_TYPE == 2 && editRow.SHOP_KIND == 2">
+                <span>
+                    <i class="glyphicon glyphicon-warning-sign error-icon" ng-show="masterForm.txtSHOP_PRINCIPAL_TEL.$error.required" data-toggle="tooltip" data-placement="right"></i>
+                </span>
+                總店
+            </label>
+            <div class="col-xs-7 col-sm-10 col-md-3" ng-show="editRow.SHOP_TYPE == 2 && editRow.SHOP_KIND == 2">
+                <select class="form-control" ng-model="editRow.FARTHER_ID" ng-options="m.KEY as m.DESC for m in opData.SHOP_LIST" ng-required="isRequired('FARTHER_ID')">
+                    <option value="">--請選擇--</option>
+                </select>
+            </div>
+
+        </div>
+        <div class="form-group row" ng-show="editRow.FARTHER_ID && editRow.SHOP_TYPE == 2 && editRow.SHOP_KIND == 2">
+            <label for="txtSHOP_PRINCIPAL" class="col-xs-6 col-sm-3 col-md-2 control-label" ng-class="isRequiredClass('SHOP_BRANCH')">
+                <span>
+                    <i class="glyphicon glyphicon-warning-sign error-icon" ng-show="masterForm.txtSHOP_BRANCH.$error.required" data-toggle="tooltip" data-placement="right"></i>
+                </span>
+                分店名稱
+            </label>
+            <div class="col-xs-6 col-sm-9 col-md-2">
+                <input name="txtSHOP_BRANCH" id="txtSHOP_BRANCH" type="text" class="form-control " ng-model="editRow.SHOP_BRANCH" ng-disabled="isReadOnly('SHOP_BRANCH')">
+            </div>
+        </div>
+        <div class="form-group row">
+            <label for="txtBTY_CONSIGNEE_ID" class="col-xs-6 col-sm-3 col-md-2 control-label" ng-class="isRequiredClass('BTY_CONSIGNEE_ID')">
+                <span>
+                    <i class="glyphicon glyphicon-warning-sign error-icon" ng-show="masterForm.txtBTY_CONSIGNEE_ID.$error.required" data-toggle="tooltip" data-placement="right"></i>
+                </span>
+                MIS收件人ID
+            </label>
+            <div class="col-xs-6 col-sm-9 col-md-2">
+                <input name="txtBTY_CONSIGNEE_ID" id="txtBTY_CONSIGNEE_ID" type="text" class="form-control " ng-model="editRow.BTY_CONSIGNEE_ID" ng-disabled="isReadOnly('BTY_CONSIGNEE_ID')" >
+            </div>
+            <label for="txtSHOP_PRINCIPAL" class="col-xs-6 col-sm-3 col-md-2 control-label" ng-class="isRequiredClass('SHOP_PRINCIPAL')">
+                <span>
+                    <i class="glyphicon glyphicon-warning-sign error-icon" ng-show="masterForm.txtSHOP_PRINCIPAL.$error.required" data-toggle="tooltip" data-placement="right"></i>
+                </span>
+                負責人
+            </label>
+            <div class="col-xs-6 col-sm-9 col-md-2">
+                <input name="txtSHOP_PRINCIPAL" id="txtSHOP_PRINCIPAL" type="text" class="form-control " ng-model="editRow.SHOP_PRINCIPAL" ng-disabled="isReadOnly('SHOP_PRINCIPAL')">
+            </div>
+
+            <label for="txtSHOP_TEL" class="col-xs-6 col-sm-3 col-md-2 control-label" ng-class="isRequiredClass('SHOP_TEL')">
+                <span>
+                    <i class="glyphicon glyphicon-warning-sign error-icon" ng-show="masterForm.txtSHOP_TEL.$error.required" data-toggle="tooltip" data-placement="right"></i>
+                </span>
+                客戶電話
+            </label>
+            <div class="col-xs-6 col-sm-9 col-md-2">
+                <input name="txtSHOP_TEL" id="txtSHOP_TEL" type="text" class="form-control " ng-model="editRow.SHOP_TEL" ng-disabled="isReadOnly('SHOP_TEL')">
+            </div>
+
+
+        </div>
+
+        <div class="form-group row">
+            <label for="txtSHOP_CITY" class="col-xs-6 col-sm-3 col-md-2 control-label" ng-class="isRequiredClass('SHOP_CITY')">
+                <span>
+                    <i class="glyphicon glyphicon-warning-sign error-icon" ng-show="masterForm.txtSHOP_CITY.$error.required" data-toggle="tooltip" data-placement="right"></i>
+                </span>
+                發票縣市
+            </label>
+            <div class="col-xs-6 col-sm-9 col-md-2">
+                <input name="txtSHOP_CITY" id="txtSHOP_CITY" type="text" class="form-control " ng-model="editRow.SHOP_CITY" ng-disabled="isReadOnly('SHOP_CITY')">
+            </div>
+
+            <label for="txtSHOP_COUNTRY" class="col-xs-6 col-sm-3 col-md-2 control-label" ng-class="isRequiredClass('SHOP_COUNTRY')">
+                <span>
+                    <i class="glyphicon glyphicon-warning-sign error-icon" ng-show="masterForm.txtSHOP_COUNTRY.$error.required" data-toggle="tooltip" data-placement="right"></i>
+                </span>
+                發票行政區
+            </label>
+            <div class="col-xs-6 col-sm-9 col-md-2">
+                <input name="txtSHOP_COUNTRY" id="txtSHOP_COUNTRY" type="text" class="form-control " ng-model="editRow.SHOP_COUNTRY" ng-disabled="isReadOnly('SHOP_COUNTRY')">
+            </div>
+
+
+        </div>
+
+        <div class="form-group row">
+            <label for="txtSHOP_ADDR" class="col-xs-6 col-sm-3 col-md-2 control-label" ng-class="isRequiredClass('SHOP_ADDR')">
+                <span>
+                    <i class="glyphicon glyphicon-warning-sign error-icon" ng-show="masterForm.txtSHOP_ADDR.$error.required" data-toggle="tooltip" data-placement="right"></i>
+                </span>
+                發票地址
+            </label>
+            <div class="col-xs-6 col-sm-9 col-md-10 ">
+                <input name="txtSHOP_ADDR" id="txtSHOP_ADDR" type="text" class="form-control " ng-model="editRow.SHOP_ADDR" ng-disabled="isReadOnly('SHOP_ADDR')">
+            </div>
+        </div>
+
+
+        <div class="form-group row">
+            <label for="txtSHOP_CONTACT" class="col-xs-6 col-sm-3 col-md-2 control-label" ng-class="isRequiredClass('SHOP_CONTACT')">
+                <span>
+                    <i class="glyphicon glyphicon-warning-sign error-icon" ng-show="masterForm.txtSHOP_CONTACT.$error.required" data-toggle="tooltip" data-placement="right"></i>
+                </span>
+                聯絡人
+            </label>
+            <div class="col-xs-6 col-sm-9 col-md-2">
+                <input name="txtSHOP_CONTACT" id="txtSHOP_CONTACT" type="text" class="form-control " ng-model="editRow.SHOP_CONTACT" ng-disabled="isReadOnly('SHOP_CONTACT')">
+            </div>
+
+            <label for="txtSHOP_CONTACT_TEL" class="col-xs-6 col-sm-3 col-md-2 control-label" ng-class="isRequiredClass('SHOP_CONTACT_TEL')">
+                <span>
+                    <i class="glyphicon glyphicon-warning-sign error-icon" ng-show="masterForm.txtSHOP_TEL.$error.required" data-toggle="tooltip" data-placement="right"></i>
+                </span>
+                聯絡人電話
+            </label>
+            <div class="col-xs-6 col-sm-9 col-md-2">
+                <input name="txtSHOP_CONTACT_TEL" id="txtSHOP_CONTACT_TEL" type="text" class="form-control " ng-model="editRow.SHOP_CONTACT_TEL" ng-disabled="isReadOnly('SHOP_CONTACT_TEL')">
+            </div>
+
+
+        </div>
+
+        <div class="form-group row">
+            <label for="txtSHOP_PRINCIPAL_TEL" class="col-xs-6 col-sm-3 col-md-2 control-label" ng-class="isRequiredClass('SHOP_PRINCIPAL_TEL')">
+                <span>
+                    <i class="glyphicon glyphicon-warning-sign error-icon" ng-show="masterForm.txtSHOP_TEL.$error.required" data-toggle="tooltip" data-placement="right"></i>
+                </span>
+                聯絡人手機
+            </label>
+            <div class="col-xs-6 col-sm-9 col-md-2">
+                <input name="txtSHOP_PRINCIPAL_TEL" id="txtSHOP_PRINCIPAL_TEL" type="text" class="form-control " ng-model="editRow.SHOP_PRINCIPAL_TEL" ng-disabled="isReadOnly('SHOP_PRINCIPAL_TEL')" maxlength="30">
+            </div>
+
+            <label for="txtSHOP_MAIL" class="col-xs-6 col-sm-3 col-md-2 control-label" ng-class="isRequiredClass('SHOP_MAIL')">
+                <span>
+                    <i class="glyphicon glyphicon-warning-sign error-icon" ng-show="masterForm.txtSHOP_CONTACT.$error.required" data-toggle="tooltip" data-placement="right"></i>
+                </span>
+                聯絡人信箱
+            </label>
+            <div class="col-xs-6 col-sm-9 col-md-2">
+                <input name="txtSHOP_MAIL" id="txtSHOP_MAIL" type="text" class="form-control " ng-model="editRow.SHOP_MAIL" ng-disabled="isReadOnly('SHOP_MAIL')" maxlength="50">
+            </div>
+        </div>
+
+        <div class="form-group row">
+            <label for="txtSHIP_CITY" class="col-xs-6 col-sm-3 col-md-2 control-label" ng-class="isRequiredClass('SHOP_CITY')">
+                <span>
+                    <i class="glyphicon glyphicon-warning-sign error-icon" ng-show="masterForm.txtSHIP_CITY.$error.required" data-toggle="tooltip" data-placement="right"></i>
+                </span>
+                收貨縣市
+            </label>
+            <div class="col-xs-6 col-sm-9 col-md-2">
+                <input name="txtSHIP_CITY" id="txtSHIP_CITY" type="text" class="form-control " ng-model="editRow.SHIP_CITY" ng-disabled="isReadOnly('SHIP_CITY')">
+            </div>
+
+            <label for="txtSHIP_COUNTRY" class="col-xs-6 col-sm-3 col-md-2 control-label" ng-class="isRequiredClass('SHIP_COUNTRY')">
+                <span>
+                    <i class="glyphicon glyphicon-warning-sign error-icon" ng-show="masterForm.txtSHIP_COUNTRY.$error.required" data-toggle="tooltip" data-placement="right"></i>
+                </span>
+                收貨行政區
+            </label>
+            <div class="col-xs-6 col-sm-9 col-md-2">
+                <input name="txtSHIP_COUNTRY" id="txtSHIP_COUNTRY" type="text" class="form-control " ng-model="editRow.SHIP_COUNTRY" ng-disabled="isReadOnly('SHIP_COUNTRY')">
+            </div>
+
+
+        </div>
+
+        <div class="form-group row">
+            <label for="txtSHIP_ADDR" class="col-xs-6 col-sm-3 col-md-2 control-label" ng-class="isRequiredClass('SHIP_ADDR')">
+                <span>
+                    <i class="glyphicon glyphicon-warning-sign error-icon" ng-show="masterForm.txtSHIP_ADDR.$error.required" data-toggle="tooltip" data-placement="right"></i>
+                </span>
+                收貨地址
+            </label>
+            <div class="col-xs-6 col-sm-9 col-md-10 ">
+                <input name="txtSHIP_ADDR" id="txtSHIP_ADDR" type="text" class="form-control " ng-model="editRow.SHIP_ADDR" ng-disabled="isReadOnly('SHIP_ADDR')">
+            </div>
+        </div>
+
+        <div class="form-group row" ng-show="1==2">
+            <label for="txtSHOP_MAIL" class="col-xs-6 col-sm-3 col-md-2 control-label" ng-class="isRequiredClass('SHOP_MAIL')">
+                <span>
+                    <i class="glyphicon glyphicon-warning-sign error-icon" ng-show="masterForm.txtSHOP_MAIL.$error.required" data-toggle="tooltip" data-placement="right"></i>
+                </span>
+                客戶EMAIL
+            </label>
+            <div class="col-xs-6 col-sm-9 col-md-10">
+                <input name="txtSHOP_MAIL" id="txtSHOP_MAIL" type="text" class="form-control " ng-model="editRow.SHOP_MAIL" ng-disabled="isReadOnly('SHOP_MAIL')">
+            </div>
+        </div>
+
+        @*        <div class="form-group row">
+    <label for="txtINTRODUCTION" class="col-xs-6 col-sm-3 col-md-2 control-label" ng-class="isRequiredClass('INTRODUCTION')">
+    <span>
+    <i class="glyphicon glyphicon-warning-sign error-icon" ng-show="masterForm.txtINTRODUCTION.$error.required" data-toggle="tooltip" data-placement="right"></i>
+    </span>
+    客戶介紹
+    </label>
+    <div class="col-xs-6 col-sm-9 col-md-10 ">
+    <input name="txtINTRODUCTION" id="txtINTRODUCTION" type="text" class="form-control " ng-model="editRow.INTRODUCTION" ng-disabled="isReadOnly('INTRODUCTION')" readonly>
+    </div>
+    </div>*@
+        <div class="form-group row">
+            <label for="txtPRODUCT_GROUP_ID" class="col-xs-6  col-sm-3 col-md-2 control-label" ng-class="isRequiredClass('PRODUCT_GROUP_ID')">
+                <span>
+                    <i class="glyphicon glyphicon-warning-sign error-icon" data-toggle="tooltip" data-placement="right"></i>
+                </span>
+                通路群組
+            </label>
+            <div class="col-xs-6 col-sm-9 col-md-2">
+                <ui-select ng-model="editRow.PRODUCT_GROUP_ID" theme="bootstrap" style=" width:100%" ng-required="isRequired('PRODUCT_GROUP_ID')" >
+                    <ui-select-match placeholder="">{{$select.selected.DESC }}</ui-select-match>
+                    <ui-select-choices repeat="m.KEY as m in opData.PRODUCT_GROUP_LIST | propsFilter: {KEY: $select.search, DESC: $select.search}">
+                        <div ng-bind-html="m.DESC | highlight: $select.search"></div>
+                    </ui-select-choices>
+                </ui-select>
+                <my-search id="btnSHOP" style="background-color:#409EFF; border-color:#409EFF;"></my-search>
+                @*<select class="form-control" ng-model="editRow.PRODUCT_GROUP_ID" ng-options="m.KEY as m.DESC for m in opData.PRODUCT_GROUP_LIST" ng-required="isRequired('PRODUCT_GROUP_ID')">
+                    <option value="">--請選擇--</option>
+                </select>*@
+            </div>
+            <label for="txtDELIVERY_TYPE_ID" class="col-xs-6  col-sm-3 col-md-2 control-label" ng-class="isRequiredClass('DELIVERY_TYPE_ID')">
+                <span>
+                    <i class="glyphicon glyphicon-warning-sign error-icon" data-toggle="tooltip" data-placement="right"></i>
+                </span>
+                配送方法
+            </label>
+            <div class="col-xs-6 col-sm-9 col-md-2">
+                <select class="form-control" ng-model="editRow.DELIVERY_TYPE_ID" ng-options="m.KEY as m.DESC for m in opData.DELIVERY_TYPE_LIST" ng-required="isRequired('DELIVERY_TYPE_ID')">
+                    <option value="">--請選擇--</option>
+                </select>
+            </div>
+            <label for="txtDELIVERY_TYPE_ID2" class="col-xs-6  col-sm-3 col-md-2 control-label" ng-class="isRequiredClass('DELIVERY_TYPE_ID2')">
+                <span>
+                    <i class="glyphicon glyphicon-warning-sign error-icon" data-toggle="tooltip" data-placement="right"></i>
+                </span>
+                配送方法2
+            </label>
+            <div class="col-xs-6 col-sm-9 col-md-2">
+                <select class="form-control" ng-model="editRow.DELIVERY_TYPE_ID2" ng-options="m.KEY as m.DESC for m in opData.DELIVERY_TYPE_LIST" ng-required="isRequired('DELIVERY_TYPE_ID2')">
+                    <option value="">--請選擇--</option>
+                </select>
+            </div>
+            <label for="txtPAYMENT_METHOD" class="col-xs-6  col-sm-3 col-md-2 control-label" ng-class="isRequiredClass('PAYMENT_METHOD')">
+                <span>
+                    <i class="glyphicon glyphicon-warning-sign error-icon" data-toggle="tooltip" data-placement="right"></i>
+                </span>
+                付款方式
+            </label>
+            <div class="col-xs-6 col-sm-9 col-md-2">
+                <select class="form-control" ng-model="editRow.PAYMENT_METHOD" ng-options="m.KEY as m.DESC for m in opData.PAYMENT_METHOD_LIST" ng-required="isRequired('PAYMENT_METHOD')">
+                    <option value="">--請選擇--</option>
+                </select>
+            </div>
+        </div>
+        <dvi class="form-group row">
+            <label for="txtSHOP_NOT_ANALYZE" class="col-xs-6  col-sm-3 col-md-2 control-label" ng-class="isRequiredClass('SHOP_NOT_ANALYZE')">
+                <span>
+                    <i class="glyphicon glyphicon-warning-sign error-icon" ng-show="masterForm.txtSHOP_NOT_ANALYZE.$error.required" data-toggle="tooltip" data-placement="right"></i>
+                </span>
+                是否不分析
+            </label>
+            <div class="col-xs-6 col-sm-9 col-md-2">
+                <input name="txtSHOP_NOT_ANALYZE" id="txtSHOP_NOT_ANALYZE" type="checkbox" class="form-control " ng-model="editRow.SHOP_NOT_ANALYZE" ng-true-value="'1'" ng-false-value="0">
+            </div>
+        </dvi>
+        <div class="form-group row">
+            <label for="txtMEMO" class="col-xs-6  col-sm-3 col-md-2 control-label" ng-class="isRequiredClass('MEMO')">
+                <span>
+                    <i class="glyphicon glyphicon-warning-sign error-icon" ng-show="masterForm.INTRODUCTION.$error.required" data-toggle="tooltip" data-placement="right"></i>
+                </span>
+                備註
+            </label>
+            <div class="col-xs-6 col-sm-9 col-md-10">
+                <textarea name="txtMEMO" id="txtMEMO" type="text" class="form-control " ng-model="editRow.MEMO" rows="2"></textarea>
+            </div>
+        </div>
+        <!-- 明細檔的Grid gridDetail ------------------------------------------>
+        <div id="panelGridDetail0">
+            @* <div class="gridDetailToolbar">
+        <div class="btn-group btn-group-sm">
+        <button type="button" id="btnIns_D1" class="btn btn-secondary" ng-click="doInsDetailRow(0)"><i class="fa-solid fa-plus"></i>新增</button>
+        <button type="button" id="btnDel_D1" class="btn btn-secondary" ng-click="doDelMutiDetailRow(0)"><i class=" fa-solid fa-minus"></i>刪除</button>
+        </div>
+        </div>*@
+            <div class="gridDetailPanel">
+                <div class="gridDetailStyle" ng-grid="gridDetails[0]" style="height:500px;">
+                </div>
+            </div>
+        </div>
+        <!-- 分店MODAL ------------------------------------------>
+        <div class="modal fade" id="BranchModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h4 class="modal-title" id="myModalLabel">分店：{{branchShop_Row.SHOP_BRANCH}}</h4>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-hidden="true" ng-click="CloseModal()"></button>
+                    </div>
+
+                    <div class="modal-body">
+                        @*按鈕*@
+                        <div class="btn-section col-3 col-md-4 col-xl-3 mb-3">
+                            <button type="button" id="btnImport" class="btn btn-main " ng-click="saveBranch()">
+                                儲存
+                            </button>
+                        </div>
+
+                        @*內容*@
+                        <div class="form-group row border-bottom pb-2">
+                            @*<label for="txtAUDIT_RECIEVE_DATE" class="col-xs-6 col-sm-3 col-md-2  control-label" ng-class="isRequiredClass('AUDIT_RECIEVE_DATE')">
+                        <span>
+                        <i class="glyphicon glyphicon-warning-sign error-icon" ng-show="masterForm.AUDIT_RECIEVE_DATE.$error.required" data-toggle="tooltip" data-placement="right"></i>
+                        </span>
+                        送審日期
+                        </label>
+                        <div class="col-xs-6 col-sm-9 col-md-2 ">
+                        <input name="txtAUDIT_RECIEVE_DATE" id="txtAUDIT_RECIEVE_DATE" type="text" class="form-control " ng-model="editRow.AUDIT_RECIEVE_DATE1" ng-disabled="isReadOnly('AUDIT_RECIEVE_DATE')" readonly>
+                        </div>*@
+                            <label for="modalSHOP_AUDIT_DATE" class="col-xs-6 col-sm-3 col-md-2  control-label" ng-class="isRequiredClass('SHOP_AUDIT_DATE')">
+                                <span>
+                                    <i class="glyphicon glyphicon-warning-sign error-icon" ng-show="masterForm.modalSHOP_AUDIT_DATE.$error.required" data-toggle="tooltip" data-placement="right"></i>
+                                </span>
+                                審核日期
+                            </label>
+                            <div class="col-xs-6 col-sm-9 col-md-4">
+                                <input name="modalSHOP_AUDIT_DATE" id="modalAUDIT_DATE" type="text" class="form-control " ng-model="branchShop_Row.SHOP_AUDIT_DATE" ng-disabled="isReadOnly('SHOP_AUDIT_DATE')" readonly>
+                            </div>
+
+                            <label for="modalAUDIT_STATUS_2" class="col-xs-6 col-sm-3 col-md-2 control-label" ng-class="isRequiredClass('AUDIT_STATUS_2')">
+                                <span>
+                                    <i class="glyphicon glyphicon-warning-sign error-icon" ng-show="masterForm.modalAUDIT_STATUS_2.$error.required" data-toggle="tooltip" data-placement="right"></i>
+                                </span>
+                                審核狀態
+                            </label>
+                            <div class="col-xs-6 col-sm-9 col-md-3">
+                                <input name="modalAUDIT_STATUS_2" id="modalAUDIT_STATUS_2" type="text" class="form-control " ng-model="branchShop_Row.AUDIT_STATUS_2" ng-disabled="isReadOnly('AUDIT_STATUS_2')" readonly>
+                            </div>
+                            <label for="modalSHOP_STATUS_" class="col-xs-6 col-sm-3 col-md-2 control-label" ng-class="isRequiredClass('STATUS')">
+                                <span>
+                                    <i class="glyphicon glyphicon-warning-sign error-icon" ng-show="masterForm.modalSHOP_STATUS.$error.required" data-toggle="tooltip" data-placement="right"></i>
+                                </span>
+                                分店狀態
+                            </label>
+                            <div class="col-xs-6 col-sm-9 col-md-3">
+                                <input name="modalSHOP_STATUS" id="modalSHOP_STATUS" type="text" class="form-control " ng-model="branchShop_Row.STATUS_C" ng-disabled="isReadOnly('STATUS')" readonly>
+                            </div>
+                        </div>
+                        <div class="form-group row border-bottom pb-2">
+                            <h3>總店資料</h3>
+                            <label for="modalFATHER_BUYER" class="col-xs-6 col-sm-3 col-md-2 control-label" ng-class="isRequiredClass('FATHER_BUYER')">
+                                <span>
+                                    <i class="glyphicon glyphicon-warning-sign error-icon" ng-show="masterForm.modalFATHER_BUYER.$error.required" data-toggle="tooltip" data-placement="right"></i>
+                                </span>
+                                發票抬頭
+                            </label>
+                            <div class="col-xs-6 col-sm-9 col-md-4">
+                                <input name="modalFATHER_BUYER" id="modalFATHER_BUYER" type="text" class="form-control " ng-model="branchShop_Row.FATHER_BUYER" ng-disabled="isReadOnly('FATHER_BUYER')" readonly>
+                            </div>
+                            <label for="modalFATHER_CORP" class="col-xs-6 col-sm-3 col-md-2 control-label" ng-class="isRequiredClass('FATHER_CORP')">
+                                <span>
+                                    <i class="glyphicon glyphicon-warning-sign error-icon" ng-show="masterForm.modalFATHER_CORP.$error.required" data-toggle="tooltip" data-placement="right"></i>
+                                </span>
+                                統編
+                            </label>
+                            <div class="col-xs-6 col-sm-9 col-md-4">
+                                <input name="modalFATHER_CORP" id="modalFATHER_CORP" type="text" class="form-control " ng-model="branchShop_Row.FATHER_CORP" ng-disabled="isReadOnly('FATHER_CORP')" readonly>
+                            </div>
+                            <label for="modalFATHER_NAME" class="col-xs-6 col-sm-3 col-md-2 control-label" ng-class="isRequiredClass('FATHER_NAME')">
+                                <span>
+                                    <i class="glyphicon glyphicon-warning-sign error-icon" ng-show="masterForm.modalFATHER_NAME.$error.required" data-toggle="tooltip" data-placement="right"></i>
+                                </span>
+                                客戶名稱
+                            </label>
+                            <div class="col-xs-6 col-sm-9 col-md-4">
+                                <input name="modalFATHER_NAME" id="modalFATHER_NAME" type="text" class="form-control " ng-model="branchShop_Row.FATHER_NAME" ng-disabled="isReadOnly('FATHER_NAME')" readonly>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <h3>分店資料</h3>
+                            <label for="modalPASS_NO" class="col-xs-6 col-sm-3 col-md-2 control-label" ng-class="isRequiredClass('PASS_NO')">
+                                <span>
+                                    <i class="glyphicon glyphicon-warning-sign error-icon" ng-show="masterForm.modalPASS_NO.$error.required" data-toggle="tooltip" data-placement="right"></i>
+                                </span>
+                                分店帳號
+                            </label>
+                            <div class="col-xs-6 col-sm-9 col-md-4">
+                                <input name="modalPASS_NO" id="modalPASS_NO" type="text" class="form-control " ng-model="branchShop_Row.PASS_NO" ng-disabled="isReadOnly('PASS_NO')" readonly>
+                            </div>
+                            <label for="modalPASSWORD" class="col-xs-6 col-sm-3 col-md-2 control-label" ng-class="isRequiredClass('PASSWORD')">
+                                <span>
+                                    <i class="glyphicon glyphicon-warning-sign error-icon" ng-show="masterForm.modaPASSWORD.$error.required" data-toggle="tooltip" data-placement="right"></i>
+                                </span>
+                                使用者密碼
+                            </label>
+                            <div class="col-xs-6 col-sm-9 col-md-4">
+                                <input name="modalPASSWORD" id="modalPASSWORD" type="text" class="form-control " ng-model="branchShop_Row.PASSWORD" pattern="(?=.*\d)(?=.*[a-zA-z]).{8,}" oninput="setCustomValidity('');" oninvalid="setCustomValidity('密碼之長度至少8位(含)以上、英、數字混合且至少大小寫英文各一碼！');">
+                            </div>
+                            <label for="modalSHOP_BUYER_NA" class="col-xs-6 col-sm-3 col-md-2 control-label" ng-class="isRequiredClass('SHOP_BUYER_NA')">
+                                發票抬頭
+                            </label>
+                            <div class="col-xs-6 col-sm-9 col-md-4">
+                                <input name="modalSHOP_BUYER_NA" id="modalSHOP_BUYER_NA" type="text" class="form-control " ng-model="branchShop_Row.SHOP_BUYER_NA">
+                            </div>
+                            <label for="modalSHOP_CORP_NO" class="col-xs-6 col-sm-3 col-md-2 control-label" ng-class="isRequiredClass('SHOP_CORP_NO')">
+                                統編
+                            </label>
+                            <div class="col-xs-6 col-sm-9 col-md-4">
+                                <input name="modalSHOP_CORP_NO" id="modalSHOP_CORP_NO" type="text" class="form-control " ng-model="branchShop_Row.SHOP_CORP_NO">
+                            </div>
+                            <label for="modalSHOP_NAME" class="col-xs-6 col-sm-3 col-md-2 control-label" ng-class="isRequiredClass('SHOP_NAME')">
+                                餐廳/商店
+                            </label>
+                            <div class="col-xs-6 col-sm-9 col-md-4">
+                                <input name="modalSHOP_NAME" id="modalSHOP_NAME" type="text" class="form-control " ng-model="branchShop_Row.SHOP_NAME">
+                            </div>
+                            <label for="modalSHOP_BRANCH" class="col-xs-6 col-sm-3 col-md-2 control-label" ng-class="isRequiredClass('SHOP_BRANCH')">
+                                分店/門市
+                            </label>
+                            <div class="col-xs-6 col-sm-9 col-md-4">
+                                <input name="modalSHOP_BRANCH" id="modalSHOP_BRANCH" type="text" class="form-control " ng-model="branchShop_Row.SHOP_BRANCH">
+                            </div>
+
+                            <label for="modalSHOP_BNAME" class="col-xs-6 col-sm-3 col-md-2 control-label" ng-class="isRequiredClass('SHOP_BNAME')">
+                                餐廳名稱
+                            </label>
+                            <div class="col-xs-6 col-sm-9 col-md-4">
+                                <input name="modalSHOP_BNAME" id="modalSHOP_BNAME" type="text" class="form-control " ng-model="branchShop_Row.SHOP_BNAME" maxlength="10">
+                            </div>
+                            <label for="modalIS_ON_CORP" class="col-xs-6  col-sm-3 col-md-2 control-label" ng-class="isRequiredClass('IS_ON_CORP')">
+                                <span>
+                                    <i class="glyphicon glyphicon-warning-sign error-icon" ng-show="masterForm.modalIS_ON_CORP.$error.required" data-toggle="tooltip" data-placement="right"></i>
+                                </span>
+                                是否打統編
+                            </label>
+                            <div class="col-xs-6 col-sm-9 col-md-4">
+                                <input name="modalIS_ON_CORP" id="modalIS_ON_CORP" type="checkbox" class="form-control " ng-model="branchShop_Row.IS_ON_CORP" ng-true-value="'1'" ng-false-value="0">
+                            </div>
+                            <label for="modalIS_ON_DELL" class="col-xs-6  col-sm-3 col-md-2 control-label" ng-class="isRequiredClass('IS_ON_DELL')">
+                                <span>
+                                    <i class="glyphicon glyphicon-warning-sign error-icon" ng-show="masterForm.modalIS_ON_DELL.$error.required" data-toggle="tooltip" data-placement="right"></i>
+                                </span>
+                                是否開發票
+                            </label>
+
+                            <div class="col-xs-6 col-sm-9 col-md-4">
+                                <input name="modalIS_ON_DELL" id="modalIS_ON_DELL" type="checkbox" class="form-control " ng-model="branchShop_Row.IS_ON_DILL" ng-true-value="'1'" ng-false-value="0">
+                            </div>
+                            <label for="modalPRICE_DISPLAY" class="col-xs-6  col-sm-3 col-md-2 control-label" ng-class="isRequiredClass('PRICE_DISPLAY')">
+                                <span>
+                                    <i class="glyphicon glyphicon-warning-sign error-icon" ng-show="masterForm.modalIS_ON_CORP.$error.required" data-toggle="tooltip" data-placement="right"></i>
+                                </span>
+                                是否隱藏價格
+                            </label>
+                            <div class="col-xs-6 col-sm-9 col-md-4">
+                                <input name="modalPRICE_DISPLAY" id="modalPRICE_DISPLAY" type="checkbox" class="form-control " ng-model="branchShop_Row.PRICE_DISPLAY" ng-true-value="'1'" ng-false-value="0">
+                            </div>
+                            <label for="modalSHOP_PRINCIPAL" class="col-xs-6 col-sm-3 col-md-2 control-label" ng-class="isRequiredClass('SHOP_PRINCIPAL')">
+                                <span>
+                                    <i class="glyphicon glyphicon-warning-sign error-icon" ng-show="masterForm.modalSHOP_PRINCIPAL.$error.required" data-toggle="tooltip" data-placement="right"></i>
+                                </span>
+                                分店負責人
+                            </label>
+                            <div class="col-xs-6 col-sm-9 col-md-4">
+                                <input name="modalSHOP_PRINCIPAL" id="modalSHOP_PRINCIPAL" type="text" class="form-control " ng-model="branchShop_Row.SHOP_PRINCIPAL" ng-disabled="isReadOnly('SHOP_PRINCIPAL')">
+                            </div>
+
+                            <label for="modalSHOP_PRINCIPAL_TEL" class="col-xs-6 col-sm-3 col-md-2 control-label" ng-class="isRequiredClass('SHOP_PRINCIPAL_TEL')">
+                                <span>
+                                    <i class="glyphicon glyphicon-warning-sign error-icon" ng-show="masterForm.modalSHOP_PRINCIPAL_TEL.$error.required" data-toggle="tooltip" data-placement="right"></i>
+                                </span>
+                                分店電話
+                            </label>
+                            <div class="col-xs-6 col-sm-9 col-md-4">
+                                <input name="modalSHOP_PRINCIPAL_TEL" id="modalSHOP_PRINCIPAL_TEL" type="text" class="form-control " ng-model="branchShop_Row.SHOP_PRINCIPAL_TEL" ng-disabled="isReadOnly('SHOP_PRINCIPAL_TEL')">
+                            </div>
+                        </div>
+
+                        <div class="form-group row">
+                            <label for="modalSHOP_CITY" class="col-xs-6 col-sm-3 col-md-2 control-label" ng-class="isRequiredClass('SHOP_CITY')">
+                                <span>
+                                    <i class="glyphicon glyphicon-warning-sign error-icon" ng-show="masterForm.modalSHOP_CITY.$error.required" data-toggle="tooltip" data-placement="right"></i>
+                                </span>
+                                分店縣市
+                            </label>
+                            <div class="col-xs-6 col-sm-9 col-md-2">
+                                <input name="modalSHOP_CITY" id="modalSHOP_CITY" type="text" class="form-control " ng-model="branchShop_Row.SHOP_CITY" ng-disabled="isReadOnly('SHOP_CITY')">
+                            </div>
+
+                            <label for="modalSHOP_COUNTRY" class="col-xs-6 col-sm-3 col-md-2 control-label" ng-class="isRequiredClass('SHOP_COUNTRY')">
+                                <span>
+                                    <i class="glyphicon glyphicon-warning-sign error-icon" ng-show="masterForm.modalSHOP_COUNTRY.$error.required" data-toggle="tooltip" data-placement="right"></i>
+                                </span>
+                                分店行政區
+                            </label>
+                            <div class="col-xs-6 col-sm-9 col-md-2">
+                                <input name="modalSHOP_COUNTRY" id="modalSHOP_COUNTRY" type="text" class="form-control " ng-model="branchShop_Row.SHOP_COUNTRY" ng-disabled="isReadOnly('SHOP_COUNTRY')">
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <label for="modalSHOP_ADDR" class="col-xs-6 col-sm-3 col-md-2 control-label" ng-class="isRequiredClass('SHOP_ADDR')">
+                                <span>
+                                    <i class="glyphicon glyphicon-warning-sign error-icon" ng-show="masterForm.modalSHOP_ADDR.$error.required" data-toggle="tooltip" data-placement="right"></i>
+                                </span>
+                                分店地址
+                            </label>
+                            <div class="col-xs-6 col-sm-9 col-md-10 ">
+                                <input name="modalSHOP_ADDR" id="modalSHOP_ADDR" type="text" class="form-control " ng-model="branchShop_Row.SHOP_ADDR" ng-disabled="isReadOnly('SHOP_ADDR')">
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <label for="modalSHOP_CONTACT" class="col-xs-6 col-sm-3 col-md-2 control-label" ng-class="isRequiredClass('SHOP_CONTACT')">
+                                <span>
+                                    <i class="glyphicon glyphicon-warning-sign error-icon" ng-show="masterForm.modalSHOP_CONTACT.$error.required" data-toggle="tooltip" data-placement="right"></i>
+                                </span>
+                                聯絡人
+                            </label>
+                            <div class="col-xs-6 col-sm-9 col-md-4">
+                                <input name="modalSHOP_CONTACT" id="modalSHOP_CONTACT" type="text" class="form-control " ng-model="branchShop_Row.SHOP_CONTACT" ng-disabled="isReadOnly('SHOP_CONTACT')">
+                            </div>
+
+                            <label for="modalSHOP_CONTACT_TEL" class="col-xs-6 col-sm-3 col-md-2 control-label" ng-class="isRequiredClass('SHOP_CONTACT_TEL')">
+                                <span>
+                                    <i class="glyphicon glyphicon-warning-sign error-icon" ng-show="masterForm.modalSHOP_TEL.$error.required" data-toggle="tooltip" data-placement="right"></i>
+                                </span>
+                                聯絡人電話
+                            </label>
+                            <div class="col-xs-6 col-sm-9 col-md-4">
+                                <input name="modalSHOP_CONTACT_TEL" id="modalSHOP_CONTACT_TEL" type="text" class="form-control " ng-model="branchShop_Row.SHOP_CONTACT_TEL" ng-disabled="isReadOnly('SHOP_CONTACT_TEL')">
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <label for="modalSHIP_CITY" class="col-xs-6 col-sm-3 col-md-2 control-label" ng-class="isRequiredClass('SHOP_CITY')">
+                                <span>
+                                    <i class="glyphicon glyphicon-warning-sign error-icon" ng-show="masterForm.modalSHIP_CITY.$error.required" data-toggle="tooltip" data-placement="right"></i>
+                                </span>
+                                收貨縣市
+                            </label>
+                            <div class="col-xs-6 col-sm-9 col-md-2">
+                                <input name="modalSHIP_CITY" id="modalSHIP_CITY" type="text" class="form-control " ng-model="branchShop_Row.SHIP_CITY" ng-disabled="isReadOnly('SHIP_CITY')">
+                            </div>
+
+                            <label for="modalSHIP_COUNTRY" class="col-xs-6 col-sm-3 col-md-2 control-label" ng-class="isRequiredClass('SHIP_COUNTRY')">
+                                <span>
+                                    <i class="glyphicon glyphicon-warning-sign error-icon" ng-show="masterForm.modalSHIP_COUNTRY.$error.required" data-toggle="tooltip" data-placement="right"></i>
+                                </span>
+                                收貨行政區
+                            </label>
+                            <div class="col-xs-6 col-sm-9 col-md-2">
+                                <input name="modalSHIP_COUNTRY" id="modalSHIP_COUNTRY" type="text" class="form-control " ng-model="branchShop_Row.SHIP_COUNTRY" ng-disabled="isReadOnly('SHIP_COUNTRY')">
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <label for="modalSHIP_ADDR" class="col-xs-6 col-sm-3 col-md-2 control-label" ng-class="isRequiredClass('SHIP_ADDR')">
+                                <span>
+                                    <i class="glyphicon glyphicon-warning-sign error-icon" ng-show="masterForm.modalSHIP_ADDR.$error.required" data-toggle="tooltip" data-placement="right"></i>
+                                </span>
+                                收貨地址
+                            </label>
+                            <div class="col-xs-6 col-sm-9 col-md-10 ">
+                                <input name="modalSHIP_ADDR" id="modalSHIP_ADDR" type="text" class="form-control " ng-model="branchShop_Row.SHIP_ADDR" ng-disabled="isReadOnly('SHIP_ADDR')">
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <label for="modalSHOP_MAIL" class="col-xs-6 col-sm-3 col-md-2 control-label" ng-class="isRequiredClass('SHOP_MAIL')">
+                                <span>
+                                    <i class="glyphicon glyphicon-warning-sign error-icon" ng-show="masterForm.modalSHOP_MAIL.$error.required" data-toggle="tooltip" data-placement="right"></i>
+                                </span>
+                                EMAIL
+                            </label>
+                            <div class="col-xs-6 col-sm-9 col-md-10">
+                                <input name="modalSHOP_MAIL" id="modalSHOP_MAIL" type="text" class="form-control " ng-model="branchShop_Row.SHOP_MAIL" ng-disabled="isReadOnly('SHOP_MAIL')">
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <label for="modalSHOP_CLASS" class="col-xs-6  col-sm-3 col-md-2 control-label" ng-class="isRequiredClass('SHOP_CLASS')">
+                                <span>
+                                    <i class="glyphicon glyphicon-warning-sign error-icon" data-toggle="tooltip" data-placement="right"></i>
+                                </span>
+                                餐廳分類
+                            </label>
+                            <div class="col-xs-6 col-sm-9 col-md-4">
+                                <select class="form-control" ng-model="branchShop_Row.SHOP_CLASS" ng-options="m.KEY as m.DESC for m in opData.SHOP_CLASS_LIST" ng-required="isRequired('SHOP_CLASS')">
+                                    <option value="">--請選擇--</option>
+                                </select>
+                            </div>
+                            <label for="modalPRODUCT_GROUP_ID" class="col-xs-6  col-sm-3 col-md-2 control-label" ng-class="isRequiredClass('PRODUCT_GROUP_ID')">
+                                <span>
+                                    <i class="glyphicon glyphicon-warning-sign error-icon" data-toggle="tooltip" data-placement="right"></i>
+                                </span>
+                                通路群組
+                            </label>
+                            <div class="col-xs-6 col-sm-9 col-md-4">
+                                <select class="form-control" ng-model="branchShop_Row.PRODUCT_GROUP_ID" ng-options="m.KEY as m.DESC for m in opData.PRODUCT_GROUP_LIST" ng-required="isRequired('PRODUCT_GROUP_ID')" ng-disabled="editRow.SHOP_ID != '301'&&editRow.SHOP_ID != '296'">
+                                    <option value="">--請選擇--</option>
+                                </select>
+                            </div>
+                            <label for="modalDELIVERY_TYPE_ID" class="col-xs-6  col-sm-3 col-md-2 control-label" ng-class="isRequiredClass('DELIVERY_TYPE_ID')">
+                                <span>
+                                    <i class="glyphicon glyphicon-warning-sign error-icon" data-toggle="tooltip" data-placement="right"></i>
+                                </span>
+                                配送方法
+                            </label>
+                            <div class="col-xs-6 col-sm-9 col-md-4">
+                                <select class="form-control" ng-model="branchShop_Row.DELIVERY_TYPE_ID" ng-options="m.KEY as m.DESC for m in opData.DELIVERY_TYPE_LIST" ng-required="isRequired('DELIVERY_TYPE_ID')">
+                                    <option value="">--請選擇--</option>
+                                </select>
+                            </div>
+                            <label for="modalDELIVERY_TYPE_ID2" class="col-xs-6  col-sm-3 col-md-2 control-label" ng-class="isRequiredClass('DELIVERY_TYPE_ID2')">
+                                <span>
+                                    <i class="glyphicon glyphicon-warning-sign error-icon" data-toggle="tooltip" data-placement="right"></i>
+                                </span>
+                                配送方法2
+                            </label>
+                            <div class="col-xs-6 col-sm-9 col-md-4">
+                                <select class="form-control" ng-model="branchShop_Row.DELIVERY_TYPE_ID2" ng-options="m.KEY as m.DESC for m in opData.DELIVERY_TYPE_LIST" ng-required="isRequired('DELIVERY_TYPE_ID2')">
+                                    <option value="">--請選擇--</option>
+                                </select>
+                            </div>
+                            <label for="modalPAYMENT_METHOD" class="col-xs-6  col-sm-3 col-md-2 control-label" ng-class="isRequiredClass('PAYMENT_METHOD')">
+                                <span>
+                                    <i class="glyphicon glyphicon-warning-sign error-icon" data-toggle="tooltip" data-placement="right"></i>
+                                </span>
+                                付款方式
+                            </label>
+                            <div class="col-xs-6 col-sm-9 col-md-4">
+                                <select class="form-control" ng-model="branchShop_Row.PAYMENT_METHOD" ng-options="m.KEY as m.DESC for m in opData.PAYMENT_METHOD_LIST" ng-required="isRequired('PAYMENT_METHOD')">
+                                    <option value="">--請選擇--</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <label for="modalMEMO" class="col-xs-6  col-sm-3 col-md-2 control-label" ng-class="isRequiredClass('MEMO')">
+                                <span>
+                                    <i class="glyphicon glyphicon-warning-sign error-icon" ng-show="masterForm.INTRODUCTION.$error.required" data-toggle="tooltip" data-placement="right"></i>
+                                </span>
+                                客戶備註
+                            </label>
+                            <div class="col-xs-6 col-sm-9 col-md-10">
+                                <textarea name="modalMEMO" id="modalMEMO" type="text" class="form-control " ng-model="branchShop_Row.MEMO" rows="2"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-default" data-bs-dismiss="modal" ng-click="CloseModal()">離開</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+}
+
+    <!-- 查詢的Search Panel panelSearch ------------------------------------------>
+    @section panelSearch {
+    <form name="searchForm" class="form-horizontal" role="form" autocomplete="off">
+        <div class="form-group">
+            <label for="txtNAME_S" class="col-xs-4 control-label">客戶名稱</label>
+            <div class="col-xs-4">
+                <input name="txtNAME_S" id="txtNAME_S" type="text" class="form-control" ng-model="searchData.ORIGIN_NA" max-length="30" />
+            </div>
+        </div>
+        <div class="form-group">
+            <label for="txtNAME_NO" class="col-xs-4 control-label">客戶編號</label>
+            <div class="col-xs-4">
+                <input name="txtNAME_NO" id="txtNAME_NO" type="text" class="form-control" ng-model="searchData.ORIGIN_NO" max-length="30" />
+            </div>
+        </div>
+        <div class="form-group">
+            <label for="searchDELIVERY_TYPE_ID" class="control-label">
+                <span>
+                    <i class="glyphicon glyphicon-warning-sign error-icon" data-toggle="tooltip" data-placement="right"></i>
+                </span>
+                配送方法
+            </label>
+            <div class="">
+                <select class="form-control " ng-model="searchData.DELIVERY_TYPE_ID" ng-options="m.KEY as m.DESC for m in opData.DELIVERY_TYPE_LIST2" name="searchDELIVERY_TYPE_ID" id="searchDELIVERY_TYPE_ID">
+                    <option value="">--請選擇--</option>
+                </select>
+            </div>
+            <label for="searchPRODUCT_GROUP_ID" class="control-label">
+                <span>
+                    <i class="glyphicon glyphicon-warning-sign error-icon" data-toggle="tooltip" data-placement="right"></i>
+                </span>
+                通路群組
+            </label>
+            <div class="">
+                <select class="form-control" ng-model="searchData.PRODUCT_GROUP_ID" ng-options="m.KEY as m.DESC for m in opData.PRODUCT_GROUP_LIST2" name="searchPRODUCT_GROUP_ID" id="searchPRODUCT_GROUP_ID">
+                    <option value="">--請選擇--</option>
+                </select>
+            </div>
+            <label for="searchSTATUS" class="control-label">
+                <span>
+                    <i class="glyphicon glyphicon-warning-sign error-icon" data-toggle="tooltip" data-placement="right"></i>
+                </span>
+                審核狀態
+            </label>
+            <div class="">
+                <select class="form-control" ng-model="searchData.STATUS" ng-options="m.KEY as m.DESC for m in opData.SHOP_AUDIT_STATUS_LIST" name="searchSTATUS" id="searchSTATUS">
+                    <option value="">--請選擇--</option>
+                </select>
+            </div>
+        </div>
+        <div class="form-group">
+        </div>
+    </form>
+}
+
+
+
+    @section Scripts {
+    <script type="text/javascript">
+        var myApp = angular.module('myApp', ['ngGrid', 'ksijs']);
+        //controller
+        myApp.controller('MCtrl', ['$scope', '$window', 'ksiEnum', 'ksiLib', '$compile', '$filter',
+            function($scope, $window, Enum, myLib, $compile, $filter) {
+                //程式代碼
+                $scope.progNo = 'PLAED07';
+                $scope.branchShop_Row;  //查看分店資料
+                $scope.branchShop = [];
+                //--初始化initializing ----取得程式初始設定，放入Master物件(傳入參數)//Resource.action([parameters], [success], [error])
+                myLib.init($scope, myLib);
+
+                //定義Grid欄位內容(放在後面init)
+                $scope.gridMaster.columnDefs = [];
+                //$scope.gridMaster.columnDefs.push({ field: 'chk', displayName: '選取', sortable: false, width: '45px', pinnable: false, cellTemplate: getCellTemplate_CHK('chk', '1', '0') });
+                $scope.gridMaster.columnDefs.push({ field: 'SHOP_NO', displayName: '客戶編號', width: '100px', pinnable: true });
+                $scope.gridMaster.columnDefs.push({ field: 'SHOP_BNAME', displayName: '餐廳名稱', width: '150px', pinnable: true });
+                $scope.gridMaster.columnDefs.push({ field: 'SHOP_NAME', displayName: '客戶名稱', width: '300px', pinnable: true });
+                $scope.gridMaster.columnDefs.push({ field: 'PRODUCT_GROUP_NAME', displayName: '產品群組', width: '100px', pinnable: true });
+                $scope.gridMaster.columnDefs.push({ field: 'SHOP_CLASS_NA', displayName: '客戶類別', width: '100px', pinnable: true });
+                $scope.gridMaster.columnDefs.push({ field: 'DELIVERY_GROUP_NAME', displayName: '配送方法', width: '100px', pinnable: true });
+                $scope.gridMaster.columnDefs.push({ field: 'AUDIT_STATUS_2', displayName: '審核狀態 ', width: '100px', pinnable: true });
+                $scope.gridMaster.columnDefs.push({ field: 'AUDIT_DATE1', displayName: '審核日期', width: '100px', pinnable: true, cellTemplate: getCellTemplate_DateTime_lbl() });
+
+                //加入ng-change CHECK();
+                function getCellTemplate_CHK(a_col_Name, a_true, a_false) {
+                    return "<input type=\"checkbox\" class=\"checkBoxCell\" ng-model=\"COL_FIELD\" grid-cell-checkbox=\"COL_FIELD\" ng-true-value=\"'Y'\" ng-false-value=\"'N'\" ng-change=\"onCellSelectChanged(this,\'{{$parent.$parent.gridId}}\',row.entity,'" + a_col_Name + "\');CHECK(row.entity);\" ng-disabled=\"isReadOnly_D('{{$parent.$parent.gridId}}',row.entity,'" + a_col_Name + "')\" ng-focus=\"setOldValue($event)\" />";
+                }
+
+                /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+                //加入ng-change INPUT();
+                function getCellTemplate_INPUT(a_col_Name, a_true, a_false) {
+                    return "<input type=\"text\" class=\"form-control\" ng-model=\"COL_FIELD\" ng-change=\"onCellSelectChanged(this,\'{{$parent.$parent.gridId}}\',row.entity,'" + a_col_Name + "\');CHECK(row.entity);\" ng-disabled=\"isReadOnly_D('{{$parent.$parent.gridId}}',row.entity,'" + a_col_Name + "')\" max-length='10'/>";
+                }
+                ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+                getCellTemplate_BTN = (modalID) => {
+                    return "<button type=\"button\" id=\"btnModal\" class=\"btn btn-main  \" ng-click=\"ShowModal(row.entity)\" data-bs-toggle=\"modal\" data-bs-target=\"#" + modalID + "\">查看</button>"
+                }
+                var l_gridDetail = $scope.addDetail(false, false, false);
+                //定義明細Grid欄位內容(放在後面init)
+                l_gridDetail.columnDefs.push({ field: 'SHOP_NO', displayName: '分店編號', width: '100px', pinnable: true });
+                l_gridDetail.columnDefs.push({ field: 'SHOP_BNAME', displayName: '餐廳名稱', width: '300px', pinnable: true });
+
+                l_gridDetail.columnDefs.push({ field: 'SHOP_NAME', displayName: '餐廳/商店 名稱', width: '150px', pinnable: true });
+                l_gridDetail.columnDefs.push({ field: 'SHOP_BRANCH', displayName: '分店/門市名稱', width: '120px', pinnable: true });
+
+                l_gridDetail.columnDefs.push({ field: 'PRODUCT_GROUP_NAME', displayName: '產品群組', width: '100px', pinnable: true });
+                l_gridDetail.columnDefs.push({ field: 'DELIVERY_GROUP_NAME', displayName: '配送方法', width: '100px', pinnable: true });
+                //l_gridDetail.columnDefs.push({ field: 'FATHER_NAME', displayName: '總店', width: '100px', pinnable: true });
+                l_gridDetail.columnDefs.push({ field: 'STATUS_C', displayName: '分店狀態 ', width: '100px', pinnable: true });
+                l_gridDetail.columnDefs.push({ field: 'DATE', displayName: '審核日期', width: '100px', pinnable: true, cellTemplate: getCellTemplate_DateTime_lbl() });
+                l_gridDetail.columnDefs.push({ field: 'SHOP_NO', displayName: '查看明細', width: '100px', pinnable: true, cellTemplate: getCellTemplate_BTN('BranchModal') });
+
+
+                //$scope.quModals.push({ sender: 'btnBranchShop', url: '/PLA/PLAED07Q1', isMultiSelect: true, isAutoSearch: true });
+                //定義事件----------------------------------------
+                //--初始後事件 inited----------------------------
+                $scope.$on('inited', function(e, a_arg) {
+                    //預設為全不選
+                    $scope.displayRow.chk = "全選";
+                    $scope.delete_data = [];
+                    $scope.del_status = 0; //0 是多檔刪除 1是單檔刪除
+                    $scope.displayRow.className = "glyphicon-check";
+                });
+
+                //審核成功
+                $scope.GET_Check = function(AUDIT_STATUS) {
+                    var l_delta = newDeltaQuOther();
+                    l_delta.name = "GetCheck";
+
+                    l_delta.oldRow.AUDIT_STATUS = AUDIT_STATUS;
+
+                    l_delta.oldRow.AUDIT_ID = $scope.editRow.AUDIT_ID;
+
+                    l_delta.oldRow.PASS_NO = $scope.editRow.PASS_NO;
+
+                    l_delta.oldRow.SHOPFLAG = $scope.editRow.SHOPFLAG;
+                    //l_delta.oldRow.VENDORFLAG = $scope.editRow.VENDORFLAG;
+
+                    l_delta.oldRow.SHOP_ID = $scope.editRow.SHOP_ID;
+                    //l_delta.oldRow.VENDORID2 = $scope.editRow.VENDORID2;
+
+                    l_delta.oldRow.ORIGIN_ID = $scope.editRow.ORIGIN_ID;
+
+
+
+                    $scope.doQuOther(l_delta).then(function(a_result) {
+
+                        if (a_result.AUDIT_STATUS == "90") {
+                            $scope.masterData[$scope.curRowId].AUDIT_STATUS = a_result.AUDIT_STATUS;
+                            $scope.masterData[$scope.curRowId].AUDIT_STATUS_2 = "審核成功";
+                            swal("審核成功", "", "success").then(function() {
+                                $scope.refreshGridData(0);
+                                // $scope.goBack(); //回上一頁
+                                $scope.doSearch();/*重整頁面*/
+                            });
+                        }
+                        if (a_result.AUDIT_STATUS == "99") {
+                            $scope.masterData[$scope.curRowId].AUDIT_STATUS = a_result.AUDIT_STATUS;
+                            $scope.masterData[$scope.curRowId].AUDIT_STATUS_2 = "審核失敗";
+                            swal("審核失敗", "", "success").then(function() {
+                                $scope.refreshGridData(0);
+                                // $scope.goBack(); //回上一頁
+                                $scope.doSearch();/*重整頁面*/
+                            });
+                        }
+                    });
+
+                }
+
+                $scope.$on('scrolled', (e, a_arg) => {
+                    $scope.delete_data = [];
+                    $scope.del_status = 1;
+                    $scope.editRow.PASSWORD = '';
+                    $scope.branchShop_Row.PASSWORD = '';
+                    $scope.branchShop = [];
+                    //console.log('scope',$scope)
+                })
+
+                //自定義停用
+                $scope.customOff = (e) => {
+                    swal({
+                        title: '停用',
+                        text: '確認停用',
+                        type: 'warning',
+                        showCancelButton: true
+                    }).then(function() {
+                        if ($scope.del_status == 0) {
+                            $.each($scope.gridMasterData, function(key, value) {
+                                if (value["chk"] == "Y") {
+                                    $scope.delete_data.push(value);
+                                }
+                            });
+                            if ($scope.delete_data.length > 0) {
+                                console.log('data', $scope.delete_data)
+                                $scope.delete_data.map(item => {
+                                    var delta = newDeltaQuOther();
+                                    delta.name = "CustomOff"
+                                    delta.oldRow.SHOP_ID = item.SHOP_ID;
+                                    $scope.doQuOther(delta).then(function(a_result) {
+                                        swal("停用成功", "", "success").then(function() {
+                                            $scope.refreshGridData(0);
+                                            // $scope.goBack(); //回上一頁
+                                            $scope.doSearch();/*重整頁面*/
+                                        });
+                                    });
+                                })
+
+                            } else {
+                                swal("請選取任何商品", "", "error").then(function() {
+                                    //$scope.refreshGridData(0);
+                                    //// $scope.goBack(); //回上一頁
+                                    //$scope.doSearch();/*重整頁面*/
+                                });
+                            }
+                        } else {
+                            console.log('editRow', $scope.editRow)
+                            var delta = newDeltaQuOther();
+                            delta.name = "CustomOff"
+                            delta.oldRow.SHOP_ID = $scope.editRow.SHOP_ID;
+                            $scope.doQuOther(delta).then(function(a_result) {
+                                swal("停用成功", "", "success").then(function() {
+                                    $scope.refreshGridData(0);
+                                    // $scope.goBack(); //回上一頁
+                                    $scope.doSearch();/*重整頁面*/
+                                });
+                            });
+                        }
+                    })
+                }
+
+                //自定義啟用
+                $scope.customOn = (e) => {
+                    swal({
+                        title: '啟用',
+                        text: '確認啟用',
+                        type: 'warning',
+                        showCancelButton: true
+                    }).then(function() {
+                        if ($scope.del_status == 0) {
+                            $.each($scope.gridMasterData, function(key, value) {
+                                if (value["chk"] == "Y") {
+                                    $scope.delete_data.push(value);
+                                }
+                            });
+                            if ($scope.delete_data.length > 0) {
+                                console.log('data', $scope.delete_data)
+                                $scope.delete_data.map(item => {
+                                    var delta = newDeltaQuOther();
+                                    delta.name = "CustomOn"
+                                    delta.oldRow.SHOP_ID = item.SHOP_ID;
+                                    $scope.doQuOther(delta).then(function(a_result) {
+                                        swal("啟用成功", "", "success").then(function() {
+                                            $scope.refreshGridData(0);
+                                            // $scope.goBack(); //回上一頁
+                                            $scope.doSearch();/*重整頁面*/
+                                        });
+                                    });
+                                })
+
+                            } else {
+                                swal("請選取任何商品", "", "error").then(function() {
+                                    //$scope.refreshGridData(0);
+                                    //// $scope.goBack(); //回上一頁
+                                    //$scope.doSearch();/*重整頁面*/
+                                });
+                            }
+                        } else {
+                            console.log('editRow', $scope.editRow)
+                            var delta = newDeltaQuOther();
+                            delta.name = "CustomOn"
+                            delta.oldRow.SHOP_ID = $scope.editRow.SHOP_ID;
+                            $scope.doQuOther(delta).then(function(a_result) {
+                                swal("啟用成功", "", "success").then(function() {
+                                    $scope.refreshGridData(0);
+                                    // $scope.goBack(); //回上一頁
+                                    $scope.doSearch();/*重整頁面*/
+                                });
+                            });
+                        }
+                    })
+                }
+                $scope.ShowModal = function(a_row) {
+                    $scope.branchShop_Row = a_row;
+
+                    console.log('row', a_row)
+                }
+                $scope.CloseModal = () => {
+                    console.log('before clear', $scope.branchShop)
+                    $scope.branchShop = [];
+                    console.log('clear', $scope.branchShop)
+                }
+                //更改分店資料
+                $scope.saveBranch = () => {
+                    var msg = "";
+                    $scope.branchShop.push($scope.branchShop_Row);
+                    if ($scope.branchShop_Row.PASSWORD != "" && $scope.branchShop_Row.PASSWORD != null) {
+                        msg = "密碼將要進行變更";
+                    } else {
+                        msg = "分店資料";
+                    }
+                    swal({
+                        title: msg,
+                        text: '確認儲存',
+                        type: 'warning',
+                        showCancelButton: true
+                    }).then(
+                        () => {
+                            console.log('branch', $scope.branchShop_Row)
+                            var l_delta = newDeltaQuOther();
+                            l_delta.name = "SaveBranchShop";
+                            l_delta.oldRow.data = $scope.branchShop;
+
+                            $scope.doQuOther(l_delta).then(function(a_result) {
+
+                                if (a_result.OK) {
+                                    swal("分店儲存成功", "", "success").then(function() {
+                                        $('#BranchModal').modal('hide');
+                                        $scope.branchShop_Row.PASSWORD = '';
+                                        $scope.branchShop = [];
+                                    });
+                                } else {
+                                    swal("分店儲存失敗", a_result.MSG, "error").then(function() {
+                                    });
+                                }
+                            });
+                        }
+                    )
+
+                }
+                //--存檔前事件 posting----------------------------
+                $scope.$on('posting', function(e, a_arg) {
+                    if (a_arg.status == Enum.status.insert) {
+                        //  $window.alert('來自新增 ');
+                          if($scope.editRow.SHOP_TYPE == 1){
+                            $scope.editRow.FARTHER_ID = null;
+                            $scope.editRow.SHOP_BRANCH = null;
+                        }
+                        if($scope.editRow.SHOP_KIND == 1){
+                            $scope.editRow.SHOP_TYPE = null;
+                            $scope.editRow.FARTHER_ID = null;
+                            $scope.editRow.SHOP_BRANCH = null;
+                        }
+                    }
+                    else if (a_arg.status == Enum.status.edit) {
+                        // $window.alert('來自修改 ');
+                        if ($scope.editRow.PASSWORD != '') {
+                            a_arg.async = true;
+                            swal({
+                                title: '變更密碼',
+                                text: '是否變更',
+                                type: 'warning',
+                                showCancelButton: true
+                            }).then(() => {
+                                a_arg.defer.resolve();
+                            })
+                        }
+                    }
+                });
+
+                //--存檔後事件----------------------------------------
+                $scope.$on('posted', function(e, a_arg) {
+                    if (a_arg.status == Enum.status.insert) {
+                        //  $window.alert('來自新增 ');
+                        //var delta = newDeltaQuOther();
+                        //delta.name = "InsertCustom"
+                        //delta.oldRow.SHOP_ID = a_arg.newRow.SHOP_ID;
+                        //delta.oldRow.SHOP_NAME = a_arg.newRow.SHOP_BNAME != "" ? a_arg.newRow.SHOP_BNAME : a_arg.newRow.SHOP_NAME;
+                        //$scope.doQuOther(delta).then(function(a_result) {
+                        //    if(a_result.OK != "TRUE" && a_result.MSG != ""){
+                        //        swal("建立失敗", a_result.MSG, "error").then(function() {
+                        //            });
+                        //    }
+                        //})
+                    }
+                    else if (a_arg.status == Enum.status.edit) {
+                        //  $window.alert('來自修改 ');
+                        if ($scope.editRow.PASSWORD != '') {
+
+                        }
+                    }
+                });
+
+                //--新增後事件 detailInserted-----------------------------------------
+                $scope.$on('inserted', function(e, a_arg) {
+
+                });
+
+                $scope.$on("quModaling", function(e, a_arg, a_gridRow) {
+                    ////設定查詢子視窗屬性及預設參數
+                    //if ($scope.editRow.SHOP_ID == null) {
+                    //    a_arg.oldRow["SHOP_ID"] = 0;
+                    //}else{
+                    //    a_arg.oldRow["SHOP_ID"] = $scope.editRow.SHOP_ID;
+                    //}
+                })
+                //--QuModal查詢子視窗回傳資料事件 quModalCallbacked ----------------------------------------
+                $scope.$on("quModalCallbacked", function(e, a_arg) {
+                })
+
+                //Grid Cell欄位值改變
+                $scope.$on('cellChanged', function(e, a_arg) {
+                    //取得row
+                    var l_row = a_arg.oldRow;
+                    console.log('row', l_row)
+                    //Grid Cell檢查資料
+                });
+
+
+                //--Grid Row判斷是否唯讀事件--------------------------------------
+                //--依Detail Row之資料內容，以鎖定某些欄位為唯讀
+                $scope.$on("isReadOnly_D", function(e, a_arg) {
+                    //來自第1個GridDetail
+                    if (a_arg.index == 0) {
+                    }
+                })
+
+                //--明細[複製前]事件 detailCopying --------------------------------------
+                $scope.$on("detailCopying", function(e, a_arg) {
+                    //來自第1個GridDetail
+                    if (a_arg.index == 0) {
+                        //當code_no為'02'時，欄位PARA_CODE，PARA_CHR1唯讀
+
+                    }
+                })
+
+                //--明細[複製後]事件 detailCopyed --------------------------------------
+                $scope.$on("detailCopyed", function(e, a_arg) {
+                    //來自第1個GridDetail
+                    if (a_arg.index == 0) {
+
+                    }
+                })
+
+
+                //--[明細新增前]事件 detailInserting --------------------------------------
+                $scope.$on("detailInserting", function(e, a_arg) {
+                    //來自第1個GridDetail
+                    if (a_arg.index == 0) {
+
+                    }
+                })
+
+                //--[明細刪除前]事件 detailInserting --------------------------------------
+                $scope.$on("detailDeleting", function(e, a_arg) {
+                    //來自第1個GridDetail
+                    if (a_arg.index == 0) {
+                        //當狀態為編輯時，明細不可刪除
+
+                    }
+                })
+
+                //--[明細刪除後]事件 detailDeleted --------------------------------------
+                $scope.$on("detailDeleted", function(e, a_arg) {
+                    //來自第1個GridDetail
+                    if (a_arg.index == 0) {
+                        alert('明細已刪除！')
+                    }
+                })
+
+                //--開始執行列印 printing ----------------------------------------
+                $scope.$on("printing", function(e, a_arg) {
+
+                    // a_arg.isConfirm = true;//加入是否[確認列印成功?]詢問訊息
+                });
+
+                //--開始執行列印 printing ----------------------------------------
+                $scope.$on("printed", function(e, a_arg) {
+                    $scope.searchData.PRINTTYPE = '1';
+                    // a_arg.isConfirm = true;//加入是否[確認列印成功?]詢問訊息
+
+                    if ($scope.details.length > 0) {
+                        $scope.doRefreshDetail($scope.masterDelta.oldRow);
+                    }
+                });
+
+                $scope.CHG_SHOP_CORP_NO = () => {
+                    //如果有明細，如果明細SHOP_ID是空的=>統編跟著總店走
+                    console.log('12356', $scope.detailsData[0]);
+                    if ($scope.detailsData[0].length != 0 && $scope.editRow.SHOP_CORP_NO.trim() != '') {
+                        if ($scope.detailsData[0][0].SHOP_NO == '') {
+                            angular.forEach($scope.detailsData[0], function (a_row) {
+                                a_row['SHOP_CORP_NO'] = $scope.editRow.SHOP_CORP_NO;
+                                a_row['FATHER_CORP'] = $scope.editRow.SHOP_CORP_NO;
+                            })
+
+                        }
+                        else if ($scope.detailsData[0][0].SHOP_NO != '') {
+                            angular.forEach($scope.detailsData[0], function (a_row) {
+                                a_row['FATHER_CORP'] = $scope.editRow.SHOP_CORP_NO;
+                            })
+
+                        }
+                    }
+
+                }
+
+
+            }]);//end of controller
+    </script>
+}
+

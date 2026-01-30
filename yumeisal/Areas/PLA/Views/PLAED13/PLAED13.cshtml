@@ -1,0 +1,321 @@
+﻿
+@{
+    ViewBag.Title = "商品資料維護";
+    Layout = "~/Views/Shared/_MLayout.cshtml";
+}
+
+<!-- 自定義btn ------------------------------------------>
+@section rightNavBtn {
+    <div class="btn-section col-sm-3" ng-show="!isBtnShow('goback')">
+        <button type="button" id="btnImport" class="btn btn-main" data-bs-toggle="modal" data-bs-target="#importModal" ng-disabled="FLAG == '1'">
+            <i class="fa fa-upload"></i><span>匯入</span>
+        </button>
+    </div>
+    <!--------匯入excel-------------------------------------------------->
+    <div class="modal fade" id="importModal" tabindex="-1" role="dialog" aria-labelledby="importModalLabel" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content col-xs-10">
+                <div class="modal-header">
+                    <button type="button" class="btn-close mx-0" data-bs-dismiss="modal" aria-hidden="true"></button>
+                    <h5 class="modal-title" id="exampleModalLabel">選擇檔案(限定副檔名.xlsx)</h5>
+                </div>
+                <div class="modal-body" style="display:inline-block; width: 100%; padding-top: 20px; padding-bottom: 5px;">
+                    <div class="form-group">
+                        <label class="col-xs-6 col-sm-4 control-label">
+                            <span class="btn btn-main">
+                                選擇檔案<input name="stxtD_FILENAME1" type="file" file-model="d_FILENAME1" style="display: none;">
+                            </span>
+                        </label>
+                        <div class="col-xs-10 col-sm-7">
+                            <input name="show_file_name" type="text" class="form-control" readonly>
+                            <div>
+                                <a href="~/zTemplate/商品資料匯入.xlsx">匯入範例下載</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer center-block ">
+                        <div class="col-12 col-sm-4" style="padding-bottom: 5px; padding-top:5px;">
+                            <button type="button" class="btn btn-main " ng-click="doMasterUpload()"><span class="fa fa-check"></span>確定</button>
+                        </div>
+                        <div class="col-12 col-sm-4" style="padding-bottom: 5px; padding-top:5px;">
+                            <button type="button" class="btn btn-main " data-bs-dismiss="modal"><span class="fa fa-times"></span>取消</button>
+                        </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<!-- 主檔的Edit Panel panelMaster ------------------------------------------>
+<!-- 主檔查看 Panel panelMaster ----------------------------------------->
+@section panelMaster {
+    <form name="masterForm" class="form-horizontal" role="form" autocomplete="off">
+
+        <div class="form-group row ">
+            <label for="txtPRODUCT_NO" class="col-xs-6 col-sm-3 col-md-2  control-label">
+                商品編號
+            </label>
+            <div class="col-xs-6 col-sm-9 col-md-2 ">
+                <input name="txtPRODUCT_NO" id="txtPRODUCT_NO" type="text" class="form-control" ng-model="editRow.PRODUCT_NO" ng-disabled="isReadOnly('PRODUCT_NO')" readonly>
+            </div>
+            <label for="txtVENDOR_NAME" class="col-xs-6 col-sm-3 col-md-2  control-label">
+                供應商
+            </label>
+            <div class="col-xs-6 col-sm-9 col-md-2">
+                <input name="txtVENDOR_NAME" id="txtVENDOR_NAME" type="text" class="form-control" ng-model="editRow.VENDOR_NAME" ng-disabled="isReadOnly('VENDOR_NAME')" readonly>
+            </div>
+
+
+
+        </div>
+
+        <div class="form-group row">
+            <label for="txtPRODUCT_NAME" class="col-xs-6 col-sm-3 col-md-2  control-label" ng-class="isRequiredClass('PRODUCT_NAME')">
+                商品名稱
+            </label>
+            <div class="col-xs-6 col-sm-9 col-md-2">
+                <input name="txtPRODUCT_NAME" id="txtPRODUCT_NAME" type="text" class="form-control" ng-model="editRow.PRODUCT_NAME" ng-disabled="isReadOnly('PRODUCT_NAME')" ng-required="true" maxlength="30">
+            </div>
+
+            <label for="txtDISPLAY_NAME" class="col-xs-6 col-sm-3 col-md-2  control-label" ng-class="isRequiredClass('DISPLAY_NAME')">
+                展示名稱
+            </label>
+            <div class="col-xs-6 col-sm-9 col-md-2">
+                <input name="txtDISPLAY_NAME" id="txtDISPLAY_NAME" type="text" class="form-control" ng-model="editRow.DISPLAY_NAME" ng-disabled="isReadOnly('DISPLAY_NAME')" ng-required="true" maxlength="50">
+            </div>
+        </div>
+
+        <div class="form-group row">
+            <label for="txtTAX_TYPE_1" class="col-xs-6 col-sm-3 col-md-2 control-label">
+                稅別
+            </label>
+            <div class="col-xs-6 col-sm-9 col-md-2">
+                <input name="txtTAX_TYPE_1" id="txtTAX_TYPE_1" type="text" class="form-control" ng-model="editRow.TAX_TYPE_1" ng-disabled="isReadOnly('TAX_TYPE_1')" readonly>
+            </div>
+
+            <label for="txtPLACE_NAME" class="col-xs-6 col-sm-3 col-md-2 control-label">
+                產地
+            </label>
+            <div class="col-xs-6 col-sm-9 col-md-2">
+                <input name="txtPLACE_NAME" id="txtPLACE_NAME" type="text" class="form-control" ng-model="editRow.PLACE_NAME" ng-disabled="isReadOnly('PLACE_NAME')" readonly>
+            </div>
+
+            <label for="txtSPEC" class="col-xs-6 col-sm-3 col-md-2 control-label">
+                規格
+            </label>
+            <div class="col-xs-6 col-sm-9 col-md-2">
+                <input name="txtSPEC" id="txtSPEC" type="text" class="form-control" ng-model="editRow.SPEC" ng-disabled="isReadOnly('SPEC')" readonly>
+            </div>
+        </div>
+
+        <div class="form-group row">
+            <label for="txtUNIT" class="col-xs-6 col-sm-3 col-md-2 control-label">
+                單位
+            </label>
+            <div class="col-xs-6 col-sm-9 col-md-2">
+                <input name="txtUNIT" id="txtUNIT" type="text" class="form-control" ng-model="editRow.UNIT" ng-disabled="isReadOnly('UNIT')" readonly>
+            </div>
+
+            <label for="txtPRICE" class="col-xs-6 col-sm-3 col-md-2 control-label">
+                售價
+            </label>
+            <div class="col-xs-6 col-sm-9 col-md-2">
+                <input name="txtPRICE" id="txtPRICE" type="text" class="form-control" ng-model="editRow.PRICE" ng-disabled="isReadOnly('PRICE')" readonly>
+            </div>
+
+            <label for="txtSHIP_TYPE_1" class="col-xs-6 col-sm-3 col-md-2 control-label">
+                運送方式
+            </label>
+            <div class="col-xs-6 col-sm-9 col-md-2 ">
+                <input name="txtSHIP_TYPE_1" id="txtSHIP_TYPE_1" type="text" class="form-control" ng-model="editRow.SHIP_TYPE_1" ng-disabled="isReadOnly('SHIP_TYPE_1')" readonly>
+            </div>
+        </div>
+
+        <div class="form-group row">
+            <label for="txtMEMO" class="col-xs-6 col-sm-3 col-md-2 control-label">
+                商品簡介
+            </label>
+            <div class="col-xs-6 col-sm-9 col-md-10">
+                <input name="txtMEMO" id="txtMEMO" type="text" class="form-control" ng-model="editRow.MEMO" ng-disabled="isReadOnly('MEMO')" rows="3" readonly>
+            </div>
+        </div>
+
+    </form>
+}
+
+
+
+<!--查詢的 Search Panel panelSearch---暫定---->
+@section panelSearch{
+    <form name="searchForm" class="form-horizontal" role="form" autocomplete="off">
+        <div class="form-group">
+            <label for="txtPRODUCT_NO" class="col-xs-4 control-label">商品編號</label>
+            <div class="col-xs-4">
+                <input name="txtPRODUCT_NO" id="txtPRODUCT_NO" type="text" class="form-control" ng-model="searchData.PRODUCT_NO" max-length="30" />
+            </div>
+        </div>
+        <div class="form-group">
+            <label for="txtPRODUCT_NAME" class="col-xs-4 control-label">商品名稱</label>
+            <div class="col-xs-4">
+                <input name="txtPRODUCT_NAME" id="txtPRODUCT_NAME" type="text" class="form-control" ng-model="searchData.PRODUCT_NAME" max-length="30" />
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="txtVENDOR_NAME" class="col-xs-4 control-label">供應商名稱</label>
+            <div class="col-xs-4">
+                <input name="txtVENDOR_NAME" id="txtVENDOR_NAME" type="text" class="form-control" ng-model="searchData.VENDOR_NAME" max-length="30" />
+            </div>
+        </div>
+    </form>
+}
+
+
+@section Scripts {
+    <script type="text/javascript">
+        $(function () {
+            $("input[type='file']").bind("change", function (event) {
+                if (event.target.files.length > 0) {
+                    var file = event.target.files[0];
+                    $("input[name='show_file_name']").val(file.name);
+                }
+                else {
+                    $("input[name='show_file_name']").val('');
+                }
+            });
+        });
+        var myApp = angular.module('myApp', ['ngGrid', 'ksijs']);
+        //controller
+        myApp.controller('MCtrl', ['$scope', '$window', 'ksiEnum', 'ksiLib', '$compile', '$filter',
+            function ($scope, $window, Enum, myLib, $compile, $filter) {
+                //程式代碼
+                $scope.progNo = 'PLAED13';
+                //--初始化initializing ----取得程式初始設定，放入Master物件(傳入參數)//Resource.action([parameters], [success], [error])
+                myLib.init($scope, myLib);
+
+                //定義Grid欄位內容(放在後面init)
+                $scope.gridMaster.columnDefs = [];
+                $scope.gridMaster.columnDefs.push({ field: 'PRODUCT_NO', displayName: '商品編號', width: '100px', pinnable: true });
+                $scope.gridMaster.columnDefs.push({ field: 'PRODUCT_NAME', displayName: '商品名稱', width: '100px', pinnable: true });
+                $scope.gridMaster.columnDefs.push({ field: 'TAX_TYPE_1', displayName: '稅別', width: '100px', pinnable: true });
+                $scope.gridMaster.columnDefs.push({ field: 'PLACE_NAME', displayName: '產地', width: '100px', pinnable: true });
+                $scope.gridMaster.columnDefs.push({ field: 'SPEC', displayName: '規格', width: '100px', pinnable: true });
+                $scope.gridMaster.columnDefs.push({ field: 'UNIT', displayName: '單位', width: '100px', pinnable: true });
+                $scope.gridMaster.columnDefs.push({ field: 'PRICE', displayName: '售價', width: '100px', pinnable: true });
+                $scope.gridMaster.columnDefs.push({ field: 'SHIP_TYPE_1', displayName: '運送方式', width: '100px', pinnable: true });
+                $scope.gridMaster.columnDefs.push({ field: 'VENDOR_NAME', displayName: '供應商', width: '100px', pinnable: true });
+
+
+                //定義事件----------------------------------------
+                //--初始後事件 inited----------------------------
+                $scope.$on('inited', function (e, a_arg) {
+
+                });
+
+                //--存檔前事件 posting----------------------------
+                $scope.$on('posting', function (e, a_arg) {
+                    if (a_arg.status == Enum.status.insert) {
+                        //  $window.alert('來自新增 ');
+                    }
+                    else if (a_arg.status == Enum.status.edit) {
+                        // $window.alert('來自修改 ');
+                    }
+                });
+
+                //--存檔後事件----------------------------------------
+                $scope.$on('posted', function (e, a_arg) {
+                    if (a_arg.status == Enum.status.insert) {
+                        //  $window.alert('來自新增 ');
+                    }
+                    else if (a_arg.status == Enum.status.edit) {
+                        //  $window.alert('來自修改 ');
+                    }
+                    $scope.doSearch();/*重整頁面*/
+                });
+
+                //--修改後事件 edited----------------------------
+                $scope.$on('edited', function (e, a_arg) {
+                    //檢查顯示以選取的類別種類
+                    $scope.checkedType();
+                    $scope.checkedKind();
+                })
+
+                //--新增後事件 detailInserted-----------------------------------------
+                $scope.$on('inserted', function (e, a_arg) {
+
+                });
+
+                //--開始[上傳檔案] detailuploading ----------------------------------------
+                $scope.$on("masteruploading", function (e, a_arg) {
+
+                    a_arg.files.push($scope.d_FILENAME1);
+                })
+
+                //--取得[上傳檔案]結果 detailuploaded ----------------------------------------
+                $scope.$on("masteruploaded", function (e, a_arg) {
+                    debugger;
+                    //取得[上傳檔案]名稱
+                    $scope.searchData.file_name = a_arg.files[0];
+                    a_arg.isShowMessage = false;
+                    if (!isEmpty($scope.searchData.file_name)) {
+                        if ($scope.masterData.length > 0) {
+                            a_arg.async = true;
+                            swal({
+                                title: "確定要上傳嗎？",
+                                text: "",
+                                type: "warning",
+                                showCancelButton: true,
+                                confirmButtonText: '確定',
+                                cancelButtonText: "取消"
+                            }).then(function () {
+                                $scope.doImpMasterXLS();//執行完upload後開始執行讀取EXCEL
+                                a_arg.isShowMessage = false;
+                            })
+                        }
+                        else {
+                            $scope.doImpMasterXLS();//執行完upload後開始執行讀取EXCEL
+                            a_arg.isShowMessage = false;
+                        }
+                    }
+                    else {
+                        a_arg.async = true;
+                        swal("請選擇檔案。", "", "warning").catch(swal.noop);
+                    }
+                })
+
+                //--匯入excel結果 impMasterXLSed ----------------------------------------
+                $scope.$on("impMasterXLSed", function (e, a_arg) {
+                    if (a_arg.message.indexOf("插入重複的索引鍵") != -1) {
+                        a_arg.message = "此資料已存在，無法儲存！";
+                    }
+                    else {
+                        a_arg.message = "已成功匯入";
+                        $scope.searchData.file_name = "";
+                        $("input[name='show_file_name']").val('');//將名稱清空，避免重複上傳
+                        $("input[type='file']").val('');
+                        $scope.d_FILENAME1 = "";
+                        $('#importModal').modal('hide');//關閉批次計算視窗
+                        $scope.doSearch();
+                    }
+                })
+
+                //--匯入excel錯誤訊息 impMasterXLS_error----------------------------
+                $scope.$on("impMasterXLS_error", function (e, a_arg) {
+                    if (a_arg.msg.indexOf("重複的索引鍵") != -1) {
+                        a_arg.msg = "資料重複，請檢查後匯入！";
+                    }
+                    if (a_arg.msg.indexOf("字串或二進位資料會被截斷") != -1) {
+                        a_arg.msg = "資料格式錯誤，請檢查！";
+                    }
+                });
+
+                //下載範本
+                $scope.doDownload = function () {
+                    var a = document.getElementById("download");
+                    a.click();
+                }
+            }]);//end of controller
+    </script>
+}
+

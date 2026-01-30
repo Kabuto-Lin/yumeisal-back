@@ -1,0 +1,95 @@
+﻿<!--
+  程式名稱: 程式代碼查詢程式
+  系統代號: SYS
+  作    者: 張哲瑋
+  異動記錄:
+  Date        PG         Memo
+  ---------   ---------  -------------------------
+-->
+@{
+    ViewBag.Title = "程式代碼查詢程式";
+    Layout = "~/Views/Shared/_QLayout.cshtml";
+}
+
+<!-- 查詢的Search Panel panelSearch ------------------------------------------>
+@section panelMaster {
+    <form name="searchForm" class="form-horizontal" role="form">
+        <div class="row form-group">
+            <label for="txtID" class="col-md-2 control-label">程式ID</label>
+            <div class="col-md-4">
+                <input type="text" name="txtID" class="form-control" ng-model="searchData.ID" only-Integer-Str onfocus="$(this).select()">
+            </div>
+            <label for="txtPROG_NOA" class="col-md-2 control-label">程式代碼</label>
+            <div class="col-md-4">
+                <input type="text" name="txtPROG_NOA" class="form-control" ng-model="searchData.PROG_NOA">
+            </div>
+        </div>
+        <div class="row form-group">
+            <label for="txtPROG_NA" class="col-md-2 control-label">程式名稱</label>
+            <div class="col-md-4">
+                <input type="text" name="txtPROG_NA" class="form-control" ng-model="searchData.PROG_NA">
+            </div>
+            <label for="txtSYS_ID" class="col-md-2 control-label">系統代碼</label>
+            <div class="col-md-4">
+                <select class="form-control" name="txtSYS_ID" ng-model="searchData.SYS_ID" ng-options="m.KEY as m.DESC for m in opData.COMSYS_ID">
+                    <option value=""></option>
+                </select>
+            </div>
+            @*<label for="txtMNU_TYPE" class="col-sm-2 control-label">程式/目錄</label>
+            <div class="col-md-4">
+                <label class="radio-inline">
+                    <input type="radio" ng-model="searchData.MNU_TYPE" value="">全部
+                </label>
+                <label class="radio-inline">
+                    <input type="radio" ng-model="searchData.MNU_TYPE" value="P">程式
+                </label>
+                <label class="radio-inline">
+                    <input type="radio" ng-model="searchData.MNU_TYPE" value="M">目錄
+                </label>
+            </div>*@
+        </div>
+    </form>
+}
+@section Scripts {
+    <script type="text/javascript">
+            var myApp = angular.module('myApp', ['ngGrid', 'ksijs']);
+            //controller
+            myApp.controller('MCtrl', ['$scope', '$window', 'ksiEnum', 'ksiLib',
+                function ($scope, $window, Enum, myLib) {
+                    //程式代碼
+                    $scope.progNo = 'SYSPAS010Q2';
+                    //--初始化initializing ----取得程式初始設定，放入Master物件(傳入參數)//Resource.action([parameters], [success], [error])
+                    myLib.init($scope, myLib);
+                    //定義Grid欄位內容(放在後面init)
+                    $scope.gridMaster.columnDefs = [
+                        { field: 'ID', displayName: 'ID', width: '100px' },
+                        { field: 'UP_PROG_NA', displayName: '上目錄', width: '150px' },
+                        { field: 'PROG_NO', displayName: '程式代碼', width: '100px', pinnable: false },
+                        { field: 'PROG_NA', displayName: '程式名稱', width: '250px', pinnable: false },
+                        { field: 'SYS_ID', displayName: '系統代碼', width: '100px', pinnable: false },
+                        { field: 'SYS_ID_C', displayName: '系統別', width: '200px', pinnable: false },
+                    ];
+                    //--設定gridMaster UI，QuModal子查詢程式需加這行--------------------
+                    $scope.setGridMasterUI();
+
+                    //--QuModal查詢子視窗接收資料事件 quModalInited-- 將初始值放入查詢畫面欄位--------------------
+                    $scope.$on("quModalInited", function (e, a_arg) {
+                        $scope.searchData.ID = nvl(a_arg.oldRow['ID'], '');
+                        $scope.searchData.PROG_NOA = nvl(a_arg.oldRow['PROG_NOA'], '');
+                        $scope.searchData.PROG_NA = nvl(a_arg.oldRow['PROG_NA'], '');
+                        $scope.searchData.SYS_ID = nvl(a_arg.oldRow['SYS_ID'], '');
+                        if (a_arg.isAutoSearch)
+                            $scope.onBtnSearchClick();
+                    })
+
+
+                    //--QuModal查詢子視窗回傳資料前事件 quModalCallbacking -----------------------------------
+                    //--檢查欲回傳之資料、或加入額外欲回傳的資料、或將回傳的資料加工--------------------------
+                    $scope.$on("quModalCallbacking", function (e, a_arg) {
+                        // a_arg.oldRow['COMM_NA'] = a_arg.oldRow['COMM_NA'] + 'AA';
+                    })
+                }]);//end of controller
+    </script>
+}
+
+

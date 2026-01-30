@@ -1,0 +1,250 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+		Microsoft ResX Schema
+
+		Version 1.3
+
+		The primary goals of this format is to allow a simple XML format 
+		that is mostly human readable. The generation and parsing of the 
+		various data types are done through the TypeConverter classes 
+		associated with the data types.
+
+		Example:
+
+		... ado.net/XML headers & schema ...
+		<resheader name="resmimetype">text/microsoft-resx</resheader>
+		<resheader name="version">1.3</resheader>
+		<resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+		<resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+		<data name="Name1">this is my long string</data>
+		<data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+		<data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+			[base64 mime encoded serialized .NET Framework object]
+		</data>
+		<data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+			[base64 mime encoded string representing a byte array form of the .NET Framework object]
+		</data>
+
+		There are any number of "resheader" rows that contain simple 
+		name/value pairs.
+
+		Each data row contains a name, and value. The row also contains a 
+		type or mimetype. Type corresponds to a .NET class that support 
+		text/value conversion through the TypeConverter architecture. 
+		Classes that don't support this are serialized and stored with the 
+		mimetype set.
+
+		The mimetype is used for serialized objects, and tells the 
+		ResXResourceReader how to depersist the object. This is currently not 
+		extensible. For a given mimetype the value must be set accordingly:
+
+		Note - application/x-microsoft.net.object.binary.base64 is the format 
+		that the ResXResourceWriter will generate, however the reader can 
+		read any of the formats listed below.
+
+		mimetype: application/x-microsoft.net.object.binary.base64
+		value   : The object must be serialized with 
+			: System.Serialization.Formatters.Binary.BinaryFormatter
+			: and then encoded with base64 encoding.
+
+		mimetype: application/x-microsoft.net.object.soap.base64
+		value   : The object must be serialized with 
+			: System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+			: and then encoded with base64 encoding.
+
+		mimetype: application/x-microsoft.net.object.bytearray.base64
+		value   : The object must be serialized into a byte array 
+			: using a System.ComponentModel.TypeConverter
+			: and then encoded with base64 encoding.
+	-->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>1.3</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=2.0.3500.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.3500.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="P_language" xml:space="preserve">
+    <value>zh-TW</value>
+  </data>
+  <data name="Co_configIsNotObjectMsg" xml:space="preserve">
+    <value>載入參數檔必須為物件型別</value>
+  </data>
+  <data name="P_languageName" xml:space="preserve">
+    <value>繁體中文</value>
+  </data>
+  <data name="Co_getRowByFieldMsg" xml:space="preserve">
+    <value>執行getRowByField時a_srcRows[0][{0}]為undefined {1}</value>
+  </data>
+  <data name="Co_indexOfRowIdMsg" xml:space="preserve">
+    <value>執行indexOfRowId時a_srcRows[0]['ROWSEQ']為undefined {0}</value>
+  </data>
+  <data name="Co_getMaxRowIdUdfMsg" xml:space="preserve">
+    <value>執行getMaxRowId時a_srcRows[0]['ROWSEQ']為undefined {0}</value>
+  </data>
+  <data name="Co_getMaxRowIdNullMsg" xml:space="preserve">
+    <value>執行getMaxRowId時a_srcRows[0]['ROWSEQ']為null {0}</value>
+  </data>
+  <data name="Co_setNewRowIdMsg1" xml:space="preserve">
+    <value>執行setNewRowId時a_row為null {0}</value>
+  </data>
+  <data name="Co_setNewRowIdMsg2" xml:space="preserve">
+    <value>執行setNewRowId時a_srcRows為null {0}</value>
+  </data>
+  <data name="Co_nvlMsg" xml:space="preserve">
+    <value>執行nvl時a_newValue未定義！</value>
+  </data>
+  <data name="Co_findRowMsg" xml:space="preserve">
+    <value>執行findRow時a_SrcArr未定義！</value>
+  </data>
+  <data name="Co_setFocusFirstMsg1" xml:space="preserve">
+    <value>找不到masterForm請修正程式！</value>
+  </data>
+  <data name="Co_setFocusFirstMsg2" xml:space="preserve">
+    <value>找不到searchForm請修正程式！</value>
+  </data>
+  <data name="P_swalConfirmButtonText" xml:space="preserve">
+    <value>確定</value>
+  </data>
+  <data name="P_swalCancelButtonText" xml:space="preserve">
+    <value>取消</value>
+  </data>
+  <data name="An_ifDirtyAndGoMsg" xml:space="preserve">
+    <value>〔資料已修改〕尚未儲存！仍要繼續嗎？</value>
+  </data>
+  <data name="An_detailGridCopy" xml:space="preserve">
+    <value>複</value>
+  </data>
+  <data name="An_detailGridDelete" xml:space="preserve">
+    <value>刪</value>
+  </data>
+  <data name="An_serverInitErrorMsg" xml:space="preserve">
+    <value>載入程式初始設定時發生錯誤！</value>
+  </data>
+  <data name="An_requiredFieldMsg" xml:space="preserve">
+    <value>請輸入紅色必填欄位！</value>
+  </data>
+  <data name="An_dateFieldErrorMsg" xml:space="preserve">
+    <value>紅色欄位日期錯誤，請修正！</value>
+  </data>
+  <data name="An_fieldErrorMsg" xml:space="preserve">
+    <value>紅色欄位錯誤，請修正！</value>
+  </data>
+  <data name="An_doSearchErrorMsg" xml:space="preserve">
+    <value>查詢資料時發生錯誤！</value>
+  </data>
+  <data name="An_doSaveSuccessMsg" xml:space="preserve">
+    <value>存檔成功！</value>
+  </data>
+  <data name="An_doSavePrimaryKey" xml:space="preserve">
+    <value>主鍵值</value>
+  </data>
+  <data name="An_doSaveInsertErrorMsg" xml:space="preserve">
+    <value>新增資料時發生錯誤！</value>
+  </data>
+  <data name="An_doSaveEditErrorMsg" xml:space="preserve">
+    <value>修改資料時發生錯誤！</value>
+  </data>
+  <data name="An_doBatchSaveErrorMsg" xml:space="preserve">
+    <value>〔批次儲存〕資料時發生錯誤！</value>
+  </data>
+  <data name="An_doDeleteNoDataMsg" xml:space="preserve">
+    <value>無資料可供刪除！</value>
+  </data>
+  <data name="An_doDeletedMsg" xml:space="preserve">
+    <value>資料已刪除！</value>
+  </data>
+  <data name="An_doDeleteErrorMsg" xml:space="preserve">
+    <value>刪除資料時發生錯誤！</value>
+  </data>
+  <data name="An_doRefreshDetailErrorMsg" xml:space="preserve">
+    <value>載入明細資料時發生錯誤！</value>
+  </data>
+  <data name="An_doRefreshOpDataErrorMsg" xml:space="preserve">
+    <value>刷新下拉資料時發生錯誤！</value>
+  </data>
+  <data name="An_doQuUpdateErrorMsg" xml:space="preserve">
+    <value>更新資料時發生錯誤！</value>
+  </data>
+  <data name="An_doExpXLSErrorMsg" xml:space="preserve">
+    <value>匯出Excel檔案時發生錯誤！</value>
+  </data>
+  <data name="An_doExpDetailXLSErrorMsg" xml:space="preserve">
+    <value>匯出明細Excel檔案時發生錯誤！</value>
+  </data>
+  <data name="An_doPrintErrorMsg" xml:space="preserve">
+    <value>執行列印時發生錯誤！</value>
+  </data>
+  <data name="An_doPrintConfirmMsg" xml:space="preserve">
+    <value>﹝資料已修改﹞尚未儲存！列印時將以已儲存資料為主，仍要繼續嗎？</value>
+  </data>
+  <data name="An_doPrintedMsg" xml:space="preserve">
+    <value>執行列印成功事件發生錯誤！</value>
+  </data>
+  <data name="An_doQuModalMsg" xml:space="preserve">
+    <value>執行doQumodal時sender={0}尚未在$scope.quModals中定義！</value>
+  </data>
+  <data name="An_doDelMutiDetailRowMsg" xml:space="preserve">
+    <value>無資料可供刪除！</value>
+  </data>
+  <data name="An_doDelMutiDetailRowConfirmMsg" xml:space="preserve">
+    <value>確定刪除多筆資料！</value>
+  </data>
+  <data name="An_doRemoveRowMsg" xml:space="preserve">
+    <value>確定刪除資料？</value>
+  </data>
+  <data name="An_setGridUIMsg" xml:space="preserve">
+    <value>選取</value>
+  </data>
+  <data name="An_doBatchOKMsg" xml:space="preserve">
+    <value>作業完成！</value>
+  </data>
+  <data name="An_doBatchErrorMsg" xml:space="preserve">
+    <value>作業失敗！</value>
+  </data>
+  <data name="An_doUploadMsg" xml:space="preserve">
+    <value>請選擇檔案以供上傳！</value>
+  </data>
+  <data name="An_doUploadOKMsg" xml:space="preserve">
+    <value>上傳作業完成！</value>
+  </data>
+  <data name="An_doUploadErrorMsg" xml:space="preserve">
+    <value>上傳作業失敗！</value>
+  </data>
+  <data name="An_doExpDetailTemplateMsg" xml:space="preserve">
+    <value>匯出明細Excel檔案時發生錯誤！</value>
+  </data>
+</root>

@@ -1,0 +1,101 @@
+﻿/*
+* Site_ui-select
+*
+* @版本:v1.0.0
+* @更新日期:
+* @說明:
+*       ui-select 
+*       
+*/
+
+@import "_config.scss";
+
+.ui-select-container.ui-select-bootstrap {
+    outline: 0;
+
+    .ui-select-no-choice, .ui-select-no-choice {
+        margin-top: 0px;
+    }
+
+    &.ng-invalid {
+        border: 0;
+        box-shadow: none;
+
+        &.ui-select-multiple {
+            border: 1px solid red;
+            box-shadow: 0px 0px 2px 1px #b94a48;
+        }
+
+        .ui-select-toggle {
+            border: 1px solid red;
+            box-shadow: 0px 0px 2px 1px #b94a48;
+        }
+    }
+
+    .ui-select-match {
+        outline: 0;
+        line-height: normal;
+
+        &.btn-default-focus {
+            .btn-default {
+                border: 2px solid #336699;
+                box-shadow: rgba(0, 0, 0, 0.075) 0px 1px 1px 0px inset, rgba(51, 102, 153, 0.6) 0px 0px 8px 0px;
+            }
+        }
+    }
+
+    .ui-select-toggle {
+        outline: 0;
+        margin-top: 0px;
+        margin-bottom: 0px;
+    }
+
+    .btn-default {
+        background: transparent;
+        color: #000000;
+        border: 1px solid #999999;
+        background-color: rgb(255, 255, 255);
+        box-shadow: none;
+
+        &:focus:enabled {
+            border: 2px solid $input-text-focus-color;
+            box-shadow: rgba(0, 0, 0, 0.075) 0px 1px 1px 0px inset, rgba(51, 102, 153, 0.6) 0px 0px 8px 0px;
+        }
+
+        &:hover:enabled {
+            color: #333;
+            background-color: #e6e6e6;
+            border-color: #adadad;
+        }
+
+        &[disabled] {
+            background-color: rgb(221, 221, 221);
+            box-shadow: inherit;
+        }
+
+        .ui-select-placeholder {
+            height: 100%;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .ui-select-match-text {
+            height: 100%;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .ui-select-highlight {
+            color: red;
+        }
+    }
+
+    .ui-select-toggle > a.btn {
+        line-height: $ngGridFormControl;
+        color: red;
+    }
+
+    .ui-select-choices-row.active > span {
+        background-color: $themeColor;
+    }
+}

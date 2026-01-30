@@ -1,0 +1,999 @@
+﻿
+@{
+    ViewBag.Title = "餐廳身分新增";
+    Layout = "~/Views/Shared/_MLayout.cshtml";
+}
+
+
+<!-- 按鈕 Panel panelMaster ------------------------------------------>
+
+@section RightNavBtn{
+    <div class="btn-sectioncol-sm-3">
+        <button type="button" id="btnImport" class="btn btn-main" data-bs-toggle="modal" data-bs-target="#importModal">
+            <i class="fas fa-upload"></i><span class="hidden-xs">匯入</span>
+        </button>
+
+    </div>
+    <!--------匯入excel-------------------------------------------------->
+    <div class="modal fade" id="importModal" tabindex="-1" role="dialog" aria-labelledby="importModalLabel" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="btn-close mx-0" data-bs-dismiss="modal" aria-hidden="true"></button>
+                    <h5 class="modal-title" id="exampleModalLabel">選擇檔案(限定副檔名.xlsx)</h5>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <div class="input-group ">
+                            <label class="input-group-btn">
+                                <span class="btn btn-main">
+                                    選擇檔案<input name="stxtD_FILENAME1" type="file" file-model="d_FILENAME1" style="display: none;">
+                                </span>
+                            </label>
+                            <input name="show_d_file_name" type="text" class="form-control col-xs-10" readonly>
+                        </div>
+                        <div>
+                            <a href="~/zTemplate/餐廳身分新增-匯入範例.xlsx">匯入範例下載</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer ">
+                    <button type="button" class="btn btn-confirm" ng-click="exeMasterUpload('EXCEL_UPLOAD')"><span class="fas fa-check"></span>確定</button>
+                    <button type="button" class="btn btn-cancel" data-bs-dismiss="modal"><span class="fas fa-times"></span>取消</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!--------end匯入excel-------------------------------------------------->
+}
+
+<!-- 主檔的Edit Panel panelMaster ------------------------------------------>
+@section panelMaster {
+    <form name="masterForm" class="form-horizontal" role="form" autocomplete="off">
+        <div class="form-group">
+            <label for="txtSHOP_NAME" class="col-xs-6  col-sm-2  col-md-2 control-label" ng-class="isRequiredClass('SHOP_NAME')">
+                餐廳名稱
+            </label>
+            <div class="col-xs-5 col-sm-3 col-md-3">
+                <input name="txtSHOP_NAME" id="txtSHOP_NAME" type="text" class="form-control " ng-model="editRow.SHOP_NAME" ng-required="isRequired('SHOP_NAME')" max-length="30">
+            </div>
+            <div class="error-block col-xs-1 col-sm-1 col-md-1">
+                <i class="glyphicon glyphicon-warning-sign error-icon" ng-show="masterForm.txtSHOP_NAME.$error.required" data-toggle="tooltip" data-placement="right"></i>
+            </div>
+
+            <label for="txtSHOP_NO" class="col-xs-6 col-sm-2 col-md-2 control-label" ng-class="isRequiredClass('SHOP_NO')">
+                公司編號
+            </label>
+            <div class="col-xs-5  col-sm-3 col-md-3">
+                <input name="txtSHOP_NO" id="txtSHOP_NO" type="text" class="form-control " ng-model="editRow.SHOP_NO" ng-required="isRequired('SHOP_NO')" max-length="10">
+            </div>
+            <div class="error-block col-xs-1 col-sm-1 col-md-1">
+                <i class="glyphicon glyphicon-warning-sign error-icon" ng-show="masterForm.txtSHOP_NO.$error.required" data-toggle="tooltip" data-placement="right"></i>
+            </div>
+
+        </div>
+        <div class="form-group">
+            <label for="txtSHOP_IMG" class="col-xs-6 col-sm-2 col-md-2 control-label" ng-class="isRequiredClass('SHOP_IMG')">
+                店家LOGO
+            </label>
+            <div class="col-xs-5 col-sm-3 col-md-3" style="display:flex;flex-direction:column;">
+                <input name="txtSHOP_IMG" id="txtSHOP_IMG" type="text" class="form-control " ng-model="editRow.SHOP_IMG" ng-disabled="isReadOnly('SHOP_IMG')" readonly>
+                <input id="UploadFilebtn" name="stxFILENAME1" type="file" file-model="d_FILENAME1" class="form-control input-file" />
+                <div class="col-md-4 col-sm-6 col-xs-6" style="padding:0px;">
+                    <button id="btnUpd_D1" class="btn btn-main" style="display:inline;" ng-click="exeMasterUpload('SHOP_IMG')" autofocus="autofocus">匯入</button>
+                </div>
+            </div>
+            <div class="error-block col-xs-1 col-sm-1 col-md-1">
+                <i class="glyphicon glyphicon-warning-sign error-icon" ng-show="masterForm.txtSHOP_IMG.$error.required" data-toggle="tooltip" data-placement="right"></i>
+            </div>
+
+
+            <label for="txtIS_ON" class="col-xs-6  col-sm-2  col-md-2 control-label" ng-class="isRequiredClass('IS_ON')" style="display:none;">
+                是否上架
+            </label>
+            <div class="col-xs-5 col-sm-3 col-md-3" style="display:none;">
+                <select name="txtIS_ON" id="txtIS_ON" class="form-control" ng-model="editRow.IS_ON" ng-options="D.KEY as D.DESC for D in opData.S_IS_ON"></select>
+            </div>
+            <div class="error-block col-xs-1 col-sm-1 col-md-1">
+                <i class="glyphicon glyphicon-warning-sign error-icon" ng-show="masterForm.txtIS_ON.$error.required" data-toggle="tooltip" data-placement="right"></i>
+            </div>
+        </div>
+
+
+
+
+
+
+        <div class="form-group">
+            <label for="txtCORP_NO_TYPE" class="col-xs-12 col-sm-2 col-md-2 control-label" ng-class="isRequiredClass('CORP_NO_TYPE')">
+                統一編號/稅籍編號
+            </label>
+            <div class="form-check col-xs-6  col-sm-4 col-md-2" ng-repeat=" TYPE in opData.S_CORP_NO_TYPE">
+                <input name="txtCORP_NO_TYPE" id="txtCORP_NO_TYPE{{TYPE.KEY}}" type="radio" class="form-check-input" ng-model="editRow.CORP_NO_TYPE" value="{{TYPE.KEY}}" ng-required="isRequired('CORP_NO_TYPE')" max-length="2">
+                {{TYPE.DESC}}
+            </div>
+            @*<select name="txtCORP_NO_TYPE" id="txtCORP_NO_TYPE" class="form-control" ng-model="editRow.CORP_NO_TYPE" ng-options="L.KEY as L.DESC for L in opData.L_ISON">
+                    <option value=""></option>
+                </select>*@
+
+            <div class="error-block col-xs-1 col-sm-1 col-md-1">
+                <i class="glyphicon glyphicon-warning-sign error-icon" ng-show="masterForm.txtCORP_NO_TYPE.$error.required" data-toggle="tooltip" data-placement="right"></i>
+            </div>
+        </div>
+        <div class="form-group">
+            <label for="txtSHOP_CORP_NO" class="col-xs-6 col-sm-2 col-md-2 control-label" ng-class="isRequiredClass('SHOP_CORP_NO')">
+                統一編號/稅籍編號
+            </label>
+            <div class="col-xs-5  col-sm-3 col-md-3">
+                <input name="txtSHOP_CORP_NO" id="txtSHOP_CORP_NO" type="text" class="form-control " ng-model="editRow.SHOP_CORP_NO" ng-required="isRequired('SHOP_CORP_NO')" only-integer-str max-length="10">
+            </div>
+            <div class="error-block col-xs-1 col-sm-1 col-md-1">
+                <i class="glyphicon glyphicon-warning-sign error-icon" ng-show="masterForm.txtSHOP_CORP_NO.$error.required" data-toggle="tooltip" data-placement="right"></i>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="txtSHOP_PRINCIPAL" class="col-xs-6 col-sm-2 col-md-2 control-label" ng-class="isRequiredClass('SHOP_PRINCIPAL')">
+                負責人
+            </label>
+            <div class="col-xs-5 col-sm-3 col-md-3">
+                <input name="txtSHOP_PRINCIPAL" id="txtSHOP_PRINCIPAL" type="text" class="form-control " ng-model="editRow.SHOP_PRINCIPAL" ng-required="isRequired('SHOP_PRINCIPAL')" max-length="20">
+            </div>
+            <div class="error-block col-xs-1 col-sm-1 col-md-1">
+                <i class="glyphicon glyphicon-warning-sign error-icon" ng-show="masterForm.txtSHOP_PRINCIPAL.$error.required" data-toggle="tooltip" data-placement="right"></i>
+            </div>
+
+            <label for="txtSHOP_PRINCIPAL_TEL" class="col-xs-6 col-sm-2 col-md-2 control-label" ng-class="isRequiredClass('SHOP_PRINCIPAL_TEL')">
+                負責人手機
+            </label>
+            <div class="col-xs-5 col-sm-3 col-md-3">
+                <input name="txtSHOP_PRINCIPAL_TEL" id="txtSHOP_PRINCIPAL_TEL" type="text" class="form-control " ng-model="editRow.SHOP_PRINCIPAL_TEL" ng-required="isRequired('SHOP_PRINCIPAL_TEL')" only-integer-str max-length="10">
+            </div>
+            <div class="error-block col-xs-1 col-sm-1 col-md-1">
+                <i class="glyphicon glyphicon-warning-sign error-icon" ng-show="masterForm.txtSHOP_PRINCIPAL_TEL.$error.required" data-toggle="tooltip" data-placement="right"></i>
+            </div>
+        </div>
+        <div class="form-group">
+            <label for="txtBANK_ACCOUNT" class="col-xs-6 col-sm-2 col-md-2 control-label" ng-class="isRequiredClass('BANK_ACCOUNT')">
+                受款資訊帳戶
+            </label>
+            <div class="col-xs-5 col-sm-3  col-md-3">
+                <input name="txtBANK_ACCOUNT" id="txtBANK_ACCOUNT" type="text" class="form-control " ng-model="editRow.BANK_ACCOUNT" max-length="25" only-integer-str>
+            </div>
+            <div class="error-block col-xs-1 col-sm-1 col-md-1">
+                <i class="glyphicon glyphicon-warning-sign error-icon" ng-show="masterForm.txtBANK_ACCOUNT.$error.required" data-toggle="tooltip" data-placement="right"></i>
+            </div>
+        </div>
+        <div class="form-group">
+            <label for="txtIS_ON_CORP" class="col-xs-6 col-sm-2 col-md-2 control-label" ng-class="isRequiredClass('IS_ON_CORP')">
+                是否開立統一發票
+            </label>
+            @*<div class="col-xs-5  col-sm-3 col-md-3">
+                    <input name="txtIS_ON_CORP" id="txtIS_ON_CORP" type="radio" class="form-control " ng-model="editRow.IS_ON_CORP" max-length="2">
+                </div>*@
+
+
+            <div class="form-check col-xs-5  col-sm-3 col-md-1" ng-repeat=" ISON in opData.S_IS_ON">
+                <input name="txtIS_ON_CORP" id="txtIS_ON_CORP{{ISON.KEY}}" type="radio" class="form-check-input" ng-model="editRow.IS_ON_CORP" value="{{ISON.KEY}}" ng-required="isRequired('IS_ON_CORP')" max-length="2">
+                {{ISON.DESC}}
+            </div>
+
+            <div class="error-block col-xs-1 col-sm-1 col-md-1">
+                <i class="glyphicon glyphicon-warning-sign error-icon" ng-show="masterForm.txtIS_ON_CORP.$error.required" data-toggle="tooltip" data-placement="right"></i>
+            </div>
+        </div>
+        <div class="form-group">
+            <label for="txtCORP_NO_URL" class="col-xs-6 col-sm-2 col-md-2 control-label" ng-class="isRequiredClass('CORP_NO_URL')">
+                統一發票專用章
+            </label>
+            <div class="col-xs-5 col-sm-3 col-md-3" style="display:flex;flex-direction:column;">
+                <input name="txtCORP_NO_URL" id="txtCORP_NO_URL" type="text" class="form-control " ng-model="editRow.CORP_NO_URL" ng-disabled="isReadOnly('CORP_NO_URL')" readonly>
+                <input id="UploadFilebtn" name="stxFILENAME1" type="file" file-model="d_FILENAME1" class="form-control input-file" />
+                <div class="col-md-4 col-sm-6 col-xs-6" style="padding:0px;">
+                    <button id="btnUpd_D1" class="btn btn-main" style="display:inline;" ng-click="exeMasterUpload('CORP_NO_URL')" autofocus="autofocus">匯入</button>
+                </div>
+            </div>
+            <div class="error-block col-xs-1 col-sm-1 col-md-1">
+                <i class="glyphicon glyphicon-warning-sign error-icon" ng-show="masterForm.txtCORP_NO_URL.$error.required" data-toggle="tooltip" data-placement="right"></i>
+            </div>
+
+            @*<label for="txtIMG_URL" class="col-xs-6 col-sm-2 col-md-2 control-label" ng-class="isRequiredClass('SHOP_IMG')">圖檔預覽</label>
+                <div class="col-xs-5 col-sm-3 col-md-3">
+                    <img id="UploadFileImg" class="col-xs-7 col-md-6" src="#" />
+                </div>*@
+
+            <label for="txtSHOP_PRINCIPAL_URL" class="col-xs-6 col-sm-2 col-md-2 control-label" ng-class="isRequiredClass('SHOP_PRINCIPAL_URL')">
+                負責人小章
+            </label>
+            <div class="col-xs-5 col-sm-3 col-md-3" style="display:flex;flex-direction:column;">
+                <input name="txtSHOP_PRINCIPAL_URL" id="txtSHOP_PRINCIPAL_URL" type="text" class="form-control " ng-model="editRow.SHOP_PRINCIPAL_URL" ng-disabled="isReadOnly('SHOP_PRINCIPAL_URL')" readonly>
+                <input id="UploadFilebtn" name="stxFILENAME1" type="file" file-model="d_FILENAME1" class="form-control input-file" />
+                <div class="col-md-4 col-sm-6 col-xs-6" style="padding:0px;">
+                    <button id="btnUpd_D1" class="btn btn-main" style="display:inline;" ng-click="exeMasterUpload('SHOP_PRINCIPAL_URL')" autofocus="autofocus">匯入</button>
+                </div>
+            </div>
+            <div class="error-block col-xs-1 col-sm-1 col-md-1">
+                <i class="glyphicon glyphicon-warning-sign error-icon" ng-show="masterForm.txtSHOP_PRINCIPAL_URL.$error.required" data-toggle="tooltip" data-placement="right"></i>
+            </div>
+
+            @*<label for="txtIMG_URL" class="col-xs-6 col-sm-2 col-md-2 control-label" ng-class="isRequiredClass('SHOP_IMG')">圖檔預覽</label>
+                <div class="col-xs-5 col-sm-3 col-md-3">
+                    <img id="UploadFileImg" class="col-xs-7 col-md-6" src="#" />
+                </div>*@
+        </div>
+
+        <div class="form-group">
+            <label for="txtSHOP_CONTACT" class="col-xs-6 col-sm-2 col-md-2 control-label" ng-class="isRequiredClass('SHOP_CONTACT')">
+                聯絡人
+            </label>
+            <div class="col-xs-5 col-sm-3 col-md-3">
+                <input name="txtSHOP_CONTACT" id="txtSHOP_PRINCIPAL" type="text" class="form-control " ng-model="editRow.SHOP_CONTACT" ng-required="isRequired('SHOP_CONTACT')" max-length="20">
+            </div>
+            <div class="error-block col-xs-1 col-sm-1 col-md-1">
+                <i class="glyphicon glyphicon-warning-sign error-icon" ng-show="masterForm.txtSHOP_CONTACT.$error.required" data-toggle="tooltip" data-placement="right"></i>
+            </div>
+
+            <label for="txtSHOP_CONTACT_TEL" class="col-xs-6 col-sm-2 col-md-2 control-label" ng-class="isRequiredClass('SHOP_CONTACT_TEL')">
+                聯絡人手機
+            </label>
+            <div class="col-xs-5 col-sm-3 col-md-3">
+                <input name="txtSHOP_CONTACT_TEL" id="txtSHOP_CONTACT_TEL" type="text" class="form-control " ng-model="editRow.SHOP_CONTACT_TEL" ng-required="isRequired('SHOP_CONTACT_TEL')" only-integer-str max-length="10">
+            </div>
+            <div class="error-block col-xs-1 col-sm-1 col-md-1">
+                <i class="glyphicon glyphicon-warning-sign error-icon" ng-show="masterForm.txtSHOP_CONTACT_TEL.$error.required" data-toggle="tooltip" data-placement="right"></i>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="txtSHOP_MAIL" class="col-xs-6 col-sm-2 col-md-2 control-label" ng-class="isRequiredClass('SHOP_MAIL')">
+                聯絡人Email
+            </label>
+            <div class="col-xs-5 col-sm-3 col-md-3">
+                <input name="txtSHOP_MAIL" id="txtSHOP_MAIL" type="text" class="form-control " ng-model="editRow.SHOP_MAIL" ng-required="isRequired('SHOP_MAIL')" max-length="50">
+            </div>
+            <div class="error-block col-xs-1 col-sm-1 col-md-1">
+                <i class="glyphicon glyphicon-warning-sign error-icon" ng-show="masterForm.txtSHOP_MAIL.$error.required" data-toggle="tooltip" data-placement="right"></i>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="txtSHOP_CITY" class="col-xs-6 col-sm-2 col-md-2 control-label" ng-class="isRequiredClass('SHOP_CITY')">
+                營業縣市
+            </label>
+            <div class="col-xs-11 col-sm-9 col-md-3">
+                <select name="txtSHOP_CITY" id="txtSHOP_CITY" class="form-control" ng-model="editRow.SHOP_CITY" ng-required="isRequired('SHOP_CITY')" ng-options="C.DESC as C.DESC for C in opData.CITYS" ng-change="countryUpdate(editRow.SHOP_CITY)">
+                    <option value="">請選擇</option>
+                </select>
+            </div>
+            <div class="error-block col-xs-1 col-sm-1 col-md-1">
+                <i class="glyphicon glyphicon-warning-sign error-icon" ng-show="masterForm.txtSHOP_CITY.$error.required" data-toggle="tooltip" data-placement="right"></i>
+            </div>
+
+            <label for="txtSHOP_COUNTRY" class="col-xs-6 col-sm-2 col-md-2 control-label" ng-class="isRequiredClass('SHOP_COUNTRY')">
+                營業地區
+            </label>
+            <div class="col-xs-11 col-sm-9 col-md-3">
+                <select name="txtSHOP_COUNTRY" id="txtSHOP_COUNTRY" class="form-control" ng-model="editRow.SHOP_COUNTRY" ng-required="isRequired('SHOP_COUNTRY')" ng-options="C.COUNTRY_NAME as C.COUNTRY_NAME for C in Country.NAME">
+                    <option value="">請選擇</option>
+                </select>
+            </div>
+            <div class="error-block col-xs-1 col-sm-1 col-md-1">
+                <i class="glyphicon glyphicon-warning-sign error-icon" ng-show="masterForm.txtSHOP_COUNTRY.$error.required" data-toggle="tooltip" data-placement="right"></i>
+            </div>
+
+            <label for="txtSHOP_ADDR" class="col-xs-6 col-sm-2 col-md-2 control-label" ng-class="isRequiredClass('SHOP_ADDR')">
+                詳細地址
+            </label>
+            <div class="col-xs-11 col-sm-9 col-md-9">
+                <input name="txtSHOP_ADDR" id="txtSHOP_ADDR" type="text" class="form-control " ng-model="editRow.SHOP_ADDR" ng-required="isRequired('SHOP_ADDR')" max-length="150">
+            </div>
+            <div class="error-block col-xs-1 col-sm-1 col-md-1">
+                <i class="glyphicon glyphicon-warning-sign error-icon" ng-show="masterForm.txtSHOP_ADDR.$error.required" data-toggle="tooltip" data-placement="right"></i>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="txtSHOP_TEL" class="col-xs-6 col-sm-2 col-md-2 control-label" ng-class="isRequiredClass('SHOP_TEL')">
+                營業電話
+            </label>
+            <div class="col-xs-5 col-sm-3 col-md-3">
+                <input name="txtSHOP_TEL" id="txtSHOP_TEL" type="text" class="form-control " ng-model="editRow.SHOP_TEL" ng-required="isRequired('SHOP_TEL')" only-integer-str max-length="10">
+            </div>
+            <div class="error-block col-xs-1 col-sm-1 col-md-1">
+                <i class="glyphicon glyphicon-warning-sign error-icon" ng-show="masterForm.txtSHOP_TEL.$error.required" data-toggle="tooltip" data-placement="right"></i>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="txtSHOP_TYPE" class="col-xs-10 col-sm-2 col-md-2 control-label" ng-class="isRequiredClass('SHOP_TYPE')">
+                餐廳類別
+            </label>
+            <div class="col-xs-4 col-sm-3 col-md-2" ng-repeat=" TYPE in opData.S_TYPES">
+                <input name="txtSHOP_TYPE" id="txtSHOP_TYPE{{TYPE.KEY}}" type="checkbox" class="form-check-input" value="{{TYPE.KEY}}" ng-true-value="'{{TYPE.KEY}}" ng-false-value="0">
+                {{TYPE.DESC}}
+            </div>
+            <div class="error-block col-xs-1 col-sm-1 col-md-1">
+                <i class="glyphicon glyphicon-warning-sign error-icon" ng-show="masterForm.txtSHOP_TYPE.$error.required" data-toggle="tooltip" data-placement="right"></i>
+            </div>
+        </div>
+
+
+        <div class="form-group">
+            <label for="txtSHOP_KIND" class="col-xs-10 col-sm-2 col-md-2 control-label" ng-class="isRequiredClass('SHOP_KIND')">
+                餐廳種類
+            </label>
+            <div class="col-xs-3 col-sm-3 col-md-2" ng-repeat=" KIND in opData.S_KINDS">
+                <input name="txtSHOP_KIND" id="txtSHOP_KIND{{KIND.KEY}}" type="checkbox" class="form-check-input" value="{{KIND.KEY}}" ng-true-value="'{{KIND.KEY}}" ng-false-value="0">
+                {{KIND.DESC}}
+            </div>
+
+            @*<div class="col-xs-11 col-sm-9 col-md-9">
+                    <input name="txtSHOP_KIND" id="txtSHOP_KIND" type="text" class="form-control " ng-model="editRow.SHOP_MAIL" max-length="30">
+                </div>*@
+            <div class="error-block col-xs-1 col-sm-1 col-md-1">
+                <i class="glyphicon glyphicon-warning-sign error-icon" ng-show="masterForm.txtSHOP_KIND.$error.required" data-toggle="tooltip" data-placement="right"></i>
+            </div>
+        </div>
+
+
+        <div class="form-group">
+            <label for="txtSHOP_MEMO" class="col-xs-6 col-sm-2 col-md-2 control-label" ng-class="isRequiredClass('SHOP_MEMO')">
+                餐廳簡介
+            </label>
+            <div class="col-xs-11 col-sm-9 col-md-9">
+                <textarea name="txtSHOP_MEMO" id="txtSHOP_MEMO" style="height:150px;" class="form-control" ng-model="editRow.SHOP_MEMO"></textarea>
+            </div>
+            <div class="error-block col-xs-1 col-sm-1 col-md-1">
+                <i class="glyphicon glyphicon-warning-sign error-icon" ng-show="masterForm.txtSHOP_MEMO.$error.required" data-toggle="tooltip" data-placement="right"></i>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="txtSHOP_AUDIT_URL" class="col-xs-6 col-sm-2 col-md-2 control-label" ng-class="isRequiredClass('SHOP_AUDIT_URL')">
+                送審資料
+            </label>
+            <div class="col-xs-5 col-sm-3 col-md-3" style="display:flex;flex-direction:column;">
+                <input name="txtSHOP_AUDIT_URL" id="txtSHOP_AUDIT_URL" type="text" class="form-control " ng-model="editRow.SHOP_AUDIT_URL" ng-disabled="isReadOnly('SHOP_AUDIT_URL')" readonly>
+                <input id="UploadFilebtn" name="stxFILENAME1" type="file" file-model="d_FILENAME1" class="form-control input-file" />
+                <div class="col-md-4 col-sm-6 col-xs-6" style="padding:0px;">
+                    <button id="btnUpd_D1" class="btn btn-main" style="display:inline;" ng-click="exeMasterUpload('SHOP_AUDIT_URL')" autofocus="autofocus">匯入</button>
+                </div>
+            </div>
+            <div class="error-block col-xs-1 col-sm-1 col-md-1">
+                <i class="glyphicon glyphicon-warning-sign error-icon" ng-show="masterForm.txtSHOP_AUDIT_URL.$error.required" data-toggle="tooltip" data-placement="right"></i>
+            </div>
+
+            @*<label for="txtIMG_URL" class="col-xs-6 col-sm-2 col-md-2 control-label" ng-class="isRequiredClass('SHOP_IMG')">圖檔預覽</label>
+                <div class="col-xs-5 col-sm-3 col-md-3">
+                    <img id="UploadFileImg" class="col-xs-7 col-md-6" src="#" />
+                </div>*@
+
+        </div>
+
+
+
+    </form>
+
+}
+
+<!-- 查詢的Search Panel panelSearch ------------------------------------------>
+@section panelSearch {
+    <form name="searchForm" class="form-horizontal" role="form" autocomplete="off">
+        <div class="form-group">
+            <label for="txtNAME_S" class="col-xs-4 control-label">餐廳名稱</label>
+            <div class="col-xs-4">
+                <input name="txtNAME_S" id="txtNAME_S" type="text" class="form-control " ng-model="searchData.SHOP_NAME" max-length="30">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="txtIS_ON_S" class="col-xs-4 control-label">是否上架</label>
+            <div class="col-xs-4">
+                <select name="txtIS_ON" id="txtIS_ON" class="form-control" ng-model="searchData.IS_ON" ng-options="D.KEY as D.DESC for D in opData.S_IS_ON"></select>
+            </div>
+        </div>
+
+    </form>
+}
+
+
+
+@section Scripts {
+    <script type="text/javascript">
+        var myApp = angular.module('myApp', ['ngGrid', 'ksijs']);
+        //controller
+        myApp.controller('MCtrl', ['$scope', '$window', 'ksiEnum', 'ksiLib', '$compile', '$filter',
+            function ($scope, $window, Enum, myLib, $compile, $filter) {
+                //程式代碼
+                $scope.progNo = 'PLAED08';
+                //--初始化initializing ----取得程式初始設定，放入Master物件(傳入參數)//Resource.action([parameters], [success], [error])
+                myLib.init($scope, myLib);
+
+                //定義Grid欄位內容(放在後面init)
+                $scope.gridMaster.columnDefs = [];
+                $scope.gridMaster.columnDefs.push({ field: 'SHOP_NAME', displayName: '餐廳名稱', width: '100px', pinnable: true });
+                $scope.gridMaster.columnDefs.push({ field: 'SHOP_NO', displayName: '公司編號', width: '100px', pinnable: true });
+                $scope.gridMaster.columnDefs.push({ field: 'IS_ON_C', displayName: '是否上架', width: '100px', pinnable: true });
+                $scope.gridMaster.columnDefs.push({ field: 'CORP_NO_TYPE_C', displayName: '編號類別', width: '100px', pinnable: true });
+                $scope.gridMaster.columnDefs.push({ field: 'SHOP_CORP_NO', displayName: '統一編號/稅及編號', width: '100px', pinnable: true });
+                $scope.gridMaster.columnDefs.push({ field: 'SHOP_PRINCIPAL', displayName: '負責人', width: '100px', pinnable: true });
+                $scope.gridMaster.columnDefs.push({ field: 'SHOP_PRINCIPAL_TEL', displayName: '負責人手機 ', width: '100px', pinnable: true });
+                $scope.gridMaster.columnDefs.push({ field: 'BANK_ACCOUNT', displayName: '受款帳戶資訊', width: '150px', pinnable: true });
+                $scope.gridMaster.columnDefs.push({ field: 'IS_ON_CO', displayName: '是否開立統一發票', width: '100px', pinnable: true });
+                $scope.gridMaster.columnDefs.push({ field: 'SHOP_CONTACT', displayName: '聯絡人', width: '100px', pinnable: true });
+                $scope.gridMaster.columnDefs.push({ field: 'SHOP_CONTACT_TEL', displayName: '聯絡人手機', width: '100px', pinnable: true });
+                $scope.gridMaster.columnDefs.push({ field: 'SHOP_MAIL', displayName: '聯絡人email', width: '200px', pinnable: true });
+                $scope.gridMaster.columnDefs.push({ field: 'SHOP_CITY', displayName: '縣市', width: '80px', pinnable: true });
+                $scope.gridMaster.columnDefs.push({ field: 'SHOP_COUNTRY', displayName: '地區', width: '80px', pinnable: true });
+                $scope.gridMaster.columnDefs.push({ field: 'SHOP_ADDR', displayName: '詳細地址', width: '200px', pinnable: true });
+                $scope.gridMaster.columnDefs.push({ field: 'SHOP_TEL', displayName: '營業電話', width: '100px', pinnable: true });
+                $scope.gridMaster.columnDefs.push({ field: 'TYPE_C', displayName: '餐廳類別', width: '200px', pinnable: true });
+                $scope.gridMaster.columnDefs.push({ field: 'KIND_C', displayName: '餐廳種類', width: '200px', pinnable: true });
+
+
+                $scope.gridMaster.columnDefs.push({ field: 'CRT_NO', displayName: '建檔者代碼', width: '100px', pinnable: true });
+                $scope.gridMaster.columnDefs.push({ field: 'CRT_DATE', displayName: '建檔日期', width: '200px', pinnable: true, cellTemplate: getCellTemplate_DateTime_lbl() });
+                $scope.gridMaster.columnDefs.push({ field: 'UPD_NO', displayName: '異動者代碼', width: '100px', pinnable: true });
+                $scope.gridMaster.columnDefs.push({ field: 'UPD_DATE', displayName: '異動日期', width: '200px', pinnable: true, cellTemplate: getCellTemplate_DateTime_lbl() });
+
+                //地區
+                $scope.Country = {};
+                //以選類別
+                $scope.CheckedType = {};
+                //以選種類
+                $scope.CheckedKind = {};
+                //圖片上傳用
+                $scope.OldName = '';
+
+                //定義事件----------------------------------------
+                //--初始後事件 inited----------------------------
+                $scope.$on('inited', function (e, a_arg) {
+
+                });
+
+                //地址區域邊更
+                $scope.countryUpdate = function (selectedValue) {
+                    if (selectedValue != undefined || selectedValue != null) {
+                        var l_delta = newDeltaQuOther();
+                        l_delta.name = "CountryUpdate";     //指定那一個查詢
+
+                        l_delta.oldRow.SHOP_CITY = selectedValue; //參數
+                        l_delta.oldRow.SHOP_COUNTRY = {};
+                        $scope.doQuOther(l_delta).then(function (a_result) {
+
+                            if (a_result.SHOP_COUNTRY != null) {
+                                $scope.Country.NAME = a_result.SHOP_COUNTRY;
+                                $scope.isShowError = false;
+                            }
+                            else {
+                                $scope.loading = false;
+                                swal("查詢錯誤", "", "warning").catch(swal
+                                    .noop);
+                                //swal({
+                                //    position: 'top',
+                                //    type: 'error',
+                                //    title: '查詢錯誤',
+                                //    showConfirmButton: false,
+                                //    timer: 3000,
+                                //    heightAuto: false
+                                //});
+                                //swal(response.Msg, '', 'error');
+                                $scope.isShowError = true;
+
+                            }
+                        });
+                    }
+                    else {
+                        $scope.Country.NAME = null;
+
+                    }
+                }
+
+                //--主檔圖片上傳事件
+                $scope.exeMasterUpload = function (FileName) {
+                    $scope.FileName = FileName;
+                    //excel匯入
+                    if (FileName == "EXCEL_UPLOAD") {
+                        var Errmsg = "";
+                        var msg = "";
+                        var type = $scope.type;
+                        if (type == "") {
+                            if (isEmpty($scope.d_FILENAME1) || isEmpty($scope.FILE_NAME)) {
+                                swal("請選擇檔案以供上傳!", "", "warrning");
+                                return;
+                            }
+                        }
+                        //匯入範例
+                        else if (type == "1")
+                            if (isEmpty($scope.d_FILENAME1)) {
+                                swal("請選擇檔案以供上傳!", "", "warrning");
+                                return;
+                            }
+                            else {
+                                var d_FILE_EXT = $scope.d_FILENAME1.name.split('.');
+                                if (d_FILE_EXT[d_FILE_EXT.length - 1] != "xlsx") {
+                                    swal("副檔名非xlsx，請檢查檔案！", "", "warrning");
+                                    return;
+                                }
+                                else {
+                                    $scope.doMasterUpload();
+
+                                }
+                            }
+                    }
+                    //pdf上傳
+                    else if (FileName == "SHOP_AUDIT_URL") {
+                        if ($scope.d_FILENAME1 != null) {
+                            var GetName = $scope.d_FILENAME1.name.split('_');
+                            if ($scope.d_FILENAME1.name.length > 33) {
+                                swal("檔案名稱過長，請重新命名後再嘗試一次！", "", "error");
+                                return;
+                            }
+                            else if (GetName.length > 1) {
+                                swal("檔案名稱不能包含'_'", "", "error");
+                                return;
+                            }
+                            else {
+                                var f = $scope.d_FILENAME1;
+                                var re = /\.(pdf)$/i;
+                                if (!re.test(f.name)) {
+                                    swal("只允許上傳pdf格式 !", "", "warrning");
+                                    return;
+                                }
+                                else {
+                                    //d_FILENAME1
+                                    $scope.editRow.Fname = f.name;
+                                    //$scope.editRow.SHOP_AUDIT_URL = f.name;
+                                    $scope.editRow.d_FILENAME1 = f.name;
+
+                                    $scope.doMasterUpload();
+                                    $scope.masterForm.$setDirty();
+                                }
+                            }
+                        }
+                    }
+                    //圖檔上傳
+                    else {
+                        if ($scope.d_FILENAME1 != null) {
+                            if (!isEmpty($scope.editRow.SHOP_IMG)) {
+                                var GetShopImg = $scope.editRow.SHOP_IMG.split('_');
+                            }
+                            if (!isEmpty($scope.editRow.CORP_NO_URL)) {
+                                var GetCorpImg = $scope.editRow.CORP_NO_URL.split('_');
+                            }
+                            if (!isEmpty($scope.editRow.SHOP_PRINCIPAL_URL)) {
+                                var GetPrinImg = $scope.editRow.SHOP_PRINCIPAL_URL.split('_');
+                            }
+
+
+                            var GetName = $scope.d_FILENAME1.name.split('_');
+                            var f = $scope.d_FILENAME1;
+                            var re = /\.(jpg|jpeg|bmp|png)$/i;
+                            if ($scope.d_FILENAME1.name.length > 30) {
+                                swal("檔案名稱過長，請重新命名後再嘗試一次！", "", "error");
+
+                            }
+                            else if (GetName.length > 1) {
+                                swal("檔案名稱不能包含'_'", "", "error");
+
+                                return;
+                            }
+                            else if (!re.test(f.name)) {
+                                swal("只允許上傳jpg、jpeg、bmp或png格式 !", "", "error");
+
+                            }
+                            else if (GetShopImg != undefined && GetShopImg[2] == $scope.d_FILENAME1.name) {
+                                swal("檔名重複，請重新上傳!", "", "error");
+
+                            }
+                            else if (GetCorpImg != undefined && GetCorpImg[2] == $scope.d_FILENAME1.name) {
+                                swal("檔名重複，請重新上傳!", "", "error");
+
+                            }
+                            else if (GetPrinImg != undefined && GetPrinImg[2] == $scope.d_FILENAME1.name) {
+                                swal("檔名重複，請重新上傳!", "", "error");
+
+                            }
+                            else {
+                                //d_FILENAME1
+                                $scope.editRow.Fname = f.name;
+                                //$scope.editRow.VENDOR_PIC = f.name;
+                                $scope.editRow.d_FILENAME1 = f.name;
+
+
+                                $scope.doMasterUpload();
+                                $scope.masterForm.$setDirty();
+
+                            }
+                        }
+                        else {
+                            swal("請先選擇檔案上傳");
+
+                            return;
+                        }
+                    }
+                };
+
+                //--修改後事件 edited----------------------------
+                $scope.$on('edited', function (e, a_arg) {
+                    $scope.editRow.ImgData = [];
+                    $scope.editRow.FileDate = [];
+
+                    /*上傳文字清空*/
+                    $("input[name='stxFILENAME1']").each(function () {
+                        $(this).val("");
+                    });
+
+                    if ($scope.editRow.SHOP_CITY != null) {
+                        $scope.countryUpdate($scope.editRow.SHOP_CITY);
+                    };
+
+
+                    //檢查顯示以選取的類別種類
+                    $scope.checkedType();
+                    $scope.checkedKind();
+                })
+
+                //--存檔前事件 posting----------------------------
+                $scope.$on('posting', function (e, a_arg) {
+                    if (a_arg.status == Enum.status.insert) {
+                        //  $window.alert('來自新增 ');
+                        $scope.typeInsert();
+                        $scope.kindInsert();
+                    }
+                    else if (a_arg.status == Enum.status.edit) {
+                        // $window.alert('來自修改 ');
+                        $scope.typeInsert();
+                        $scope.kindInsert();
+                    }
+                    if ($scope.editRow.TMP == null) {
+                        $scope.editRow.TMP = null;
+                    }
+                });
+
+                //--存檔後事件----------------------------------------
+                $scope.$on('posted', function (e, a_arg) {
+                    if (a_arg.status == Enum.status.insert) {
+                        //  $window.alert('來自新增 ');
+                    }
+                    else if (a_arg.status == Enum.status.edit) {
+                        //  $window.alert('來自修改 ');
+                    }
+                    $("input[name='stxFILENAME1']").each(function () {
+                        $(this).val("");
+                    });
+
+                    //$("#UploadFilebtn").val("");/*上傳文字清空*/
+                    $scope.d_FILENAME1 = null;
+                    $scope.editRow.Fname = null;
+                    $scope.editRow.TMP = null;/*將TMP清空*/
+
+                    $scope.doSearch();/*重整頁面*/
+                });
+
+                //--新增後事件 detailInserted-----------------------------------------
+                $scope.$on('inserted', function (e, a_arg) {
+                    $scope.editRow.ImgData = [];
+                    $scope.editRow.FileDate = [];
+
+
+                    //清空checkbox
+                    for (var x = 0; x < $scope.opData.S_TYPES.length; x++) {
+                        $('#txtSHOP_TYPE' + $scope.opData.S_TYPES[x].KEY).prop('checked', false);
+                    }
+
+                    for (var x = 0; x < $scope.opData.S_KINDS.length; x++) {
+                        $('#txtSHOP_KIND' + $scope.opData.S_KINDS[x].KEY).prop('checked', false);
+                    }
+
+
+                    //設定預設值
+                    $scope.editRow.IS_ON = "0";
+                    $scope.editRow.SHOP_AUDIT = "90"
+                    $scope.editRow.SHOP_AUDIT_DATE = $filter('date')(new Date(), 'yyyy-MM-dd HH:mm:ss');
+
+                    //$("#UploadFilebtn").val("");
+                    /*上傳文字清空*/
+                    $("input[name='stxFILENAME1']").each(function () {
+                        $(this).val("");
+                    });
+                    $scope.d_FILENAME1 = null;
+                    $scope.editRow.Fname = null;
+                    $scope.editRow.TMP = null;/*將TMP清空*/
+                });
+
+                //--上傳前事件 masteruploading----------------------------------
+                $scope.$on("masteruploading", function (e, a_arg) {
+                    //主檔傳入檔名
+                    a_arg.files.push($scope.d_FILENAME1);
+
+                });
+
+                // --主檔/明細圖片取得上傳結果
+                $scope.$on("masteruploaded", function (e, a_arg) {
+                    if ($scope.FileName == "EXCEL_UPLOAD") {
+                        var type = $scope.type;
+                        if (type == "1") {
+                            if (!isEmpty($scope.d_FILENAME1)) {
+                                //取得[上傳檔案]名稱
+                                $scope.searchData.FILE_NAME = a_arg.files[0];
+                                a_arg.isShowMessage = false;
+
+                                //匯入執行
+                                if (!isEmpty($scope.searchData.FILE_NAME)) {
+                                    $scope.doImpMasterXLS();//執行完upload後開始執行讀取EXCEL
+                                    a_arg.isShowMessage = false;
+                                }
+                                else {
+                                    a_arg.async = true;
+                                    swal("請選擇檔案。", "", "warning").catch(swal.noop);
+                                }
+                            }
+                        }
+                    } else if ($scope.FileName == "SHOP_AUDIT_URL") {
+                        $scope.editRow.TMP = null;
+                        $scope.OldName = $scope.editRow.SHOP_AUDIT_URL;
+                        $scope.editRow.SHOP_AUDIT_URL = "DOC_SHOP_AUDIT_" + $scope.editRow.Fname;
+                        if ($scope.d_FILENAME1 != null) {
+                            $scope.editRow.TMP = a_arg.files[0];
+
+                            if ($scope.editRow.FileDate.length == 1) {
+                                $scope.editRow.FileDate.pop();
+                                $scope.editRow.FileDate.push({ NAME: $scope.d_FILENAME1.name, DocFile: $scope.d_FILENAME1, TMP: $scope.editRow.TMP, OldName: $scope.OldName, FIELD: $scope.FileName });
+                            } else {
+                                $scope.editRow.FileDate.push({ NAME: $scope.d_FILENAME1.name, DocFile: $scope.d_FILENAME1, TMP: $scope.editRow.TMP, OldName: $scope.OldName, FIELD: $scope.FileName });
+                            }
+
+                        }
+                    } else {
+                        $scope.editRow.TMP = null;
+                        if ($scope.FileName == "SHOP_IMG") {
+                            $scope.OldName = $scope.editRow.SHOP_IMG;
+                            $scope.editRow.SHOP_IMG = "PIC_SHOP_" + $scope.editRow.Fname;
+
+                        } else if ($scope.FileName == "CORP_NO_URL") {
+                            $scope.OldName = $scope.editRow.CORP_NO_URL;
+                            $scope.editRow.CORP_NO_URL = "PIC_SHOP_" + $scope.editRow.Fname;
+
+                        } else if ($scope.FileName == "SHOP_PRINCIPAL_URL") {
+                            $scope.OldName = $scope.editRow.SHOP_PRINCIPAL_URL;
+                            $scope.editRow.SHOP_PRINCIPAL_URL = "PIC_SHOP_" + $scope.editRow.Fname;
+                        }
+                        //主檔圖片傳入TMP
+                        if ($scope.d_FILENAME1 != null) {
+                            $scope.editRow.TMP = a_arg.files[0];
+
+                            if ($scope.editRow.ImgData.length == 0) {
+                                $scope.editRow.ImgData.push({ NAME: $scope.d_FILENAME1.name, ImgFile: $scope.d_FILENAME1, TMP: $scope.editRow.TMP, OldName: $scope.OldName, FIELD: $scope.FileName });
+
+                            } else {
+                                for (var i = 0; i < $scope.editRow.ImgData.length; i++) {
+                                    if ($scope.editRow.ImgData[i].FIELD == $scope.FileName) {
+                                        var FieldPos = i;
+                                    }
+                                }
+                                if (FieldPos != null) {
+                                    $scope.editRow.ImgData.splice(FieldPos, 1);
+                                    $scope.editRow.ImgData.push({ NAME: $scope.d_FILENAME1.name, ImgFile: $scope.d_FILENAME1, TMP: $scope.editRow.TMP, OldName: $scope.OldName, FIELD: $scope.FileName });
+                                } else {
+                                    $scope.editRow.ImgData.push({ NAME: $scope.d_FILENAME1.name, ImgFile: $scope.d_FILENAME1, TMP: $scope.editRow.TMP, OldName: $scope.OldName, FIELD: $scope.FileName });
+                                }
+                            }
+                        }
+                    }
+
+
+
+
+                    //$scope.d_FILENAME1 = null;
+                    //$scope.editRow.Fname = null;
+                    //$scope.editRow.TMP = null;/*將TMP清空*/
+
+
+                })
+
+                //--刪除前事件 deleting ----------------------------------------
+                $scope.$on('deleting', function (e, a_arg) {
+                    //欄位值的檢查
+                    a_arg.message = '';
+                    a_arg.async = true;
+                    swal({
+                        title: "您確定要刪除此筆資料嗎？",
+                        text: "",
+                        type: "warning",
+                        showCancelButton: true,
+                        confirmButtonText: '確定',
+                        confirmButtonClass: "text-dark",
+                        confirmButtonColor: '#FFD900',
+                        cancelButtonText: "取消"
+                    }).then(function () {
+                        a_arg.defer.resolve();
+                    })
+
+                    //刪除類別種類
+                    var l_delta = newDeltaQuOther();
+
+                    l_delta.name = "deleteTypeKind";
+                    l_delta.oldRow.SHOP_ID = a_arg.oldRow.SHOP_ID;
+
+                    $scope.doQuOther(l_delta).then(function (a_result) { });
+
+                });
+
+                $scope.$on('deleted', function (e, a_arg) {
+
+                })
+
+                //--匯入excel結果 impMasterXLSed ----------------------------------------
+                $scope.$on("impMasterXLSed", function (e, a_arg) {
+                    if (a_arg.message.indexOf("插入重複的索引鍵") != -1) {
+                        a_arg.message = "此資料已存在，無法儲存！";
+                    }
+                    else {
+                        a_arg.message = a_arg.result.msg;
+                        $scope.searchData.FILE_NAME = "";
+                        $("input[name='show_d_file_name']").val('');//將名稱清空，避免重複上傳
+                        $("input[type='file']").val('');
+                        $scope.d_FILENAME1 = "";
+                        $('#importModal').modal('hide');
+
+                        swal("匯入成功！", "", "success").catch(swal.noop);
+
+                        $scope.doSearch();
+                    }
+
+                })
+
+                //--匯入excel錯誤訊息 impMasterXLS_error----------------------------
+                $scope.$on("impMasterXLS_error", function (e, a_arg) {
+                    if (a_arg.msg.indexOf("重複的索引鍵") != -1) {
+                        a_arg.msg = "資料重複，請檢查後匯入！";
+                    }
+                    if (a_arg.msg.indexOf("字串或二進位資料會被截斷") != -1) {
+                        a_arg.msg = "資料格式錯誤，請檢查！";
+                    }
+
+                });
+
+                //--取得原先勾選類別(從資料庫) --------------------------------
+                $scope.checkedType = function () {
+                    var l_delta = newDeltaQuOther();
+
+                    l_delta.name = "GetCheckedType";
+                    l_delta.oldRow.CheckedTypes = {};
+                    l_delta.oldRow.SHOP_ID = $scope.editRow.SHOP_ID;
+                    $scope.doQuOther(l_delta).then(function (a_result) {
+                        if (a_result.CheckedTypes != null) {
+                            $scope.CheckedType = a_result.CheckedTypes;
+
+                            for (var x = 0; x < $scope.opData.S_TYPES.length; x++) {
+                                $('#txtSHOP_TYPE' + $scope.opData.S_TYPES[x].KEY).prop('checked', false);
+                            }
+
+                            for (var x = 0; x < $scope.opData.S_TYPES.length; x++) {
+                                for (var j = 0; j < $scope.CheckedType.length; j++) {
+                                    if ($('#txtSHOP_TYPE' + $scope.opData.S_TYPES[x].KEY).val() == $scope.CheckedType[j].TYPE_ID) {
+                                        $('#txtSHOP_TYPE' + $scope.opData.S_TYPES[x].KEY).prop('checked', true);
+                                    }
+                                }
+                            }
+                        }
+                    })
+                }
+
+                //--取得原先勾選種類(從資料庫) --------------------------------
+                $scope.checkedKind = function () {
+                    var l_delta = newDeltaQuOther();
+
+                    l_delta.name = "GetCheckedKind";
+                    l_delta.oldRow.CheckedKinds = {};
+                    l_delta.oldRow.SHOP_ID = $scope.editRow.SHOP_ID;
+                    $scope.doQuOther(l_delta).then(function (a_result) {
+                        if (a_result.CheckedKinds != null) {
+                            $scope.CheckedKind = a_result.CheckedKinds;
+
+                            for (var x = 0; x < $scope.opData.S_KINDS.length; x++) {
+                                $('#txtSHOP_KIND' + $scope.opData.S_KINDS[x].KEY).prop('checked', false);
+                            }
+
+                            for (var x = 0; x < $scope.opData.S_KINDS.length; x++) {
+                                for (var j = 0; j < $scope.CheckedKind.length; j++) {
+                                    if ($('#txtSHOP_KIND' + $scope.opData.S_KINDS[x].KEY).val() == $scope.CheckedKind[j].KIND_ID) {
+                                        $('#txtSHOP_KIND' + $scope.opData.S_KINDS[x].KEY).prop('checked', true);
+                                    }
+                                }
+                            }
+                        }
+                    })
+                }
+
+                //-- 取得選取類別種類
+                $scope.getTypes = function () {
+
+                    //店家類別
+                    var stype = [];
+                    $("input[name='txtSHOP_TYPE']:checked").each(function () {
+                        var typeone = {
+                            STYPE_ID: $(this).val(),
+                        };
+                        stype.push(typeone);
+                    });
+                    return stype;
+
+
+                }
+
+                $scope.getKinds = function () {
+                    //店家種類
+                    var skind = [];
+                    $("input[name='txtSHOP_KIND']:checked").each(function () {
+                        var kindone = {
+                            SKIND_ID: $(this).val(),
+                        };
+                        skind.push(kindone);
+                    });
+                    return skind;
+                }
+
+                //--寫入類別--------------------------------------
+                $scope.typeInsert = function () {
+
+                    var stypelist = $scope.getTypes();
+
+                    if (stypelist != null) {
+                        var l_delta = newDeltaQuOther();
+
+                        l_delta.name = "typeInsert";
+                        l_delta.oldRow.SHOP_ID = $scope.editRow.SHOP_ID;
+                        l_delta.oldRow.TYPE = stypelist;
+
+                        $scope.doQuOther(l_delta).then(function (a_result) {
+                        });
+                    }
+                }
+
+                //--寫入種類--------------------------------------
+                $scope.kindInsert = function () {
+
+                    var skindlist = $scope.getKinds();
+
+                    if (skindlist != null) {
+                        var l_delta = newDeltaQuOther();
+
+                        l_delta.name = "kindInsert";
+                        l_delta.oldRow.SHOP_ID = $scope.editRow.SHOP_ID;
+                        l_delta.oldRow.KIND = skindlist;
+
+                        $scope.doQuOther(l_delta).then(function (a_result) {
+                        });
+                    }
+                }
+
+                //匯入 選擇檔案時更新欄位名稱
+                $(function () {
+                    $("input[name='stxtD_FILENAME1']").bind("change", function (event) {
+                        $scope.type = "1";
+                        if (event.target.files.length > 0) {
+                            var file = event.target.files[0];
+                            $("input[name='show_d_file_name']").val(file.name);
+                        }
+                        else {
+                            $("input[name='show_d_file_name']").val('');
+                        }
+                    });
+                });
+            }]);//end of controller
+
+        //預覽圖片函式
+        function readURL(input) {
+            if (input.files && input.files[0]) {
+                var reader = new FileReader();
+                reader.onload = function (e) {
+                    $('#UploadFileImg').attr('src', e.target.result);
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+    </script>
+}
+

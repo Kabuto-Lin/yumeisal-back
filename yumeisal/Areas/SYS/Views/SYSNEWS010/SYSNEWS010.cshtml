@@ -1,0 +1,245 @@
+﻿<!--
+  程式名稱: 系統公佈欄維護
+  系統代號: SYS
+  作    者: 哲瑋
+  異動記錄:
+  Date        PG         Memo
+  ---------   ---------  -------------------------
+
+-->
+
+@{
+    ViewBag.Title = "系統公佈欄維護";
+    Layout = "~/Views/Shared/_MLayout.cshtml";
+}
+
+<!-- 主檔的Edit Panel panelMaster ----------------------------------------->
+@section panelMaster {
+    <form name="masterForm" class="form-horizontal" role="form">
+        <div class="row form-group">
+            <div class="col-md-2 control-title">
+                <label for="txtNEWS_NO" class="control-label" ng-class="isRequiredClass('NEWS_NO')">
+                    <span class="error-block">
+                        <i class="fa-solid fa-triangle-exclamation error-icon" style="margin-left: -57px;" ng-show="masterForm.txtNEWS_NO.$error.required" data-bs-toggle="tooltip" data-bs-placement="right" title="[編號]不可空白！"></i>
+                    </span>
+                    編號
+                </label>
+            </div>
+            <div class="col-md-4">
+                <input name="txtNEWS_NO" id="txtNEWS_NO" type="text" class="form-control" ng-model="editRow.NEWS_NO" ng-disabled="isReadOnly('NEWS_NO')" ng-required="isRequired('NEWS_NO')">
+            </div>
+
+            <div class="col-md-2 control-title">
+                <label for="txtNEWS_DATE" class="control-label">
+                    公告日期
+                </label>
+            </div>
+            <div class="col-md-4">
+                <input id="txtNEWS_DATE" type="text" class="form-control datepicker" ng-model="editRow.NEWS_DATE" readonly placeholder="請選擇日期" only-date-tw>
+            </div>
+        </div>
+        <div class="row form-group">
+            <div class="col-md-2 control-title">
+                <label for="txtNEWS_ISOVER" class="control-label" ng-class="isRequiredClass('NEWS_ISOVER')">
+                    <span class="error-block">
+                        <i class="fa-solid fa-triangle-exclamation error-icon" ng-show="masterForm.txtNEWS_ISOVER.$error.required" data-bs-toggle="tooltip" data-bs-placement="right" title="[標題]不可空白！"></i>
+                    </span>
+                    手動下架
+                </label>
+            </div>
+
+            <div class="col-md-4">
+                <label class="radio-inline">
+                    <input name="rdoNEWS_ISOVER" id="rdoNEWS_ISOVER0" type="radio" class="" ng-model="editRow.NEWS_ISOVER" value="0" ng-disabled="isReadOnly('NEWS_ISOVER')" ng-required="isRequired('NEWS_ISOVER')">否
+                </label>
+                <label class="radio-inline">
+                    <input name="rdoNEWS_ISOVER" id="rdoNEWS_ISOVER1" type="radio" class="" ng-model="editRow.NEWS_ISOVER" value="1" ng-disabled="isReadOnly('NEWS_ISOVER')" ng-required="isRequired('NEWS_ISOVER')">下架
+                </label>
+            </div>
+        </div>
+        <div class="row form-group">
+            <div class="col-md-2 control-title">
+                <label for="txtNEWS_TITLE" class="control-label" ng-class="isRequiredClass('NEWS_TITLE')">
+                    <span class="error-block">
+                        <i class="fa-solid fa-triangle-exclamation error-icon" ng-show="masterForm.txtNEWS_TITLE.$error.required" data-bs-toggle="tooltip" data-bs-placement="right" title="[標題]不可空白！"></i>
+                    </span>
+                    標題
+                </label>
+            </div>
+            <div class="col-md-4">
+                <input name="txtNEWS_TITLE" id="txtNEWS_TITLE" type="text" class="form-control" maxlength="40" ng-model="editRow.NEWS_TITLE" ng-disabled="isReadOnly('NEWS_TITLE')" ng-required="isRequired('NEWS_TITLE')">
+            </div>
+
+            <div class="col-md-2 control-title">
+                <label for="txtNEWS_WEIGHT" class="control-label" ng-class="isRequiredClass('NEWS_WEIGHT')">
+                    <span class="error-block">
+                        <i class="fa-solid fa-triangle-exclamation error-icon" ng-show="masterForm.txtNEWS_WEIGHT.$error.required" data-bs-toggle="tooltip" data-bs-placement="right" title="[標題]不可空白！"></i>
+                    </span>
+                    權重(0~255)
+                </label>
+            </div>
+            <div class="col-md-4">
+                <input name="txtNEWS_WEIGHT" id="txtNEWS_WEIGHT" type="number" class="form-control" min="0" max="255" ng-model="editRow.NEWS_WEIGHT" ng-disabled="isReadOnly('NEWS_WEIGHT')" ng-required="isRequired('NEWS_WEIGHT')" placeholder="0~255 (預設值:100)">
+            </div>
+        </div>
+
+        <div class="row form-group">
+            <div class="col-md-2 control-title">
+                <label for="txtNEWS_CONTENT" class="control-label">
+                    <span class="error-block">
+                        <i class="fa-solid fa-triangle-exclamation error-icon" ng-show="masterForm.txtNEWS_CONTENT.$error.required" data-bs-toggle="tooltip" data-bs-placement="right" title="[內容]不可空白！"></i>
+                    </span>
+                    內容
+                </label>
+            </div>
+
+            <div class="col-md-10">
+                <textarea name="txtNEWS_CONTENT" id="txtNEWS_CONTENT" class="form-control" ng-model="editRow.NEWS_CONTENT" ng-required="isRequired('NEWS_CONTENT')" rows="10"></textarea>
+            </div>
+        </div>
+        <div class="row form-group">
+            <div class="col-md-2 control-title">
+                <label for="txtNEWS_BDATE" class="control-label">開始時間</label>
+            </div>
+            <div class="col-md-4">
+                <input id="txtNEWS_BDATE" type="text" class="form-control datetimepicker" ng-model="editRow.NEWS_BDATE" readonly placeholder="請選擇時間" only-date-time>
+            </div>
+
+            <div class="col-md-2 control-title">
+                <label for="txtNEWS_EDATE" class="control-label">結束時間</label>
+            </div>
+            <div class="col-md-4">
+                <input id="txtNEWS_EDATE" type="text" class="form-control datetimepicker" ng-model="editRow.NEWS_EDATE" readonly placeholder="請選擇時間" only-date-time>
+            </div>
+        </div>
+    </form>
+}
+
+
+<!-- 查詢的Search Panel panelSearch ------------------------------------------>
+@section panelSearch {
+    <form name="searchForm" class="form-horizontal" role="form">
+        @*<div class="form-group">
+                <label for="inputEmail3" class="col-xs-4 control-label">類別代碼</label>
+                <div class="col-xs-4">
+                    <input type="text" class="form-control" ng-model="searchData.NEWS_NO">
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="inputPassword3" class="col-xs-4 control-label">類別名稱</label>
+                <div class="col-xs-4">
+                    <div class="input-group">
+                        <input type="text" class="form-control" ng-model="searchData.NEWS_TITLE">
+                        <my-qubtn id="sbtnSYS_ID"></my-qubtn>
+                    </div>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="inputPassword3" class="col-xs-4 control-label">系統別</label>
+                <div class="col-xs-4">
+                    <select class="form-control" ng-model="searchData.SYS_ID" ng-options="m.KEY as m.DESC for m in opData.COMSYS_ID">
+                        <option value=""></option>
+                    </select>
+                </div>
+            </div>*@
+    </form>
+}
+
+
+@section Scripts {
+    <script type="text/javascript">
+        var myApp = angular.module('myApp', ['ngGrid', 'ksijs']);
+        //controller
+        myApp.controller('MCtrl', ['$scope', '$window', 'ksiEnum', 'ksiLib',
+            function ($scope, $window, Enum, myLib) {
+                //程式代碼
+                $scope.progNo = 'SYSNEWS010';
+                //--初始化initializing ----取得程式初始設定，放入Master物件(傳入參數)//Resource.action([parameters], [success], [error])
+                myLib.init($scope, myLib);
+                //定義Grid欄位內容(放在後面init)
+                $scope.gridMaster.columnDefs = [];
+                $scope.gridMaster.columnDefs.push({ field: 'NEWS_NO', displayName: '編號', width: '100px', pinnable: true });
+                $scope.gridMaster.columnDefs.push({ field: 'NEWS_TITLE', displayName: '標題', width: '300px', pinnable: true });
+                $scope.gridMaster.columnDefs.push({ field: 'NEWS_CONTENT', displayName: '內容', width: '100px', pinnable: false });
+                $scope.gridMaster.columnDefs.push({ field: 'NEWS_BDATE', displayName: '開始日期', width: '100px', pinnable: false });
+                $scope.gridMaster.columnDefs.push({ field: 'NEWS_EDATE', displayName: '結束日期', width: '100px', pinnable: false });
+                $scope.gridMaster.columnDefs.push({ field: 'NEWS_WEIGHT', displayName: '權重', width: '100px', pinnable: false });
+                $scope.gridMaster.columnDefs.push({ field: 'NEWS_ISOVER', displayName: '下架', width: '100px', pinnable: false, cellTemplate: getCellTemplate_Common_lbl("{{ \COL_FIELD\ == '0'? '否':'下架'}}") });
+                $scope.gridMaster.columnDefs.push({ field: 'MOD_USER', displayName: '異動者代碼', width: '100px', pinnable: false });
+                $scope.gridMaster.columnDefs.push({ field: 'MOD_DTE', displayName: '異動日期', width: '100px', pinnable: false });
+                $scope.gridMaster.columnDefs.push({ field: 'CRT_USER', displayName: '建檔者代碼', width: '100px', pinnable: false });
+                $scope.gridMaster.columnDefs.push({ field: 'CRT_DTE', displayName: '建檔日期', width: '100px', pinnable: false});
+
+
+                //定義事件
+                //--新增後事件 inserted ----------------------------------------
+                $scope.$on('inserted', function (e, a_arg) {
+                    //設定欄位預設值
+                    a_arg.newRow['NEWS_TITLE'] = '';
+                    a_arg.newRow['NEWS_CONTENT'] = '';
+                    a_arg.newRow['NEWS_DATE'] = '';
+                    a_arg.newRow['NEWS_BDATE'] = '';
+                    a_arg.newRow['NEWS_EDATE'] = '';
+                    a_arg.newRow['NEWS_WEIGHT'] = 100;
+                    a_arg.newRow['NEWS_ISOVER'] = '0';
+                });
+                //--存檔前事件 posting ----------------------------------------
+                $scope.$on('posting', function (e, a_arg) {
+                    if (a_arg.status == Enum.status.insert) {
+                        //  $window.alert('來自新增 ');
+                    }
+                    else if (a_arg.status == Enum.status.edit) {
+                        // $window.alert('來自修改 ');
+                    }
+                    //欄位值的檢查
+                    //if (isEmpty(a_arg.newRow['SYS_ID'])) {
+                    //    a_arg.message = '系統別不可空白！ ';
+                    //    a_arg.cancel = true;
+                    //}
+                });
+                //--存檔後事件 posted ----------------------------------------
+                $scope.$on('posted', function (e, a_arg) {
+                    if (a_arg.status == Enum.status.insert) {
+                        //  $window.alert('來自新增 ');
+                    }
+                    else if (a_arg.status == Enum.status.edit) {
+                        //  $window.alert('來自修改 ');
+                    }
+                    //不顯示存檔成功訊息
+                    //a_arg.isShowMessage = false;
+                });
+
+                //--刪除前事件 deleting ----------------------------------------
+                $scope.$on('deleting', function (e, a_arg) {
+
+                });
+
+                //--捲動事件 scrolled ----------------------------------------
+                $scope.$on('scrolled', function (e, a_arg) {
+
+                });
+
+
+                //--QuModal查詢子視窗接收資料事件 quModalInited-- 將初始值放入查詢畫面欄位--------------------
+                $scope.$on("quModalInited", function (e, a_arg) {
+                    //隱藏mastergrid
+                })
+
+                //以下為QuModal查詢子視窗 Demo Code -------------------------------------------------------------------
+                //--QuModal查詢子視窗顯示事件 quModaling --設定查詢子視窗屬性及預設參數--------------------------------------
+                $scope.$on("quModaling", function (e, a_arg, a_gridRow) {
+                    //設定查詢子視窗屬性及預設參數
+                })
+                //--QuModal查詢子視窗回傳資料事件 quModalCallbacked ----------------------------------------
+                $scope.$on("quModalCallbacked", function (e, a_arg) {
+                })
+
+                //--查詢後事件 searched ----------------------------------------
+                $scope.$on("searched", function (e, a_arg) {
+                    //  alert('查詢成功！');
+                });
+
+            }]);//end of controller
+    </script>
+}
+}

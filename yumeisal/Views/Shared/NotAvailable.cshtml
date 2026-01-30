@@ -1,0 +1,76 @@
+﻿@using publicLangString = yumeisal.Resources.PublicLangString;
+@using langString = yumeisal.Resources.Views.Shared.Layout;
+
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>@publicLangString.系統名稱</title>
+    <link href="~/css/Site.min.css" rel="stylesheet" />
+    <link href="~/css/Index.min.css" rel="stylesheet" />
+    <link href="~/css/reset.css" rel="stylesheet" />
+    <link href="~/lib/bootstrap/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="~/lib/ng-grid/css/ng-grid-2.0.11.css" rel="stylesheet" />
+    <link href="~/lib/ui-select/select.css" rel="stylesheet" />
+    <link href="~/lib/sweetalert2/6.4.2/sweetalert2.min.css" rel="stylesheet" />
+    <link href="~/lib/jquery/css/jquery-ui-1.10.4.Datepicker.css" rel="stylesheet" />
+    <link href="~/lib/jquery/css/jquery-ui-timepicker-addon.css" rel="stylesheet" />
+
+    <script src="~/js/modernizr-2.6.2.js"></script>
+
+    <!--[if IE]><!-->
+    <script src="~/js/promise.min.js"></script>
+    <!--<![endif]-->
+
+</head>
+<body>
+    @*--最外層container----*@
+    <div class="container body-content">
+
+        <!-- 程式內頁 GridMaster及Edit Panel ------------------------------------------>
+        <div class="panel panel-info center-block" style="width: 50%; margin-top: 15px;">
+            <div class="panel-heading">
+                <div class="row text-center">
+                    <h3 style="margin-top: 5px; margin-bottom: 5px; display: inline-block">@langString.錯誤</h3>
+                </div>
+            </div>
+            <!-- Search Panel ------------------------------------------>
+            <div class="panel-body" style="position:relative;color: #dd1144">
+                <h4><strong>@langString.非執行階段訊息</strong></h4>
+                <h5>@langString.子系統：@ViewBag.Area</h5>
+                <h5>@langString.程式代碼：@ViewBag.Prog_No</h5>
+                <h5>@langString.程式區分：@ViewBag.Prog_Id</h5>
+                <h5>@langString.每月可執行日：@ViewBag.Run_day</h5>
+                <h5>@langString.每週可執行日：@ViewBag.Run_wday</h5>
+                <h5>@langString.可執行時間起：@ViewBag.Run_time_b</h5>
+                <h5>@langString.可執行時間迄：@ViewBag.Run_time_e</h5>
+            </div>@*-end-panel-body--*@
+        </div>@*-end-panel*@
+    </div>@*-end-最外層container----*@
+
+
+
+
+    <!-- javascript ------------------------------------------>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/jquery/jquery-ui-1.10.4.Datepicker.js"></script>
+    <script src="~/lib/jquery/jquery-ui-timepicker-addon.js"></script>
+    <script src="~/lib/jquery/jquery.ui.datepicker-zh-TW.js"></script>
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.min.js"></script>
+    <script src="~/js/respond.min.js"></script>
+
+    <script type="text/javascript">
+        /*--(document).ready -------------------- */
+        $(document).ready(function () {
+        });
+
+    </script>
+
+</body>
+</html>

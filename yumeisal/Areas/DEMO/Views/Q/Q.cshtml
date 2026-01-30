@@ -1,0 +1,145 @@
+﻿@{
+    ViewBag.Title = "Q";
+    Layout = "~/Views/Shared/_QLayout.cshtml";
+}
+
+<!-- 查詢的Search Panel panelSearch ------------------------------------------>
+@section panelMaster {
+    <form name="searchForm" class="form-horizontal" role="form">
+        <div class="row form-group">
+            <div class="col-md-2 control-title">
+                <label for="stxtID" class="control-label" ng-class="isRequiredClass('ID')">代碼</label>
+            </div>
+            <div class="col-md-4">
+                <div class="row gx-0">
+                    <div class="col-5">
+                        <div class="input-group">
+                            <input name="stxtID_B" type="text" class="form-control" ng-model="searchData.ID_B">
+                            <my-qubtn id="sbtnID_B"></my-qubtn>
+                        </div>
+                    </div>
+                    <div class="col-2 text-center"><label class="between-label">~</label></div>
+                    <div class="col-5">
+                        <div class="input-group">
+                            <input name="stxtID_E" type="text" class="form-control" ng-model="searchData.ID_E">
+                            <my-qubtn id="sbtnID_E"></my-qubtn>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row form-group">
+            <div class="col-md-2 control-title">
+                <label for="stxtNAME" class="control-label" ng-class="isRequiredClass('NAME')">名稱</label>
+            </div>
+            <div class="col-md-4">
+                <input name="stxtNAME" type="text" class="form-control" ng-model="searchData.NAME">
+            </div>
+        </div>
+        <div class="row form-group">
+            <div class="col-md-2 control-title">
+                <label for="stxtSEX" class="control-label">性別</label>
+            </div>
+            <div class="col-md-4">
+                <ui-select name="stxtSEX" ng-model="searchData.SEX" theme="bootstrap" title="請選擇一項" ng-required="isRequired('SEX')">
+                    <ui-select-match placeholder="選擇..." allow-clear="true">{{$select.selected.DESC}}</ui-select-match>
+                    <ui-select-choices repeat="m.KEY as m in opData.SEX | propsFilter: {KEY: $select.search, DESC: $select.search}">
+                        <div ng-bind-html="m.DESC | highlight: $select.search"></div>
+                    </ui-select-choices>
+                </ui-select>
+            </div>
+        </div>
+    </form>
+}
+
+
+@section Scripts {
+    <script type="text/javascript">
+        var myApp = angular.module('myApp', ['ngGrid', 'ksijs']);
+        //controller
+        myApp.controller('MCtrl', ['$scope', '$window', 'ksiEnum', 'ksiLib',
+            function ($scope, $window, Enum, myLib) {
+                //程式代碼
+                $scope.progNo = 'Q';
+                //--初始化initializing ----取得程式初始設定，放入Master物件(傳入參數)//Resource.action([parameters], [success], [error])
+                myLib.init($scope, myLib);
+                //--定義Grid欄位內容(放在後面init)--------------------
+                $scope.gridMaster.columnDefs = [];
+                $scope.gridMaster.columnDefs.push({ field: 'ID', displayName: '代碼', width: '100px', pinnable: true });
+                $scope.gridMaster.columnDefs.push({ field: 'NAME', displayName: '姓名', width: '300px', pinnable: true });
+                $scope.gridMaster.columnDefs.push({ field: "SEX", displayName: "性別", width: '100px', pinnable: true });
+
+                //定義子查詢視窗
+                $scope.quModals.push({ sender: 'sbtnID_B', url: '/Demo/Q', isMultiSelect: false, isAutoSearch: false });
+                $scope.quModals.push({ sender: 'sbtnID_E', url: '/Demo/Q', isMultiSelect: false, isAutoSearch: false });
+                //--QuModal查詢子視窗(被呼叫方)------------------------------------------------------------------
+                //--設定gridMaster UI，QuModal子查詢程式需加這行--------------------
+                $scope.setGridMasterUI();
+
+                $scope.selectedRow = null;
+                $scope.gridMaster.dblClickFn = function (a_row) {
+                    if ($scope.gridMaster.ngGrid.data.length <= 0) return;
+                    $scope.selectedRow = a_row;
+                    $scope.doGetRow_dblClick(a_row);
+                }
+
+                $scope.$on("inited", function (e, a_arg) {
+                    $scope.opData.SEX = [{ KEY: "0", DESC: "女" }, { KEY: "1", DESC: "男" }];
+                })
+
+                $scope.$on("searching", function (e, a_arg) {
+                    $scope.searchData.ID_B = nvl($scope.searchData.ID_B, 0);
+                    $scope.searchData.ID_E = nvl($scope.searchData.ID_E, 0);
+                });
+
+                //--QuModal查詢子視窗接收資料事件 quModalInited-- 將初始值放入查詢畫面欄位--------------------
+                $scope.$on("quModalInited", function (e, a_arg) {
+                    $scope.searchData.ID_B = nvl(a_arg.oldRow['ID'], '');
+                    $scope.searchData.NAME = nvl(a_arg.oldRow['NAME'], '');
+                    $scope.searchData.SEX = nvl(a_arg.oldRow['SEX'], '');
+                    if (a_arg.isAutoSearch)
+                        $scope.onBtnSearchClick();
+                })
+
+                //--QuModal查詢子視窗回傳資料前事件 quModalCallbacking -----------------------------------
+                //--檢查欲回傳之資料、或加入額外欲回傳的資料、或將回傳的資料加工--------------------------
+                $scope.$on("quModalCallbacking", function (e, a_arg) {
+                    // a_arg.oldRow['NAME'] = a_arg.oldRow['NAME'] + 'AA';
+                })
+
+
+                //--QuModal查詢子視窗(呼叫方)----------------------------------------------------------------------------
+                //--QuModal查詢子視窗顯示事件 quModaling --設定查詢子視窗屬性及預設參數--------------------------------------
+                $scope.$on("quModaling", function (e, a_arg, a_gridRow) {
+                    //設定查詢子視窗屬性及預設參數
+                    if (a_arg.sender == 'sbtnID_B'.toUpperCase()) {
+                        a_arg.oldRow.ID = $scope.searchData.ID_B;
+                        a_arg.oldRow.SEX = $scope.searchData.SEX;
+                    }
+                    if (a_arg.sender == 'sbtnID_E'.toUpperCase()) {
+                        a_arg.oldRow.ID = $scope.searchData.ID_E;
+                        a_arg.oldRow.SEX = $scope.searchData.SEX;
+                    }
+                    if (a_arg.sender == 'sbtnM'.toUpperCase()) {
+                        a_arg.oldRow.ID = $scope.selectedRow.ID;
+                        a_arg.oldRow.NAME = $scope.selectedRow.NAME;
+                    }
+                })
+                //--QuModal查詢子視窗回傳資料事件 quModalCallbacked ----------------------------------------
+                $scope.$on("quModalCallbacked", function (e, a_arg) {
+                    if ((a_arg.sender == "Q".toUpperCase()) && (a_arg.dst == "sbtnID_B".toUpperCase())) {
+                        $scope.searchData.ID_B = a_arg.oldRow['ID'];
+                        $scope.searchData.NAME = a_arg.oldRow['NAME'];
+                        $scope.searchData.SEX = a_arg.oldRow['SEX'];
+                    }
+                    if ((a_arg.sender == "Q".toUpperCase()) && (a_arg.dst == "sbtnID_E".toUpperCase())) {
+                        $scope.searchData.ID_E = a_arg.oldRow['ID'];
+                        $scope.searchData.NAME = a_arg.oldRow['NAME'];
+                        $scope.searchData.SEX = a_arg.oldRow['SEX'];
+                    }
+                })
+            }]);//end of controller
+    </script>
+}
+}
+

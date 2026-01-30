@@ -1,0 +1,57 @@
+﻿@{
+    Layout = "~/Areas/SHOP/Views/Shared/_ShopLayout.cshtml";
+}
+<html>
+<head>
+    <meta name="viewport" content="width=device-width" />
+    <title>AfterLineNotifyLogin</title>
+    <link href="~/lib/sweetalert2/6.4.2/sweetalert2.css" rel="stylesheet" />
+</head>
+<body>
+    <div id="divResult"></div>
+    @if (!string.IsNullOrEmpty(Convert.ToString(ViewBag.error)))
+    {
+        <h1>@ViewBag.error</h1>
+        <h2>@ViewBag.error_description</h2>
+    }
+
+
+    @if (!string.IsNullOrEmpty(Convert.ToString(ViewBag.access_token)))
+    {
+
+    }
+
+    <script type="text/javascript">
+
+        window.onload = function() {
+            debugger;
+            //alert(123);
+            let strError = '@ViewBag.error';
+            let strErrorDescription = '@ViewBag.error_description';
+            let userObj = '@ViewBag.access_token';
+            //
+
+            if (strError != "") {
+                swal(strError + " " + strErrorDescription, '', 'warning').catch(swal.noop);
+            }
+            else {
+                localStorage.setItem('UserObj', userObj);
+                window.opener.document.getElementById("LineToken").value = localStorage.getItem('UserObj');
+            }
+
+            window.opener.document.getElementById("exit").click();
+
+            window.opener.access_token = '@ViewBag.access_token';
+
+
+
+            window.close();
+
+        }
+    </script>
+
+</body>
+
+
+</html>
+

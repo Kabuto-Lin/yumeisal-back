@@ -1,0 +1,71 @@
+thead{
+    background-color: #7B9414;
+    color: #fff;
+    padding: 10px 15px;
+    border:1px #7B9414 solid;
+}
+
+tbody{
+    border: 1px solid #9A9A9A;
+}
+
+th,td{
+    padding: 1rem 0.5rem !important;
+    font-weight: 400;
+}
+
+table a{
+    text-decoration: none;
+    color: #454545;
+}
+
+/*表格樣式*/
+.mytable > :not(:first-child) {
+    border-top: 1px #9A9A9A !important;
+}
+
+/* 頁碼與按鈕 */
+
+.page_list{
+    margin-top: 20px;
+    justify-content: space-around;
+}
+
+.page_list i{
+    color: #fff;
+    font-size: 20px;
+}
+
+.page_list button{
+    background-color: #7B9414;
+}
+
+.page{
+    background-color: #F2F2F2;
+    text-align: center;
+    padding: 7px;
+    border-radius: 0.2rem;
+}
+.pageNow{
+    background-color: #7B9414;
+    color: #fff;
+}
+
+
+.news_img{
+    width: 100%;
+    margin-bottom: 1rem;
+}
+
+.news_in{
+    max-width: 800px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.btnColor {
+    background-color: #7B9414;
+    color:#FFFFFF;
+    width:100%;
+    font-weight:bold;
+}

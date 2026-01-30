@@ -1,0 +1,232 @@
+﻿@{
+    Layout = "~/Areas/HOMEWEB/Views/Shared/_HomeLayout.cshtml";
+}
+
+@section AddToHead{
+    <link href="~/css/YUMEI/Login.css" rel="stylesheet">
+}
+
+    <div class="bg">
+        <img src="~/images/FREONTEND/bg.jpg" alt="bg">
+    </div>
+    <div class="container">
+        <div class="card px-4 mx-auto">
+            <img class="logo mx-auto mb-3" src="~/images/FREONTEND/logo.png" alt="logo">
+            <p class="text-center fw-bold" style=" color: #7B9414; font-size: 20px">蔬果訂購平台</p>
+            @*<p class="text-center">孕育美好 &nbsp;&nbsp; 品味生活</p>*@
+            <form method="post" class="login-validation {{className}}" novalidate="">
+                <div class="mb-3">
+                    <input placeholder="帳號或統一編號" type="text" class="form-control" id="Account" ng-model="editRow.Account" ng-required="true">
+                </div>
+                <div class=" position-relative">
+                    <input placeholder="密碼" type="password" class="form-control" id="Password" ng-model="editRow.Password" ng-required="true">
+                    <label><img src="/images/eye_open.png" id="eyes1" style="top:10px;right:28px"></label>
+                </div>
+                <div class="mb-3">
+                    @*<label for="verify" class="form-label">驗證碼</label>*@
+                    <div class="input-group">
+                        <input type="text" class="form-control" id="verify" ng-model="editRow.CODE" maxlength="4">
+                        <img id="ValidateCode" class="imgCode" style="width: 90px;" src="@Url.Action("GetValidateCode")">
+                    </div>
+                    <a class="return" href="" ng-click="changeCode()"><i class="fas fa-undo"></i>重新產生驗證碼</a>
+                </div>
+                <div class="mb-3">
+                    <input type="checkbox" id="remember" /><span>記住帳號密碼</span>
+                </div>
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between">
+                        <div>沒有帳號？<a href="~/HOMEWEB/Register/Index">去註冊</a></div>
+                        <div><a href="~/HOMEWEB/Forget/Index" style="color:#212529;">忘記密碼</a></div>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-main w-100 mb-5" ng-click="LOGIN(e)">登入</button>
+                @Html.AntiForgeryToken()
+            </form>
+        </div>
+    </div>
+
+    <script src="~/js/YUMEI/my-login.js"></script>
+
+    @section Scripts {
+    <script type="text/javascript">
+        //獲取元素（兩種方式都可以）
+        var password = document.getElementById('Password');
+        var imgs = document.getElementById('eyes1');
+        //下面是一個判斷每次點選的效果
+        var flag = 0;
+        imgs.onclick = function() {
+            if (flag == 0) {
+                password.type = 'text';
+                eyes1.src = "/images/eye_close.png";
+                password.classList.add("show_pass");
+                flag = 1;
+            } else {
+                password.type = 'password';
+                eyes1.src = "/images/eye_open.png";
+                password.classList.remove("show_pass");
+                flag = 0;
+            }
+        }
+
+
+
+
+
+        var myApp = angular.module('myApp', ['ngResource']);
+        //資料Web Server 例︰http:/localhost/api/apiMKCCOM01/:action
+        myApp.factory('myServer', ['$resource', function($resource) {
+            return $resource('/api/:controller/:action', { action: 'Init' }, {
+                'QuOther': {
+                    method: 'POST', params: { action: 'QuOther' }, isArray: false,
+                    headers: {
+        @* "RequestVerificationToken": "@helpString.GetAntiForgeryToken(Html)" *@
+                'RequestVerificationToken': $('input:hidden[name="__RequestVerificationToken"]').val(),
+                'Content-Type': 'application/json; charset=UTF-8'
+                                                                            }
+                                                                        }
+                                                                    });
+                                                                }]);
+
+        //controller
+        myApp.controller('MCtrl', ['$scope', '$window', 'myServer',
+            function($scope, $window, myServer) {
+                //程式代碼
+                $scope.progNo = 'HomeWebLogin';
+                //--初始化initializing ----取得程式初始設定，放入Mastelr物件(傳入參數)//Resource.action([parameters], [success], [error])
+
+                $scope.progApi = 'api' + $scope.progNo;
+                $scope.editRow = new Object();
+                $scope.editRow.Account = '';
+                $scope.editRow.Password = '';
+                $scope.editRow.Code = "";
+                $scope.loading = false;
+
+
+                $(document).ready(function() {
+
+                    if (typeof window.localStorage["USER_ID"] != "undefined") {
+                        $("#Account").val(window.localStorage["USER_ID"]);
+                        $scope.editRow.Account = window.localStorage["USER_ID"];
+                    }
+
+                    if (typeof window.localStorage["PASSWORD"] != "undefined") {
+                        $("#Password").val(window.localStorage["PASSWORD"]);
+                        $scope.editRow.Password = window.localStorage["PASSWORD"];
+                    }
+
+                    if (typeof window.localStorage["remember"] != "undefined") {
+                        if (window.localStorage["remember"] == "1") {
+                            $("#remember").prop("checked", true);
+                        } else {
+                            $("#remember").prop("checked", false);
+                        }
+                    }
+
+                    window.localStorage.timeoutCountdown = null;
+                    localStorage.removeItem("Carts");
+                    //localStorage.clear();
+
+
+
+                });
+
+
+                $scope.changeCode = function() {
+                    var src = $("#ValidateCode").attr("src");
+                    console.log('src', src)
+                    src = src.split('?')[0];
+                    $("#ValidateCode").attr("src", src + "?t=" + new Date().valueOf());
+                }
+
+                $scope.LOGIN = function(e) {
+                    this.className = "was-validated";
+                    if (isEmpty($scope.editRow.Account)) {
+                        setFocusByName("Account");
+                        return;
+                    }
+                    if (isEmpty($scope.editRow.Password)) {
+                        setFocusByName("Password");
+                        return;
+                    }
+
+                    var l_delta = newDeltaQuOther();
+                    l_delta.name = "LOGIN";     //指定那一個查詢
+                    l_delta.oldRow.Account = $scope.editRow.Account;
+                    l_delta.oldRow.Password = $scope.editRow.Password;
+                    l_delta.oldRow.CODE = $scope.editRow.CODE ?? "";
+                    $scope.loading = true;
+                    //開始從Server刷新下拉資料
+                    myServer.QuOther({ controller: $scope.progApi }, l_delta,
+                        //success
+                        function(a_data) {
+                            var l_OK = a_data.OK;
+                            var l_MSG = a_data.MSG;
+                            if (!isEmpty(l_MSG)) {
+                                swal({
+                                    type: 'error',
+                                    title: l_MSG,
+                                    showConfirmButton: true,
+                                })
+                                console.log(a_data);
+                                $scope.changeCode();
+                                $scope.loading = false;
+                            }
+                            else {
+
+
+                                var remember = $("#remember").prop("checked");
+                                if (remember) {
+                                    window.localStorage["USER_ID"] = $scope.editRow.Account;
+                                    window.localStorage["PASSWORD"] = $scope.editRow.Password;
+                                    window.localStorage["remember"] = "1";
+                                } else {
+                                    window.localStorage["USER_ID"] = "";
+                                    window.localStorage["PASSWORD"] = "";
+                                    window.localStorage["remember"] = "2";
+                                }
+
+
+                                swal({
+                                    type: 'success',
+                                    title: '登入成功！',
+                                    showConfirmButton: false,
+                                    //timer: 3500
+                                })
+                                if (a_data.FlowFlag == "0") {
+                                    setTimeout(() => { location.href = '/HOMEWEB/Register/basicData'; }, 3000);
+                                }
+                                else if (a_data.FlowFlag == "1") {
+                                    setTimeout(() => { location.href = '/HOMEWEB/Register/applyFinish'; }, 3000);
+                                }
+                                else if (a_data.FlowFlag == "2" | "3") {
+                                    setTimeout(() => { location.href = '/SHOP/Home/Index'; }, 3000);
+                                }
+
+                            }
+                        },
+                        //error
+                        function(a_err) {
+                            console.log(a_err);
+                            //changeCode();
+                            if (a_err.data.Message) {
+                                $scope.error = '驗證錯誤訊息';
+                                swal($scope.error, '', 'warning').catch(swal.noop);
+                            } else {
+                                if (a_err.status == 404) {
+                                    $scope.error = '無法連線訊息';
+                                    swal($scope.error, '', 'warning').catch(swal.noop);
+
+                                    //setTimeout(() => { location.href = '/HOMEWEB/Login/Login'; }, 3000);
+                                } else {
+                                    $scope.error = '連線錯誤訊息';
+                                    swal($scope.error, '', 'warning').catch(swal.noop);
+                                    //setTimeout(() => { location.href = '/HOMEWEB/Login/Login'; }, 3000);
+                                }
+                            }
+                            $scope.loading = false;
+                        }
+                    );
+                }
+            }]);
+    </script>
+}

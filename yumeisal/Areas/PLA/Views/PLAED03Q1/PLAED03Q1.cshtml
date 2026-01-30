@@ -1,0 +1,83 @@
+﻿<!--
+  程式名稱: 廠商查詢查詢程式
+  系統代號: PLAED03Q2
+  作    者: 
+  異動記錄:
+  Date        PG         Memo
+  ---------   ---------  -------------------------
+-->
+@{
+    ViewBag.Title = "廠商查詢查詢程式";
+    Layout = "~/Views/Shared/_QLayout.cshtml";
+}
+
+<!-- 查詢的Search Panel panelSearch ------------------------------------------>
+@section panelMaster {
+    <form name="searchForm" class="form-horizontal" role="form">
+        <div class="row form-group">
+            <label for="txtNO" class="col-md-2 control-label">廠商代號</label>
+            <div class="col-md-4">
+                <input type="text" name="txtNO" class="form-control" ng-model="searchData.SHOP_NO" only-Integer-Str onfocus="$(this).select()">
+            </div>
+            <label for="txtNAME" class="col-md-2 control-label">廠商名稱</label>
+            <div class="col-md-4">
+                <input type="text" name="txtNAME" class="form-control" ng-model="searchData.SHOP_NAME">
+            </div>
+        </div>
+        <div class="row form-group">
+            <label for="txtMAIL" class="col-md-2 control-label">廠商MAIL</label>
+            <div class="col-md-4">
+                <input type="text" name="txtMAIL" class="form-control" ng-model="searchData.SHOP_MAIL">
+            </div>
+           @* <label for="txtSYS_ID" class="col-md-2 control-label">系統代碼</label>
+            <div class="col-md-4">
+                <select class="form-control" name="txtSYS_ID" ng-model="searchData.SYS_ID" ng-options="m.KEY as m.DESC for m in opData.COMSYS_ID">
+                    <option value=""></option>
+                </select>
+            </div>*@
+          
+        </div>
+    </form>
+}
+@section Scripts {
+    <script type="text/javascript">
+            var myApp = angular.module('myApp', ['ngGrid', 'ksijs']);
+            //controller
+            myApp.controller('MCtrl', ['$scope', '$window', 'ksiEnum', 'ksiLib',
+                function ($scope, $window, Enum, myLib) {
+                    //程式代碼
+                    $scope.progNo = 'PLAED03Q1';
+                    //--初始化initializing ----取得程式初始設定，放入Master物件(傳入參數)//Resource.action([parameters], [success], [error])
+                    myLib.init($scope, myLib);
+                    //定義Grid欄位內容(放在後面init)
+                    $scope.gridMaster.columnDefs = [
+                        { field: 'SHOP_ID', displayName: '廠商編號', width: '100px' },
+                        { field: 'SHOP_NO', displayName: '廠商代號', width: '100px' , pinnable: false},
+                        { field: 'SHOP_NAME', displayName: '廠商名稱', width: '150px' , pinnable: false},
+                        { field: 'SHOP_MAIL', displayName: '廠商MAIL', width: '250px', pinnable: false },
+                        { field: 'SHOP_TEL', displayName: '廠商電話', width: '100px', pinnable: false },
+                    ];
+                    //--設定gridMaster UI，QuModal子查詢程式需加這行--------------------
+                    $scope.setGridMasterUI();
+
+                    //--QuModal查詢子視窗接收資料事件 quModalInited-- 將初始值放入查詢畫面欄位--------------------
+                    $scope.$on("quModalInited", function (e, a_arg) {
+                        $scope.searchData.SHOP_NO = nvl(a_arg.oldRow['SHOP_NO'], '');
+                       //$scope.searchData.SHOP_ID = nvl(a_arg.oldRow['SHOP_ID'], '');
+                        $scope.searchData.SHOP_NAME = nvl(a_arg.oldRow['SHOP_NAME'], '');
+                        $scope.searchData.SHOP_MAIL = nvl(a_arg.oldRow['SHOP_MAIL'], '');
+                        if (a_arg.isAutoSearch)
+                            $scope.onBtnSearchClick();
+                    })
+
+
+                    //--QuModal查詢子視窗回傳資料前事件 quModalCallbacking -----------------------------------
+                    //--檢查欲回傳之資料、或加入額外欲回傳的資料、或將回傳的資料加工--------------------------
+                    $scope.$on("quModalCallbacking", function (e, a_arg) {
+                        // a_arg.oldRow['COMM_NA'] = a_arg.oldRow['COMM_NA'] + 'AA';
+                    })
+                }]);//end of controller
+    </script>
+}
+
+

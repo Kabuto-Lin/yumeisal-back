@@ -1,0 +1,175 @@
+﻿@using langString = yumeisal.Resources.Views.Home.Forget;
+@using publicLangString = yumeisal.Resources.PublicLangString;
+@*@using helpString = KSIKernel_Core.AjaxValidateAntiForgeryTokenHtmlHelper;*@
+@{
+    ViewBag.Title = publicLangString.系統名稱;
+    Layout = "~/Views/Shared/_LoginLayout.cshtml";
+}
+
+@section AddToHead{
+    <link href="~/css/Forget.min.css" rel="stylesheet" asp-append-version="true"/>
+}
+
+@section searchPanel{
+    <form name="searchForm" class="form-horizontal" role="form">
+        <div id="header" class="form-group text-center">
+            <h2>@langString.忘記密碼</h2>
+            <p>@ViewBag.Title</p>
+        </div>
+
+        <div class="form-group">
+            <div class="offset-1 col-10" style="color:red">@langString.提示訊息</div>
+        </div>
+
+        <div class="form-group">
+            <div class="offset-1 col-10">
+                <label for="txtPASS_NO" class="inputIcon"><i class="fa-solid fa-user"></i></label>
+                <input name="txtPASS_NO" id="txtPASS_NO" type="text" class="form-control " ng-model="editRow.PASS_NO" ng-required="isRequired" placeholder="@langString.帳號">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <div class="offset-1 col-10">
+                <label for="txtEMAIL" class="inputIcon"><i class="inputIcon fa-solid fa-envelope"></i></label>
+                <input name="txtEMAIL" id="txtEMAIL" type="text" class="form-control " ng-model="editRow.EMAIL" ng-required="isRequired" placeholder="@langString.註冊時Email">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <div class="error-msg text-center" ng-show="isShowError">
+                {{errMsg}}
+            </div>
+        </div>
+
+        <div class="row form-group">
+            <div class="col-5 offset-1">
+                <a href="/Home/Login" class="btn btn-main btn-login">@langString.返回</a>
+            </div>
+            <div class="col-5">
+                <a href="javascript:void(0)" class="btn btn-main btn-login" ng-click="doQuForget(e)">@langString.繼續</a>
+            </div>
+        </div>
+        @Html.AntiForgeryToken()
+    </form>
+}
+
+
+@section scripts{
+    <script type="text/javascript">
+        /*--跳脫框架 -- */
+        if (parent.location != window.location) {
+            parent.location = encodeURI(window.location)
+        }
+
+        /*--(document).ready -------------------- */
+        $(document).ready(function () {
+            setTimeout(function () { setFocusByName("txtPASS_NO"); }, 850);
+        });
+
+		var myApp = angular.module('myApp', ['ngResource']);
+		//資料Web Server 例︰http:/localhost/api/apiMKCCOM01/:action
+		myApp.factory('myServer', ['$resource', function ($resource) {
+			return $resource('/api/:controller/:action', { action: 'Init' }, {
+				'QuOther': {
+					method: 'POST', params: { action: 'QuOther' }, isArray: false,
+					headers: {
+						'RequestVerificationToken': $('input:hidden[name="__RequestVerificationToken"]').val(),
+                        'Content-Type': 'application/json; charset=UTF-8'
+                        @*"RequestVerificationToken": "@helpString.GetAntiForgeryToken(Html)"*@
+					}
+				}
+			});
+		}]);
+
+		//controller
+		myApp.controller('MCtrl', ['$scope', '$window', 'myServer',
+			function ($scope, $window, myServer) {
+				//程式代碼
+				$scope.progNo = 'Forget';
+				//--初始化initializing ----取得程式初始設定，放入Master物件(傳入參數)//Resource.action([parameters], [success], [error])
+
+				$scope.progApi = 'api' + $scope.progNo;
+				$scope.editRow = new Object();
+				$scope.editRow.PASS_NO = '';
+				$scope.editRow.EMAIL = '';
+				$scope.editRow.CODE = '';
+				$scope.errMsg = "";
+				$scope.isShowError = false;
+				$scope.loading = false;
+
+				$("#login form").keypress(function (e) {
+				    if (e.keyCode == 13) {
+				        $scope.doQuForget(e);
+				    }
+				});
+
+				//--刷新下拉資料doRefreshDetail ---- Resource.action([parameters], postData, [success], [error])
+				//傳入字串陣列，例: $scope.doRefreshOpData(["COMSYS_ID", "BUYER"]);
+                $scope.doQuForget = function (e) {
+
+					if (isEmpty($scope.editRow.PASS_NO))
+					{
+					    $scope.errMsg = "@langString.帳號不可空白";
+						$scope.isShowError = true;
+						setFocusByName("txtPASS_NO");
+						return;
+					}
+					if (isEmpty($scope.editRow.EMAIL)) {
+					    $scope.errMsg = "@langString.Email不可空白";
+						$scope.isShowError = true;
+						setFocusByName("txtEMAIL");
+						return;
+					}
+					//if (isEmpty($scope.editRow.CODE)) {
+					//    $scope.errMsg = "[驗證碼]不可空白！";
+					//    $scope.isShowError = true;
+					//    setFocusByName("txtCODE");
+					//    return;
+					//}
+					var l_delta = newDeltaQuOther();
+					l_delta.name = "Forget";     //指定那一個查詢
+					l_delta.oldRow.PASS_NO = $scope.editRow.PASS_NO; //參數
+					l_delta.oldRow.EMAIL = $scope.editRow.EMAIL; //參數
+					l_delta.oldRow.CODE = $scope.editRow.CODE; //參數
+					$scope.loading = true;
+					//開始從Server刷新下拉資料
+					myServer.QuOther({ controller: $scope.progApi }, l_delta,
+					//success
+					function (a_data) {
+						var l_OK = a_data.OK;
+                        var l_MSG = a_data.MSG.value;
+
+                        if (l_OK == "TRUE") {
+                            $scope.isShowError = false;
+                            swal(l_MSG, '', 'success').then(function () {
+                                location.href = '/Home/Index/';
+                            }, function () { });
+                        } else {
+                            $scope.isShowError = true;
+                            $scope.errMsg = l_MSG;
+                        }
+						$scope.loading = false;
+					},
+					//error
+					 function (a_err) {
+					     if (a_err.data.Message) {
+                             $scope.error = '@langString.驗證錯誤訊息';
+					         swal($scope.error, '', 'warning').catch(swal.noop);
+					     } else {
+					         if (a_err.status == 404) {
+                                 $scope.error = '@langString.無法連線訊息';
+					             swal($scope.error, '', 'warning').catch(swal.noop);
+					         } else {
+                                 $scope.error = '@langString.連線錯誤訊息';
+					             swal($scope.error, '', 'warning').catch(swal.noop);
+					         }
+					     }
+
+						 $scope.loading = false;
+					 }
+					);
+				}
+
+			}]);
+    </script>
+}

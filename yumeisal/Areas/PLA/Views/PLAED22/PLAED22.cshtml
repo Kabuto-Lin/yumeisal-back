@@ -1,0 +1,262 @@
+﻿@{
+    ViewBag.Title = "商品mis資料庫";
+    Layout = "~/Views/Shared/_MLayout.cshtml";
+}
+
+
+<!-- 按鈕 Panel panelMaster ------------------------------------------>
+@section RightNavBtn{
+    <div class=" btn-section col-md-2 col-sm-4 col-xs-4" ng-show="!isBtnShow('byself')">
+        <button type="button" id="btnImport" class="btn btn-main " ng-click="GET_Check()" ng-disabled="isBtnShow('byself')" data-toggle="modal" data-target="#importModal">
+            下載最新產品
+        </button>
+    </div>
+    @*    <div class=" btn-section col-md-1 col-sm-3 col-xs-3" ng-show="!isMobile && editRow.AUDIT_STATUS!=00 && editRow.AUDIT_STATUS!=90 && isBtnShow('byself')">
+        <button type="button" id="btnImport" class="btn   btn-main  " ng-click="GET_Check(90)" ng-disabled="!isBtnShow('byself')" data-toggle="modal" data-target="#importModal">
+            審核成功
+        </button>
+    </div>
+    <div class=" btn-section col-md-1 col-sm-3 col-xs-3" ng-show="!isMobile && editRow.AUDIT_STATUS!=00 && editRow.AUDIT_STATUS!=90 && isBtnShow('byself')">
+        <button type="button" id="btnImport" class="btn   btn-main " ng-click="GET_Check(99)" ng-disabled="!isBtnShow('byself')" data-toggle="modal" data-target="#importModal">
+            審核失敗
+        </button>
+    </div>*@
+
+}
+
+    <!-- 主檔的Edit Panel panelMaster ------------------------------------------>
+    @section panelMaster {
+    <form name="masterForm" class="form-horizontal" role="form" autocomplete="off">
+
+        <div class="form-group row">
+            <label for="txtPRODUCT_NO" class="col-xs-6 col-sm-3 col-md-2 control-label " ng-class="isRequiredClass('PRODUCT_NO')">
+                <span>
+                    <i class="glyphicon glyphicon-warning-sign error-icon" ng-show="masterForm.txtPRODUCT_NO.$error.required" data-toggle="tooltip" data-placement="right"></i>
+                </span>
+                商品編號
+            </label>
+            <div class="col-xs-6 col-sm-9 col-md-2">
+                <input name="txtPRODUCT_NO" id="txtPRODUCT_NO" type="text" class="form-control " ng-model="editRow.PRODUCT_NO" ng-disabled="isReadOnly('PRODUCT_NO')" readonly>
+            </div>
+            <label for="txtPRODUCT_NAME" class="col-xs-6 col-sm-3 col-md-2 control-label " ng-class="isRequiredClass('PRODUCT_NAME')">
+                <span>
+                    <i class="glyphicon glyphicon-warning-sign error-icon" ng-show="masterForm.txtPRODUCT_NAME.$error.required" data-toggle="tooltip" data-placement="right"></i>
+                </span>
+                商品名稱
+            </label>
+            <div class="col-xs-6 col-sm-9 col-md-2">
+                <input name="txtPRODUCT_NAME" id="txtPRODUCT_NAME" type="text" class="form-control " ng-model="editRow.PRODUCT_NAME" ng-disabled="isReadOnly('PRODUCT_NAME')" readonly>
+            </div>
+        </div>
+        <div class="form-group row">
+            <label for="txtDISPLAY_NAME" class="col-xs-6 col-sm-3 col-md-2 control-label " ng-class="isRequiredClass('DISPLAY_NAME')">
+                <span>
+                    <i class="glyphicon glyphicon-warning-sign error-icon" ng-show="masterForm.txtDISPLAY_NAME.$error.required" data-toggle="tooltip" data-placement="right"></i>
+                </span>
+                商品簡稱
+            </label>
+            <div class="col-xs-6 col-sm-9 col-md-2">
+                <input name="txtDISPLAY_NAME" id="txtDISPLAY_NAME" type="text" class="form-control " ng-model="editRow.DISPLAY_NAME" ng-disabled="isReadOnly('DISPLAY_NAME')" readonly>
+            </div>
+            <label for="txtPART_ID" class="col-xs-6 col-sm-3 col-md-2 control-label " ng-class="isRequiredClass('PART_ID')">
+                <span>
+                    <i class="glyphicon glyphicon-warning-sign error-icon" ng-show="masterForm.txtPART_ID.$error.required" data-toggle="tooltip" data-placement="right"></i>
+                </span>
+                商品料號
+            </label>
+            <div class="col-xs-6 col-sm-9 col-md-2">
+                <input name="txtPART_ID" id="txtPART_ID" type="text" class="form-control " ng-model="editRow.PART_ID" ng-disabled="isReadOnly('PART_ID')" readonly>
+            </div>
+        </div>
+    </form>
+}
+
+    <!-- 查詢的Search Panel panelSearch ------------------------------------------>
+    @section panelSearch {
+    <form name="searchForm" class="form-horizontal" role="form" autocomplete="off">
+        <div class="form-group">
+            <label for="searchPRODUCT_NO" class="col-xs-4 control-label">商品編碼</label>
+            <div class="col-xs-4">
+                <input name="searchPRODUCT_NO" id="searchPRODUCT_NO" type="text" class="form-control" ng-model="searchData.PRODUCT_NO" max-length="30" />
+            </div>
+        </div>
+        <div class="form-group">
+            <label for="searchPRODUCT_NAME" class="col-xs-4 control-label">商品名稱</label>
+            <div class="col-xs-4">
+                <input name="searchPRODUCT_NAME" id="searchPRODUCT_NAME" type="text" class="form-control" ng-model="searchData.PRODUCT_NAME" max-length="30" />
+            </div>
+        </div>
+        <div class="form-group">
+            <label for="searchPART_ID" class="col-xs-4 control-label">料號</label>
+            <div class="col-xs-4">
+                <input name="searchPART_ID" id="searchPART_ID" type="text" class="form-control" ng-model="searchData.PART_ID" max-length="30" />
+            </div>
+        </div>
+    </form>
+}
+
+
+
+    @section Scripts {
+    <script type="text/javascript">
+        var myApp = angular.module('myApp', ['ngGrid', 'ksijs']);
+        //controller
+        myApp.controller('MCtrl', ['$scope', '$window', 'ksiEnum', 'ksiLib', '$compile', '$filter',
+            function($scope, $window, Enum, myLib, $compile, $filter) {
+                //程式代碼
+                $scope.progNo = 'PLAED22';
+                //--初始化initializing ----取得程式初始設定，放入Master物件(傳入參數)//Resource.action([parameters], [success], [error])
+                myLib.init($scope, myLib);
+
+                //定義Grid欄位內容(放在後面init)
+                $scope.gridMaster.columnDefs = [];
+                $scope.gridMaster.columnDefs.push({ field: 'PRODUCT_NO', displayName: '商品編碼', width: '200px', pinnable: true });
+                $scope.gridMaster.columnDefs.push({ field: 'DISPLAY_NAME', displayName: '商品名稱', width: '300px', pinnable: true });
+                $scope.gridMaster.columnDefs.push({ field: 'PART_ID', displayName: '料號', width: '300px', pinnable: true });
+
+                //加入ng-change CHECK();
+                function getCellTemplate_CHK(a_col_Name, a_true, a_false) {
+                    return "<input type=\"checkbox\" class=\"checkBoxCell\" ng-model=\"COL_FIELD\" grid-cell-checkbox=\"COL_FIELD\" ng-true-value=\"'Y'\" ng-false-value=\"'N'\" ng-change=\"onCellSelectChanged(this,\'{{$parent.$parent.gridId}}\',row.entity,'" + a_col_Name + "\');CHECK(row.entity);\" ng-disabled=\"isReadOnly_D('{{$parent.$parent.gridId}}',row.entity,'" + a_col_Name + "')\" ng-focus=\"setOldValue($event)\" />";
+                }
+
+                /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+                //加入ng-change INPUT();
+                function getCellTemplate_INPUT(a_col_Name, a_true, a_false) {
+                    return "<input type=\"text\" class=\"form-control\" ng-model=\"COL_FIELD\" ng-change=\"onCellSelectChanged(this,\'{{$parent.$parent.gridId}}\',row.entity,'" + a_col_Name + "\');CHECK(row.entity);\" ng-disabled=\"isReadOnly_D('{{$parent.$parent.gridId}}',row.entity,'" + a_col_Name + "')\" max-length='10'/>";
+                }
+                ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+                //定義事件----------------------------------------
+                //--初始後事件 inited----------------------------
+                $scope.$on('inited', function(e, a_arg) {
+                });
+
+                //審核成功
+                $scope.GET_Check = function(AUDIT_STATUS) {
+                    var l_delta = newDeltaQuOther();
+                    l_delta.name = "GetCheck";
+
+                    $scope.doQuOther(l_delta).then(function(a_result) {
+
+                                 swal("下載成功", "", "success").then(function() {
+                                $scope.refreshGridData(0);
+                                // $scope.goBack(); //回上一頁
+                                $scope.doSearch();/*重整頁面*/
+                            });
+                    });
+
+                }
+
+
+                //--存檔前事件 posting----------------------------
+                $scope.$on('posting', function(e, a_arg) {
+                    if (a_arg.status == Enum.status.insert) {
+                        //  $window.alert('來自新增 ');
+                    }
+                    else if (a_arg.status == Enum.status.edit) {
+                        // $window.alert('來自修改 ');
+
+                    }
+                });
+
+                //--存檔後事件----------------------------------------
+                $scope.$on('posted', function(e, a_arg) {
+                    if (a_arg.status == Enum.status.insert) {
+                        //  $window.alert('來自新增 ');
+                    }
+                    else if (a_arg.status == Enum.status.edit) {
+                        //  $window.alert('來自修改 ');
+                    }
+                });
+
+                //--新增後事件 detailInserted-----------------------------------------
+                $scope.$on('inserted', function(e, a_arg) {
+
+                });
+
+                $scope.$on("quModaling", function(e, a_arg, a_gridRow) {
+                    ////設定查詢子視窗屬性及預設參數
+                })
+                //--QuModal查詢子視窗回傳資料事件 quModalCallbacked ----------------------------------------
+                $scope.$on("quModalCallbacked", function(e, a_arg) {
+                })
+
+                //Grid Cell欄位值改變
+                $scope.$on('cellChanged', function(e, a_arg) {
+                    //取得row
+                    var l_row = a_arg.oldRow;
+                    //Grid Cell檢查資料
+                });
+
+
+                //--Grid Row判斷是否唯讀事件--------------------------------------
+                //--依Detail Row之資料內容，以鎖定某些欄位為唯讀
+                $scope.$on("isReadOnly_D", function(e, a_arg) {
+                    //來自第1個GridDetail
+                    if (a_arg.index == 0) {
+
+                    }
+                })
+
+                //--明細[複製前]事件 detailCopying --------------------------------------
+                $scope.$on("detailCopying", function(e, a_arg) {
+                    //來自第1個GridDetail
+                    if (a_arg.index == 0) {
+                        //當code_no為'02'時，欄位PARA_CODE，PARA_CHR1唯讀
+
+                    }
+                })
+
+                //--明細[複製後]事件 detailCopyed --------------------------------------
+                $scope.$on("detailCopyed", function(e, a_arg) {
+                    //來自第1個GridDetail
+                    if (a_arg.index == 0) {
+
+                    }
+                })
+
+
+                //--[明細新增前]事件 detailInserting --------------------------------------
+                $scope.$on("detailInserting", function(e, a_arg) {
+                    //來自第1個GridDetail
+                    if (a_arg.index == 0) {
+
+                    }
+                })
+
+                //--[明細刪除前]事件 detailInserting --------------------------------------
+                $scope.$on("detailDeleting", function(e, a_arg) {
+                    //來自第1個GridDetail
+                    if (a_arg.index == 0) {
+                        //當狀態為編輯時，明細不可刪除
+
+                    }
+                })
+
+                //--[明細刪除後]事件 detailDeleted --------------------------------------
+                $scope.$on("detailDeleted", function(e, a_arg) {
+                    //來自第1個GridDetail
+                    if (a_arg.index == 0) {
+                        alert('明細已刪除！')
+                    }
+                })
+
+                //--開始執行列印 printing ----------------------------------------
+                $scope.$on("printing", function(e, a_arg) {
+
+                    // a_arg.isConfirm = true;//加入是否[確認列印成功?]詢問訊息
+                });
+
+                //--開始執行列印 printing ----------------------------------------
+                $scope.$on("printed", function(e, a_arg) {
+                    $scope.searchData.PRINTTYPE = '1';
+                    // a_arg.isConfirm = true;//加入是否[確認列印成功?]詢問訊息
+
+                    if ($scope.details.length > 0) {
+                        $scope.doRefreshDetail($scope.masterDelta.oldRow);
+                    }
+                });
+            }]);//end of controller
+    </script>
+}
+

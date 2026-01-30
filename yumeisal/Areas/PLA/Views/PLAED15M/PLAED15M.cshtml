@@ -1,0 +1,78 @@
+﻿<!--
+  程式名稱: 商品代碼查詢程式
+  系統代號: PLAED15M
+  作    者: 廖才智
+  日    期: 2022/07/23
+  異動記錄:
+  Date        PG         Memo
+  ---------   ---------  -------------------------
+-->
+@{
+    ViewBag.Title = "商品代碼查詢程式";
+    Layout = "~/Views/Shared/_QLayout.cshtml";
+}
+
+
+
+<!-- 查詢的Search Panel panelSearch ------------------------------------------>
+@section panelMaster {
+    <form name="searchForm" class="form-horizontal" role="form">
+        <div class="row form-group">
+            <label for="txtPRODUCT_NO_Q" class="col-md-2 control-label">商品代碼</label>
+            <div class="col-md-4">
+                <input type="text" name="txtPRODUCT_NO_Q" class="form-control" ng-model="searchData.PRODUCT_NO_Q">
+            </div>
+            <label for="txtPRODUCT_NAME_Q" class="col-md-2 control-label">商品名稱</label>
+            <div class="col-md-4">
+                <input type="text" name="txtPRODUCT_NAME_Q" class="form-control" ng-model="searchData.PRODUCT_NAME_Q">
+            </div>
+        </div>
+
+        <div class="row form-group">
+            <label for="txtPRODUCT_TYPE_Q" class="col-md-2 control-label">商品分類</label>
+            <div class="col-md-4">
+                <select class="form-control" ng-model="searchData.PRODUCT_TYPE_Q" ng-options="m.KEY as m.DESC for m in opData.PRODUCT_TYPE" >
+                    <option value="">--請選擇--</option>
+                </select>
+            </div>
+        </div>
+    </form>
+}
+    @section Scripts {
+    <script type="text/javascript">
+        var myApp = angular.module('myApp', ['ngGrid', 'ksijs']);
+        //controller
+        myApp.controller('MCtrl', ['$scope', '$window', 'ksiEnum', 'ksiLib',
+            function($scope, $window, Enum, myLib) {
+                //程式代碼
+                $scope.progNo = 'PLAED15M';
+                //--初始化initializing ----取得程式初始設定，放入Master物件(傳入參數)//Resource.action([parameters], [success], [error])
+                myLib.init($scope, myLib);
+                //定義Grid欄位內容(放在後面init)
+                $scope.gridMaster.columnDefs = [
+                    { field: 'PRODUCT_NO', displayName: '商品代碼', width: '150px' },
+                    { field: 'PRODUCT_TYPE_NAME', displayName: '商品分類', width: '200px' },
+                    { field: 'PRODUCT_NAME', displayName: '商品名稱', width: '300px', pinnable: false },
+                    { field: 'SPEC', displayName: '規格', width: '100px', pinnable: false },
+                    { field: 'UNIT', displayName: '單位', width: '100px', pinnable: false },
+                    { field: 'PRICE', displayName: '售價', width: '100px', pinnable: false },
+                ];
+                //--設定gridMaster UI，QuModal子查詢程式需加這行--------------------
+                $scope.setGridMasterUI();
+
+                //--QuModal查詢子視窗接收資料事件 quModalInited-- 將初始值放入查詢畫面欄位--------------------
+                $scope.$on("quModalInited", function(e, a_arg) {
+                    $scope.doSearch();/*重整頁面*/
+                });
+
+
+                //--QuModal查詢子視窗回傳資料前事件 quModalCallbacking -----------------------------------
+                //--檢查欲回傳之資料、或加入額外欲回傳的資料、或將回傳的資料加工--------------------------
+                $scope.$on("quModalCallbacking", function(e, a_arg) {
+                    // a_arg.oldRow['COMM_NA'] = a_arg.oldRow['COMM_NA'] + 'AA';
+                })
+            }]);//end of controller
+    </script>
+}
+
+

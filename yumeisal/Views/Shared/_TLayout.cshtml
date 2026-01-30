@@ -1,0 +1,92 @@
+﻿@using yumeisal.App_Libs;
+@using publicLangString = yumeisal.Resources.PublicLangString;
+@using langString = yumeisal.Resources.Views.Shared.Layout;
+@{
+    if (String.IsNullOrWhiteSpace(ViewBag.btnBatchOKName))
+    {
+        ViewBag.btnBatchOKName = langString.開始;
+    }
+}
+<!DOCTYPE html>
+<html ng-app="myApp">
+<head>
+    @await Html.PartialAsync("_PublicHeader.cshtml")
+    @RenderSection("AddToHead", required: false)
+</head>
+<body ng-controller="MCtrl" ng-cloak>
+    @*--最外層container----*@
+    <div class="container body-content">
+
+        @*--程式Title----*@
+        <div class="row text-center">
+            <div id="appTitle">
+                <span>
+                    <i class="fa-solid fa-gear"></i>
+                    @if ((ViewBag.Title_Auto != null) && (ViewBag.Title_Auto != ""))
+                    {@ViewBag.Title_Auto}
+                else
+                {@ViewBag.Title}
+                </span>
+            </div>
+        </div>
+
+        <div id="appFunction" class="row">
+            @Html.LayoutButton(NavBtn.Close, langString.離開, new { ng_show = "isQuModal" })
+        </div>
+
+        <div id="appRoot" class="row">
+            <div class="loading" ng-show="loading"></div>
+            <div class="loading-image" ng-show="loading"></div>
+            <!-- 主檔的Edit Panel panelMaster ------------------------------------------>
+            <div id="panelMaster">
+                @RenderSection("panelMaster", true)
+            </div>
+            <div id="footerButton">
+                @if (IsSectionDefined("footerButton"))
+                {
+                    @RenderSection("footerButton")
+                }
+                else
+                {
+                    <!-- $scope.tLayoutButton == false 隱藏按鈕 ------------------------------------------>
+                    <button type="button" id="btnBatchOK" ng-disabled="loading" class="btn btn-main" style="width:200px" ng-click="doBatchOK()" ng-if="!(tLayoutButton == false)"><i class="fa-solid fa-check"></i>@ViewBag.btnBatchOKName</button>
+                }
+            </div>
+        </div>
+
+        <!-- 子查詢畫面 query Panel fadeInDown------------------------------------------>
+        <div class="modal " id="quModal" style="max-height: 768px;" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+            <div class="modal-dialog" style="width: 95%; margin-top:5px">
+                <div class="modal-content">
+                    <div class="modal-body" style="padding:0px">
+                        <iframe ng-repeat="qu in quModals" ng-show="qu.isShow" ng-src="{{qu.srcUrl}}" style="border-width: 0px; width: 98%; height: 100%; min-height: 608px; overflow-y: hidden; overflow-x: hidden; " scrolling="no"></iframe>
+                    </div>
+                </div>
+            </div>
+        </div> <!-- end 查詢條件Modal ------------------------------------------>
+    </div>@*-end-最外層container----*@
+
+    <!-- javascript ------------------------------------------>
+
+    @RenderSection("scripts", required: false)
+
+    <script type="text/javascript">
+        /*--定義程式版型 -------------------- */
+        window._Layout = '_T';
+        /*--(document).ready -------------------- */
+        documentReady_All();
+        $(document).ready(function () {
+            $(document).on('click', '.window_close', function () {
+                window.open('', '_self', '');
+                window.close();
+                hideQuModal(); //close modal
+            })
+        });
+
+    </script>
+
+    <!-- end javascript ------------------------------------------>
+
+</body>
+
+</html>

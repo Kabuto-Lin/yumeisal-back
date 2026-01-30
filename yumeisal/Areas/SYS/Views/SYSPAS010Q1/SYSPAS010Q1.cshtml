@@ -1,0 +1,109 @@
+﻿<!--
+  程式名稱: 部門查詢程式
+  系統代號: SYS
+  作    者: 張哲瑋
+  異動記錄:
+  Date        PG         Memo
+  ---------   ---------  -------------------------
+-->
+@{
+    ViewBag.Title = "選擇部門";
+    Layout = "~/Views/Shared/_QLayout.cshtml";
+}
+
+<h2>Q</h2>
+
+@*@section panelMaster {
+    }*@
+
+<!-- 查詢的Search Panel panelSearch ------------------------------------------>
+@section panelMaster {
+    <form name="searchForm" class="form-horizontal" role="form">
+        <div class="row form-group">
+            <label for="stxtLEVEL1" class="col-md-2 control-label">層級一</label>
+            <div class="col-md-4">
+                <select name="stxtLEVEL1" class="form-control" ng-init="displayRow.LEVEL1=''" ng-model="displayRow.LEVEL1" ng-options="m.KEY as m.DESC group by m.GROUP for m in opData.OpLevel1" ng-change="setSearchDEPTNO(1)">
+                    <option value="" ng-show="false"></option>
+                </select>
+            </div>
+        </div>
+        <div class="row form-group">
+            <label for="stxtLEVEL2" class="col-md-2 control-label">層級二</label>
+            <div class="col-md-4">
+                <select name="stxtLEVEL2" class="form-control" ng-model="displayRow.LEVEL2" ng-options="m.KEY as m.DESC group by m.GROUP for m in opData.OpLevel2 |filter:{GROUP : displayRow.LEVEL1}" ng-change="setSearchDEPTNO(2)">
+                    <option value="" ng-show="false"></option>
+                </select>
+            </div>
+        </div>
+    </form>
+}
+
+
+@section Scripts {
+    <script type="text/javascript">
+        var myApp = angular.module('myApp', ['ngGrid', 'ksijs']);
+        //controller
+        myApp.controller('MCtrl', ['$scope', '$window', 'ksiEnum', 'ksiLib',
+            function ($scope, $window, Enum, myLib) {
+                //程式代碼
+                $scope.progNo = 'SYSPAS010Q1';
+                //--初始化initializing ----取得程式初始設定，放入Master物件(傳入參數)//Resource.action([parameters], [success], [error])
+                myLib.init($scope, myLib);
+                //--定義Grid欄位內容(放在後面init)--------------------
+                $scope.gridMaster.columnDefs = [];
+                $scope.gridMaster.columnDefs.push({ field: 'DPD_NO', displayName: '代碼', width: '100px', pinnable: true });
+                $scope.gridMaster.columnDefs.push({ field: 'DPD_NA', displayName: '名稱', width: '300px', pinnable: true });
+                $scope.gridMaster.columnDefs.push({ field: "DPD_SN", displayName: "父類別", width: '100px', pinnable: true });
+
+                //定義子查詢視窗
+                //$scope.quModals.push({ sender: 'sbtnCOMM_NO_B', url: '/Demo/Q', isMultiSelect: false, isAutoSearch: false });
+                // $scope.quModals.push({ sender: 'sbtnCOMM_NO_E', url: '/Demo/Q', isMultiSelect: false, isAutoSearch: false });
+                //$scope.quModals.push({ sender: 'sbtnM', url: '/Demo/M', isMultiSelect: false, isAutoSearch: false });
+                //--QuModal查詢子視窗(被呼叫方)------------------------------------------------------------------
+                //--設定gridMaster UI，QuModal子查詢程式需加這行--------------------
+                $scope.setGridMasterUI();
+
+                $scope.selectedRow = null;
+                $scope.gridMaster.dblClickFn = function (a_row) {
+                    //if ($scope.gridMaster.ngGrid.data.length <= 0) return;
+                    //$scope.selectedRow = a_row;
+                    //$scope.doQuModal('sbtnM');
+                }
+
+                //--QuModal查詢子視窗接收資料事件 quModalInited-- 將初始值放入查詢畫面欄位--------------------
+                $scope.$on("quModalInited", function (e, a_arg) {
+
+                    if (a_arg.isAutoSearch)
+                        $scope.onBtnSearchClick();
+                })
+
+                //--QuModal查詢子視窗回傳資料前事件 quModalCallbacking -----------------------------------
+                //--檢查欲回傳之資料、或加入額外欲回傳的資料、或將回傳的資料加工--------------------------
+                $scope.$on("quModalCallbacking", function (e, a_arg) {
+                })
+
+
+                //--QuModal查詢子視窗(呼叫方)----------------------------------------------------------------------------
+                //--QuModal查詢子視窗顯示事件 quModaling --設定查詢子視窗屬性及預設參數--------------------------------------
+                $scope.$on("quModaling", function (e, a_arg, a_gridRow) {
+                    //設定查詢子視窗屬性及預設參數
+                })
+                //--QuModal查詢子視窗回傳資料事件 quModalCallbacked ----------------------------------------
+                $scope.$on("quModalCallbacked", function (e, a_arg) {
+
+                });
+
+                $scope.setSearchDEPTNO = function (e) {
+                    if (e == 1) {
+                        $scope.displayRow.LEVEL2 = "";
+                        $scope.searchData.DEPTNO = "";
+                    } else {
+                        $scope.searchData.DEPTNO = $scope.displayRow.LEVEL2;
+                    }
+                }
+
+            }]);//end of controller
+    </script>
+}
+}
+

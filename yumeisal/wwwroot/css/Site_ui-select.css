@@ -1,0 +1,78 @@
+﻿@charset "UTF-8";
+/*
+* Site_ui-select
+*
+* @版本:v1.0.0
+* @更新日期:
+* @說明:
+*       ui-select 
+*       
+*/
+/*
+* Site參數檔
+*
+* @版本:v1.0.0
+* @更新日期:
+* @說明:
+*       網站共用css參數
+*       
+*/
+input {
+  accent-color: #F8D200; }
+
+/*-------------*/
+/**系統設定參數**/
+.ui-select-container.ui-select-bootstrap {
+  outline: 0; }
+  .ui-select-container.ui-select-bootstrap .ui-select-no-choice, .ui-select-container.ui-select-bootstrap .ui-select-no-choice {
+    margin-top: 0px; }
+  .ui-select-container.ui-select-bootstrap.ng-invalid {
+    border: 0;
+    box-shadow: none; }
+    .ui-select-container.ui-select-bootstrap.ng-invalid.ui-select-multiple {
+      border: 1px solid red;
+      box-shadow: 0px 0px 2px 1px #b94a48; }
+    .ui-select-container.ui-select-bootstrap.ng-invalid .ui-select-toggle {
+      border: 1px solid red;
+      box-shadow: 0px 0px 2px 1px #b94a48; }
+  .ui-select-container.ui-select-bootstrap .ui-select-match {
+    outline: 0;
+    line-height: normal; }
+    .ui-select-container.ui-select-bootstrap .ui-select-match.btn-default-focus .btn-default {
+      border: 2px solid #336699;
+      box-shadow: rgba(0, 0, 0, 0.075) 0px 1px 1px 0px inset, rgba(51, 102, 153, 0.6) 0px 0px 8px 0px; }
+  .ui-select-container.ui-select-bootstrap .ui-select-toggle {
+    outline: 0;
+    margin-top: 0px;
+    margin-bottom: 0px; }
+  .ui-select-container.ui-select-bootstrap .btn-default {
+    background: transparent;
+    color: #000000;
+    border: 1px solid #999999;
+    background-color: white;
+    box-shadow: none; }
+    .ui-select-container.ui-select-bootstrap .btn-default:focus:enabled {
+      border: 2px solid #F8D200;
+      box-shadow: rgba(0, 0, 0, 0.075) 0px 1px 1px 0px inset, rgba(51, 102, 153, 0.6) 0px 0px 8px 0px; }
+    .ui-select-container.ui-select-bootstrap .btn-default:hover:enabled {
+      color: #333;
+      background-color: #e6e6e6;
+      border-color: #adadad; }
+    .ui-select-container.ui-select-bootstrap .btn-default[disabled] {
+      background-color: #dddddd;
+      box-shadow: inherit; }
+    .ui-select-container.ui-select-bootstrap .btn-default .ui-select-placeholder {
+      height: 100%;
+      display: inline-flex;
+      align-items: center; }
+    .ui-select-container.ui-select-bootstrap .btn-default .ui-select-match-text {
+      height: 100%;
+      display: inline-flex;
+      align-items: center; }
+    .ui-select-container.ui-select-bootstrap .btn-default .ui-select-highlight {
+      color: red; }
+  .ui-select-container.ui-select-bootstrap .ui-select-toggle > a.btn {
+    line-height: 30px;
+    color: red; }
+  .ui-select-container.ui-select-bootstrap .ui-select-choices-row.active > span {
+    background-color: #F8D200; }

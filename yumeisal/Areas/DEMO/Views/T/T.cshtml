@@ -1,0 +1,150 @@
+﻿<!--
+  程式名稱: 批次處理範例程式
+  系統代號: DEMO
+  作    者: 楊議仙
+  異動記錄:
+  Date        PG         Memo
+  ---------   ---------  -------------------------
+-->
+
+@{
+    ViewBag.Title = "批次處理程式範例";
+    Layout = "~/Views/Shared/_TLayout.cshtml";
+}
+
+<h2>T</h2>
+
+
+<!-- 查詢的Search Panel panelSearch ------------------------------------------>
+@section panelMaster {
+    <form name="searchForm" class="form-horizontal" role="form">
+        <div class="row form-group">
+            <label for="inputEmail3" class="col-md-4 control-label required-label">類別代碼</label>
+            <div class="col-md-4">
+                <div class="input-group">
+                    <input name="stxtCOMM_NO" type="text" class="form-control" ng-model="searchData.COMM_NO" ng-required="true">
+                    <my-qubtn id="sbtnCOMM_NO"></my-qubtn>
+                </div>
+            </div>
+        </div>
+        <div class="row form-group">
+            <label for="inputPassword3" class="col-md-4 control-label">類別名稱</label>
+            <div class="col-md-4">
+                <input name="stxtCOMM_NA" type="text" class="form-control" ng-model="searchData.COMM_NA">
+            </div>
+        </div>
+        <div class="row form-group">
+            <label for="inputPassword3" class="col-md-4 control-label">系統別</label>
+            <div class="col-md-4">
+                <select class="form-control" ng-model="searchData.SYS_ID" ng-options="m.KEY as m.DESC for m in opData.COMSYS_ID">
+                    <option value=""></option>
+                </select>
+            </div>
+        </div>
+        <div class="row form-group">
+            <label for="inputPassword3" class="col-md-4 control-label">回傳單號</label>
+            <div class="col-md-4">
+                <input type="text" class="form-control" ng-model="SEQNO" ng-disabled="true">
+            </div>
+        </div>
+        <div class="row form-group">
+            <label for="inputPassword3" class="col-md-4 control-label">上傳檔案</label>
+            <div class="col-md-4">
+                <input name="stxtFILENAME" type="file" file-model="FILENAME" class="form-control">
+            </div>
+            <div class="col-md-4">
+                <button type="button" id="btnUpload" ng-click="doUpload()" ng-disabled="loading" class="btn btn-default"><i class="fa-solid fa-upload"></i>上傳檔案</button>
+            </div>
+        </div>
+    </form>
+}
+
+
+@section Scripts {
+    <script type="text/javascript">
+        var myApp = angular.module('myApp', ['ngGrid', 'ksijs']);
+        //controller
+        myApp.controller('MCtrl', ['$scope', '$window', 'ksiEnum', 'ksiLib',
+            function ($scope, $window, Enum, myLib) {
+                //程式代碼
+                $scope.progNo = 'T';
+                //--初始化initializing ----取得程式初始設定，放入Master物件(傳入參數)//Resource.action([parameters], [success], [error])
+                myLib.init($scope, myLib);
+                //定義子查詢視窗
+                $scope.quModals.push({ sender: 'sbtnCOMM_NO', url: '/Demo/Q', isMultiSelect: false, isAutoSearch: false });
+                //--QuModal查詢子視窗(被呼叫方)------------------------------------------------------------------
+
+                //--QuModal查詢子視窗接收資料事件 quModalInited-- 將初始值放入查詢畫面欄位--------------------
+                $scope.$on("quModalInited", function (e, a_arg) {
+                    $scope.searchData.COMM_NO = nvl(a_arg.oldRow['COMM_NO'],'');
+                    $scope.searchData.COMM_NA = nvl(a_arg.oldRow['COMM_NA'],'');
+                    $scope.searchData.SYS_ID = nvl(a_arg.oldRow['SYS_ID'], '');
+                    if (a_arg.isAutoSearch)
+                        $scope.onBtnSearchClick();
+                })
+
+                //--QuModal查詢子視窗回傳資料前事件 quModalCallbacking -----------------------------------
+                //--檢查欲回傳之資料、或加入額外欲回傳的資料、或將回傳的資料加工--------------------------
+                $scope.$on("quModalCallbacking", function (e, a_arg) {
+                   // a_arg.oldRow['COMM_NA'] = a_arg.oldRow['COMM_NA'] + 'AA';
+                })
+
+
+                //--QuModal查詢子視窗(呼叫方)----------------------------------------------------------------------------
+                //--QuModal查詢子視窗顯示事件 quModaling --設定查詢子視窗屬性及預設參數--------------------------------------
+                $scope.$on("quModaling", function (e, a_arg, a_gridRow) {
+                    //設定查詢子視窗屬性及預設參數
+                    if (a_arg.sender == 'sbtnCOMM_NO'.toUpperCase()) {
+                        a_arg.oldRow.SYS_ID = $scope.searchData.SYS_ID;
+                    }
+                })
+                //--QuModal查詢子視窗回傳資料事件 quModalCallbacked ----------------------------------------
+                $scope.$on("quModalCallbacked", function (e, a_arg) {
+                    if ((a_arg.sender == "Q".toUpperCase()) && (a_arg.dst == "sbtnCOMM_NO".toUpperCase())) {
+                        $scope.searchData.COMM_NO = a_arg.oldRow['COMM_NO'];
+                        $scope.searchData.COMM_NA = a_arg.oldRow['COMM_NA'];
+                        $scope.searchData.SYS_ID = a_arg.oldRow['SYS_ID'];
+                    }
+                })
+
+                $scope.SEQNO = "";
+                //--開始執行批次處理 batchOKing ----------------------------------------
+                $scope.$on("batchOKing", function (e, a_arg) {
+                    if (isEmpty($scope.searchData.COMM_NA)) {
+                        a_arg.cancel = true;
+                        a_arg.message = "[類別名稱]不可空白！";
+                        setFocusByName('stxtCOMM_NA')
+                    }
+                    //清空回傳單號
+                    $scope.SEQNO = "";
+                })
+                //--取得執行批次處理結果 batchOKed ----------------------------------------
+                $scope.$on("batchOKed", function (e, a_arg) {
+                    //將回傳單號放入欄位
+                    $scope.SEQNO = a_arg.oldRow["SEQNO"];
+                    a_arg.isShowMessage = false;//不顯示成功訊息
+                })
+
+                $scope.FILENAME = "";
+                //--開始[上傳檔案] uploading ----------------------------------------
+                $scope.$on("uploading", function (e, a_arg) {
+                    if (isEmpty($scope.FILENAME)) {
+                        a_arg.cancel = true;
+                        a_arg.message = "請選擇檔案以供上傳！！";
+                        setFocusByName('stxtFILENAME')
+                    }
+                    //清空回傳單號
+                    a_arg.files.push($scope.FILENAME);
+                })
+                //--取得[上傳檔案]結果 uploaded ----------------------------------------
+                $scope.$on("uploaded", function (e, a_arg) {
+                    //取得[上傳檔案]名稱
+                    a_arg.message = "上傳作業完成！" + a_arg.files[0];
+                    a_arg.isShowMessage = false;//不顯示成功訊息
+                })
+
+            }]);//end of controller
+    </script>
+}
+}
+

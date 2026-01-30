@@ -1,0 +1,179 @@
+[
+  {
+    // 要輸出的捆綁文件名稱。可以包含中的相對路徑bundleconfig.json文件。必填
+    "outputFileName": "wwwroot/build/css/webCss.css",
+    // 要將捆綁在一起的文件的數組。這些是配置文件的相對路徑。可選，* 空值會在空的輸出文件。組合支持模式。
+    "inputFiles": [
+      "wwwroot/css/reset.css",
+      "wwwroot/lib/bootstrap/5.1.3/css/bootstrap.css",
+      "wwwroot/lib/ng-grid/css/ng-grid-2.0.11.css",
+      "wwwroot/lib/ui-select/select.css",
+      "wwwroot/lib/jquery/css/jquery-ui-1.10.4.Datepicker.css",
+      "wwwroot/lib/jquery/css/jquery-ui-timepicker-addon-1.6.3.css",
+      "wwwroot/lib/sweetalert2/6.4.2/sweetalert2.css",
+      "wwwroot/css/Site.css",
+      "wwwroot/css/Index.css"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/build/css/Login.css",
+    "inputFiles": [
+      "wwwroot/css/Login.css"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/build/css/Forget.css",
+    "inputFiles": [
+      "wwwroot/css/Forget.css"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/build/js/forIE.js",
+    "inputFiles": [
+      "wwwroot/js/promise.min.js"
+    ],
+    // "輸出類型縮減選項。
+    // "可選，默認值-minify": { "enabled": true },
+    "minify": {
+      "enabled": true
+      //"renameLocals": true
+    },
+    //  指示是否生成捆綁的文件的源映射的標誌。可選，默認-false
+    "sourceMap": true,
+    // "指示是否將生成的文件添加到項目文件的標誌。" "可選，默認-false",
+    "includeInProject": true
+    // 用於存儲生成的源代碼映射文件的根路徑。
+    //"sourceMapRootPath": ""
+  },
+  {
+    "outputFileName": "wwwroot/build/js/spin.js",
+    "inputFiles": [
+      "wwwroot/js/spin.js"
+    ],
+    // "輸出類型縮減選項。
+    // "可選，默認值-minify": { "enabled": true },
+    "minify": {
+      "enabled": true
+      //"renameLocals": true
+    },
+    //  指示是否生成捆綁的文件的源映射的標誌。可選，默認-false
+    "sourceMap": true,
+    // "指示是否將生成的文件添加到項目文件的標誌。" "可選，默認-false",
+    "includeInProject": true
+    // 用於存儲生成的源代碼映射文件的根路徑。
+    //"sourceMapRootPath": ""
+  },
+  {
+    "outputFileName": "wwwroot/build/js/jquery.js",
+    "inputFiles": [
+      "wwwroot/lib/jquery/jquery-1.11.0.js",
+      "wwwroot/lib/jquery/jquery-ui-1.10.4.Datepicker.js",
+      "wwwroot/lib/jquery/jquery-ui-timepicker-addon-1.6.3.js",
+      "wwwroot/lib/jquery/jquery.ui.datepicker-zh-TW.js"
+    ],
+    // "輸出類型縮減選項。
+    // "可選，默認值-minify": { "enabled": true },
+    "minify": {
+      "enabled": true
+      //"renameLocals": true
+    },
+    //  指示是否生成捆綁的文件的源映射的標誌。可選，默認-false
+    "sourceMap": true,
+    // "指示是否將生成的文件添加到項目文件的標誌。" "可選，默認-false",
+    "includeInProject": true
+    // 用於存儲生成的源代碼映射文件的根路徑。
+    //"sourceMapRootPath": ""
+  },
+  {
+    "outputFileName": "wwwroot/build/js/modernizr.js",
+    "inputFiles": [
+      "wwwroot/js/modernizr-*"
+    ],
+    // "輸出類型縮減選項。
+    // "可選，默認值-minify": { "enabled": true },
+    "minify": {
+      "enabled": true
+      //"renameLocals": true
+    },
+    //  指示是否生成捆綁的文件的源映射的標誌。可選，默認-false
+    "sourceMap": true,
+    // "指示是否將生成的文件添加到項目文件的標誌。" "可選，默認-false",
+    "includeInProject": true
+    // 用於存儲生成的源代碼映射文件的根路徑。
+    //"sourceMapRootPath": ""
+  },
+  {
+    "outputFileName": "wwwroot/build/js/bootstrap.js",
+    "inputFiles": [
+      "wwwroot/lib/bootstrap/5.1.3/js/bootstrap.bundle.js",
+      "wwwroot/js/respond.js"
+    ],
+    // "輸出類型縮減選項。
+    // "可選，默認值-minify": { "enabled": true },
+    "minify": {
+      "enabled": false,
+      "commentMode": "none",
+      "adjustRelativePaths": false
+    },
+    //  指示是否生成捆綁的文件的源映射的標誌。可選，默認-false
+    "sourceMap": true,
+    // "指示是否將生成的文件添加到項目文件的標誌。" "可選，默認-false",
+    "includeInProject": true
+    // 用於存儲生成的源代碼映射文件的根路徑。
+    //"sourceMapRootPath": ""
+  },
+  {
+    "outputFileName": "wwwroot/build/js/angular.js",
+    "inputFiles": [
+      "wwwroot/lib/angularjs/1.8.0/angular.min.js",
+      "wwwroot/lib/angularjs/1.8.0/angular-route.min.js",
+      "wwwroot/lib/angularjs/1.8.0/angular-resource.min.js",
+      "wwwroot/lib/angularjs/1.8.0/angular-sanitize.js",
+      "wwwroot/lib/ui-select/select.js",
+      "wwwroot/lib/ng-grid/ng-grid-2.0.11.js",
+      "wwwroot/lib/ng-grid/ng-grid-custom.js",
+      "wwwroot/js/ui-bootstrap-2.4.0.js",
+      "wwwroot/lib/angularjs/1.8.0/i18n/angular-locale_zh-tw.js",
+      "wwwroot/lib/ng-grid/ngGridCsvExportPlugin.js",
+      "wwwroot/lib/ng-grid/i18n/zh-tw.js" //ng-grid語言包
+    ],
+    // "輸出類型縮減選項。
+    // "可選，默認值-minify": { "enabled": true },
+    "minify": {
+      "enabled": true
+      //"renameLocals": true
+    },
+    //  指示是否生成捆綁的文件的源映射的標誌。可選，默認-false
+    "sourceMap": true,
+    // "指示是否將生成的文件添加到項目文件的標誌。" "可選，默認-false",
+    "includeInProject": true
+    // 用於存儲生成的源代碼映射文件的根路徑。
+    //"sourceMapRootPath": ""
+  },
+  {
+    "outputFileName": "wwwroot/build/js/mylibs.js",
+    "inputFiles": [
+      "wwwroot/lib/sweetalert2/6.4.2/sweetalert2.js",
+      "wwwroot/lib/ksijs/ksijs-config.js",
+      "wwwroot/lib/ksijs/ksijs-number.js",
+      "wwwroot/lib/ksijs/ksijs-date.js",
+      "wwwroot/lib/ksijs/ksijs-common.js",
+      "wwwroot/lib/ksijs/ksijs-template.js",
+      "wwwroot/lib/ksijs/ksijs-angular-directive.js",
+      "wwwroot/lib/ksijs/ksijs-angular-enums.js",
+      "wwwroot/lib/ksijs/ksijs-angular.js"
+    ],
+    // "輸出類型縮減選項。
+    // "可選，默認值-minify": { "enabled": true },
+    "minify": {
+      "enabled": true
+      //"renameLocals": true
+    },
+    //  指示是否生成捆綁的文件的源映射的標誌。可選，默認-false
+    "sourceMap": true,
+    // "指示是否將生成的文件添加到項目文件的標誌。" "可選，默認-false",
+    "includeInProject": true
+    // 用於存儲生成的源代碼映射文件的根路徑。
+    //"sourceMapRootPath": ""
+  }
+]

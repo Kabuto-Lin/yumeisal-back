@@ -1,0 +1,555 @@
+﻿@using langString = yumeisal.Resources.Views.Home.Index;
+@using publicLangString = yumeisal.Resources.PublicLangString;
+@using System.Text.RegularExpressions
+@using System.Globalization
+@*@using helpString = KSIKernel_Core.AjaxValidateAntiForgeryTokenHtmlHelper;*@
+
+@{
+    Layout = null;
+    var culture = Context.Request.Path.Value.Split('/')[1];
+    var hasCultureFromUrl = Regex.IsMatch(culture, @"^[A-Za-z]{2}-[A-Za-z]{2}$");
+    culture = hasCultureFromUrl ? culture : CultureInfo.CurrentCulture.Name;
+}
+
+<!DOCTYPE html>
+<html ng-app="_indexApp" class="indexHtml">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>玉美後台</title>
+    <link href="~/lib/HC-MobileNav/hc-offcanvas-nav.css" rel="stylesheet" />
+    <link href="~/lib/fontawesome/6.0.0/css/all.min.css" rel="stylesheet" />
+    <link href="~/build/css/webCss.css" rel="stylesheet" asp-append-version="true" />
+    <link href="~/build/css/MainColor.css" rel="stylesheet" asp-append-version="true" />
+    <script src="~/build/js/modernizr.js"></script>
+
+    <!--[if IE]><!-->
+    <script src="~/build/js/forIE.js"></script>
+    <style type="text/css">
+        .list-inline > li {
+            display: inline-flex;
+        }
+        .ks-nav {
+            background-color: rgba(255,255,255,0);
+            background-image: url("/images/HOME/Header.jpg");
+            background-size: cover;
+        }
+    </style>
+    <!--<![endif]-->
+</head>
+<body class="indexBody" ng-controller="MenuListCtrl" onload="startTime()" ng-cloak>
+    @*--上方navbar -----------------------------------------------------*@
+    <header class="ks-nav navbar navbar-expand-md fixed-top header">
+        <div class="container-fluid">
+            <div>
+                <a id="menuToggle" class="hc-nav-trigger hc-nav-1">
+                    <span></span>
+                </a>
+                @*<a href="/Home/Index" id="navbarTitle" class="navbar-brand">
+                    <span class="systemName">玉美</span>
+                </a>*@
+            </div>
+            <div class="collapse navbar-collapse justify-content-end">
+                <ul class="nav navbar-nav">
+                    <li>
+                        <div id="msg_box" class="msg">
+                            <div ng-repeat="new in news" id="m{{$index + 1}}" class="msg msg_title ng-cloak" ng-click="getMsg($event)" data="{{new.news_no}}" ng-cloak>[{{new.news_date}}]{{new.news_title}}</div>
+                        </div>
+                    </li>
+                </ul>
+                <ul class="navbar-nav">
+                    <li class="nav-clock">
+                        <div id="time_Now"></div>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="fa-solid fa-user"></i> {{PASS_NA}}</a>
+                        <ul id="g-account-menu" class="dropdown-menu" role="menu">
+                            <li>
+                                <a ng-click="setProg({id:6, url_path: 'Sys', prog_no: 'SYSPAS020', prog_id: '0', text: '' });" style="cursor:pointer;"><i class="fa-solid fa-pencil"></i>@langString.密碼修改</a>
+                            </li>
+                            <li>
+                                <a ng-click="setProg({id:9, url_path: 'Sys', prog_no: 'SYSLOG', prog_id: '0', text: '' });" style="cursor:pointer;"><i class="fa-solid fa-magnifying-glass-location"></i>@langString.登入記錄</a>
+                            </li>
+                            <li>
+                                <a ng-click="setProg({id:10, url_path: 'Sys', prog_no: 'SYSNEWS020', prog_id: '0', text: '' });" style="cursor:pointer;"><i class="fa-solid fa-bullhorn"></i>@langString.公佈欄</a>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <a href="@Url.Action("SetCulture","Home",new { culture = "" , returnUrl = Context.Request.Path.Value }, null)" style="cursor:pointer;"><i class="fa-solid fa-globe"></i>@langString.繁體中文</a>
+                            </li>
+                            <li>
+                                <a href="@Url.Action("SetCulture","Home",new { culture = "zh-CN" , returnUrl = Context.Request.Path.Value }, null)" style="cursor:pointer;"><i class="fa-solid fa-globe"></i>@langString.簡體中文</a>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <a ng-click="doLogout()" style="cursor:pointer;"><i class="fa-solid fa-right-from-bracket"></i>@langString.登出</a>
+                            </li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </header>
+    <!-- 公告訊息Modal -->
+    <div class="modal fade" id="msgModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4 class="modal-title" id="myModalLabel">{{curNews.news_no}}. &nbsp;{{curNews.news_title}}</h4>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-hidden="true"></button>
+                </div>
+                <div class="modal-body">
+                    @langString.公告日期:{{curNews.news_date}}
+                </div>
+                <div class="modal-body" ng-bind-html="showContent">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-bs-dismiss="modal">@langString.離開</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- 登出時間倒數提示Modal -->
+    <div class="modal fade" id="myModal" tabindex="-1" role="dialog"
+         aria-labelledby="myModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4 class="modal-title" id="myModalLabel">
+                        <i class="fa-solid fa-triangle-exclamation" aria-hidden="true" style="color:#FF0000"></i>
+                        @langString.注意
+                    </h4>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-hidden="true"></button>
+                </div>
+                <div class="modal-body">
+                    @langString.系統檢測提示訊息
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary" data-bs-dismiss="modal" ng-click="extendtime()">
+                        @langString.延長時間
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="bodyContent">
+        <iframe id="appContent" ng-src="{{curProgUrl}}">
+        </iframe>
+        <div id="appPlaceholder" class="container">
+            <div class="animated-background">
+                <div class="background-masker header-top"></div>
+                <div class="background-masker header-content"></div>
+                <div class="background-masker header-right"></div>
+                <div class="background-masker header-bottom"></div>
+                <div class="background-masker fn-content-1"></div>
+                <div class="background-masker fn-1"></div>
+                <div class="background-masker fn-content-2"></div>
+                <div class="background-masker fn-2"></div>
+                <div class="background-masker fn-content-3"></div>
+                <div class="background-masker fn-3"></div>
+                <div class="background-masker fn-content-4"></div>
+                <div class="background-masker fn-4"></div>
+                <div class="background-masker fn-content-5"></div>
+                <div class="background-masker fn-5"></div>
+                <div class="background-masker fn-content-6"></div>
+                <div class="background-masker fn-right"></div>
+                <div class="background-masker fn-bottom"></div>
+                <div class="background-masker grid-top-content"></div>
+                <div class="background-masker grid-top"></div>
+                <div class="background-masker grid-center-content"></div>
+                <div class="background-masker grid-bottom-content"></div>
+                <div class="background-masker grid-bottom"></div>
+            </div>
+        </div>
+    </div>
+
+
+    <script src="~/build/js/jquery.js"></script>
+    <script src="~/build/js/bootstrap.js"></script>
+    <script src="~/build/js/angular.js"></script>
+
+    <script src="~/lib/HC-MobileNav/hc-offcanvas-nav.js"></script>
+    @*@yumeisal.App_Libs.CultureHelper.LocalizedJsBundle(@"~/Scripts/mylibsLocalized")*@
+    <script src="~/lib/lang/zh-tw.js" asp-append-version="true"></script>
+    <script src="~/lib/ksijs//ksijs-localized.js" asp-append-version="true"></script>
+
+    <script src="~/build/js/mylibs.js" asp-append-version="true"></script>
+
+    <script type="text/javascript">
+        /*
+         * 使ie支援find
+         */
+        if (!Array.prototype.find) {
+            Array.prototype.find = function (callback) {
+                return callback && (this.filter(callback) || [])[0];
+            };
+        }
+
+        documentReady_All();
+        /*--(document).ready -------------------- */
+        $(document).ready(function () {
+            //調整網址
+            //history.pushState(null, '', '/');
+            $('.dropdown-menu').mouseleave(function () {
+                $(".dropdown-toggle").dropdown('toggle');
+            });
+        });
+
+        var menuNodes = [];
+        var sideMenu;
+
+        var disableLoading = function () {
+            $("#appContent").show();
+            $("#appPlaceholder").hide();
+        }
+        $("#appContent").on("load", disableLoading);
+
+        //Angular Module
+        var _indexApp = angular.module('_indexApp', ["ksijs.directive"]);
+        //Angular 新增 Controller
+        _indexApp.controller('MenuListCtrl', ["$scope", "$sce", "$timeout", "$http", "$filter", "$compile",
+            function ($scope, $sce, $timeout, $http, $filter, $compile) {
+                $scope.loading = true;
+                $scope.programs = [];
+                $scope.searchProg = '';
+                $scope.PASS_NA = "@ViewBag.PASS_NA";
+
+                $scope.linkProg = function (id) {
+                    var node = menuNodes.find(function (item, index, array) {
+                        return item.id == id;
+                    });
+                    if (node !== undefined) {
+                        $scope.setProg(node);
+                    }
+                }
+
+                $scope.setProg = function (a_prog) {
+                    $("#appContent").hide();
+                    $("#appPlaceholder").show();
+
+                    $scope.loading = true;
+                    var l_url = "/Home/Goto?";
+                    if (a_prog.prog_no === $scope.curProg) {
+                        var l_par = "id=" + nvl(a_prog.id, '') + "&area=" + nvl(a_prog.url_path, '') + "&controller=" + a_prog.prog_no + "&prog_id=" + a_prog.prog_id + "&r=" + Math.floor((Math.random() * 100000) + 1);
+                    } else {
+                        var l_par = "id=" + nvl(a_prog.id, '') + "&area=" + nvl(a_prog.url_path, '') + "&controller=" + a_prog.prog_no + "&prog_id=" + a_prog.prog_id;
+                    }
+
+                    l_url = l_url + l_par;
+                    $scope.curProg = a_prog.prog_no;
+                    $scope.curProgUrl = encodeURI(l_url);
+                    $scope.curProgName = a_prog.text;
+                    $(function () {
+                        $('body').scrollTop(0);
+                    });
+                }
+
+                $scope.doLogout = function () {
+                    location.href = '/Home/Logout';
+                }
+
+                $scope.LoadMenu = function () {
+                    var l_URL = "/api/apiIndex/init";
+                    $.getJSON(l_URL, function (a_data) {
+                        menuNodes = [];
+                        angular.forEach(a_data.masterData, function (a_row, a_index) {
+                            var l_node = new Object();
+                            l_node.id = a_row.ID.toString();
+                            l_node.parent = a_row.parentId === 0 ? "#" : a_row.parentId.toString();
+                            l_node.text = a_row.text;
+                            l_node.type = a_row.type;
+                            l_node.url_path = a_row.url_path;
+                            l_node.prog_no = a_row.prog_no;
+                            l_node.prog_id = a_row.prog_id;
+                            l_node.getParentNode = function () {
+                                return menuNodes.find(function (obj) {
+                                    return obj.id === l_node.parent;
+                                })
+                            }
+                            menuNodes.push(l_node);
+                            if (a_row.type == 'P')
+                                $scope.programs.push(a_row);
+                        });
+
+                        //預設首頁
+                        @if (ViewBag.defaultPage == true)
+                        {
+                                @:$scope.linkProg("@ViewBag.defaultMnuId");
+                        }
+
+                        var html = $scope.createHtmlByNode("#", menuNodes);
+
+                        var template = $("<nav></nav>").append(html);
+
+                        var searchBar = "<li class=\"searchbar\">"
+                            + "<i class=\"fa-solid fa-magnifying-glass\"></i>"
+                            + "<input id=\"searchText\" type=\"text\" class=\"form-control clearable\"ng-model=\"searchKeyword\" ng-click=\"clearText($event)\"></li>";
+                        var searchResult = "<li ng-show=\"searchKeyword !== ''\" class=\"searchResult\"><div>搜尋符合結果 {{getResultCounter(searchKeyword)}} 筆：</div><ul><li ng-repeat=\"prog in programs | filter: searchKeyword\">" +
+                            " <a href=\"#\" ng-click=\"linkProg(prog.ID)\"> {{prog.text}} </a> " +
+                            "<li></ul></li>";
+                        sideMenu = $(template).hcOffcanvasNav({
+                            maxWidth: false,
+                            customToggle: $("#menuToggle"),
+                            levelTitles: true,
+                            levelOpen: 'expand',
+                            levelSpacing: 5,
+                            disableBody: true,
+                            pushContent: "#page-content-wrapper",
+                            navTitle: '',
+                            closeOnClick: false,
+                            navClass: 'theme-blue',
+                            closeLevel: false,
+                            insertClose: false,
+                            insertCustomHtml: [{ position: 0, html: searchBar }, { position: 2, html: searchResult }]
+                        });
+                        $compile($("nav.hc-offcanvas-nav"))($scope);
+                        $("nav.hc-offcanvas-nav a").contextmenu(function () {
+                            if ($(this).data("mnuid")) {
+                                window.open("/Home/Index?mnuId=" + $(this).data("mnuid"));
+                            }
+                            return false;
+                        });
+                    });
+                }
+
+                $scope.clearText = function (ev) {
+                    ev.preventDefault();
+                    var target = $("#searchText");
+                    if (target.hasClass("onX")) {
+                        if (target.hasClass('number')) {
+                            target.removeClass('x onX').val('0').change();
+                        } else {
+                            target.removeClass('x onX').val('').change();
+                        }
+                    }
+                }
+
+                $scope.createHtmlByNode = function (parent, data) {
+                    var children = $.grep(data, function (e) { return e.parent === parent; });
+                    if (children.length === 0) {
+                        return "";
+                    } else {
+                        var nodeHtml = "<ul>";
+                        angular.forEach(children, function (child, index) {
+                            var iconHtml = "";
+                            var clickHtml = "";
+                            var dataAttr = "";
+                            switch (child.type) {
+                                case "P":
+                                    iconHtml = "<i class=\"fa-regular fa-circle nav-icon-program\"></i>";
+                                    clickHtml = "linkProg('" + child.id + "')";
+                                    dataAttr = "data-mnuid=\"" + child.id + "\"";
+                                    break;
+                                case "N":
+                                    iconHtml = "<i class=\"fas fa-ban nav-icon-stop\"></i>";
+                                    break;
+                                default:
+                                    iconHtml = "<i class=\"fa-solid fa-folder nav-icon-folder\"></i>";
+                                    break;
+                            }
+
+                            nodeHtml += "<li>";
+                            nodeHtml += "<a href=\"#\" ng-click=\"" + clickHtml + "\"" + dataAttr + ">" + iconHtml + "&nbsp;" + child.text + "</a>";
+                            nodeHtml += $scope.createHtmlByNode(child.id, data);
+                            nodeHtml += "</li>";
+                        });
+                        nodeHtml += "</ul>";
+                        return nodeHtml;
+                    }
+                }
+
+                $scope.refreshNode = function (parent, data) {
+                    var children = $.grep(data, function (e) { return e.parent === parent; });
+                    if (children.length === 0) {
+                        return [];
+                    } else {
+                        var _c = [];
+                        angular.forEach(children, function (child, index) {
+                            child.chidren = $scope.refreshNode(child.id, data);
+                            _c.push(child);
+                        });
+                        return _c;
+                    }
+                }
+
+                $scope.LoadMenu();
+                /*--公告訊息 LoadNews-------------------------------------------------------*/
+                $scope.news = [];
+                $scope.LoadNews = function () {
+                    var l_URL = "/api/apiIndex/LoadNews";
+                    $.getJSON(l_URL, function (a_data) {
+                        $scope.news = a_data.LOADNEWS;
+                        $scope.$apply();
+                    });
+                }
+                $scope.LoadNews();
+
+                $scope.getMsg = function (obj) {
+                    $scope.showContent = "";
+                    var l_msgId = obj.target.attributes.data.value;
+                    $scope.curNews = findRow($scope.news, "news_no", l_msgId);
+                    $scope.showContent = $sce.trustAsHtml($scope.curNews.news_content.replace(/\n/g, "<br/>").replace(/\s/g, "&nbsp"));
+                    $('#msgModal').modal('show');
+                }
+
+                var refreshNews = function () {
+                    $scope.LoadNews();
+                    $timeout(refreshNews, 300000); //10分=600秒
+                }
+                $timeout(refreshNews, 300000);
+
+                $scope.second = 0;
+                $scope.onTimeout = function () {
+                    $scope.second++;
+                    if ($scope.second > 30){
+                        $scope.getTimer();//每30秒從server同步一次時間
+                        $scope.second = 0;
+                    }
+                    mytimeout = $timeout($scope.onTimeout, 1000);
+                };
+                var mytimeout = $timeout($scope.onTimeout, 1000);
+
+                //延長時間鈕
+                $scope.extendtime = function () {
+                    $scope.counter = 120 * 60;
+                    $scope.center = 120;
+                    $scope.second = 0;
+                    $scope.SetTimer();
+                };
+
+                $scope.isOnGetTimer = false;
+                //取得SESSION中登出秒數
+                $scope.getTimer = function () {
+                    var l_URL = "/api/apiIndex/getLogoutTimer";
+                    if (!$scope.isOnGetTimer) {
+                        $scope.isOnGetTimer = true;
+                        $http({
+                            method: 'GET',
+                            url: l_URL
+                        }).then(function successCallback(a_data) {
+                            var l_OK = a_data.data.OK;
+                            //var l_MSG = a_data.data.MSG;
+                            var l_PASS_NA = a_data.data.PASS_NA;
+                            if ($scope.PASS_NA != l_PASS_NA) {
+                                location.href = '/Home/Index';
+                            }
+                            if (l_OK == 'TRUE') {
+                                //$scope.counter = (120 * 60) - l_MSG;
+                                $scope.PASS_NA = l_PASS_NA;
+                            } else {
+                                swal({
+                                    title: "@langString.系統連線中斷訊息",
+                                    type: 'info',
+                                    showCloseButton: true,
+                                    showCancelButton: true
+                                }).then(function () {
+                                    e.stopImmediatePropagation();
+                                    e.preventDefault();
+                                    location.href = '/Home/Index';
+                                }, function () { });
+
+                            }
+                            $scope.isOnGetTimer = false;
+                        }, function errorCallback(a_data) {
+                            swal({
+                                title: "@langString.系統連線中斷轉跳訊息",
+                                type: 'info'
+                            }).then(function () {
+                                e.stopImmediatePropagation();
+                                e.preventDefault();
+                                location.href = '/Home/Index';
+                            }, function () { });
+                        });
+                    }
+                }
+
+                //更新SESSION時間
+                $scope.SetTimer = function () {
+                    var l_URL = "/api/apiIndex/setLogoutTimer";
+                    $.getJSON(l_URL, function (a_data) {
+                    });
+                }
+
+                $scope.searchKeyword = "";
+                $scope.getResultCounter = function (keyword) {
+                    return $filter("filter")($scope.programs, keyword).length;
+                }
+
+                $scope.SlideLine = function(box, stf, delay, speed, h) {
+                    //透過ID取得物件
+                    var slideBox = document.getElementById(box);
+                    //預設值 delay:幾毫秒滾動一次(1000毫秒=1秒)
+                    //       speed:數字越小越快，h:高度
+                    var delay = delay || 1000, speed = speed || 20, h = h || 20;
+                    var tid = null, pause = false;
+
+                    var s = function () { tid = setInterval(slide, speed); }
+                    //主要動作的地方
+                    var slide = function () {
+                        //當滑鼠移到上面的時候就會暫停
+                        if (pause) return;
+                        //滾動條往下滾動 數字越大會越快但是看起來越不連貫，所以這邊用1
+                        slideBox.scrollTop += 1;
+                        //滾動到一個高度(h)的時候就停止
+                        if (slideBox.scrollTop % h == 0) {
+                            //跟setInterval搭配使用的
+                            clearInterval(tid);
+                            //將剛剛滾動上去的前一項加回到整列的最後一項
+                            var l_child = slideBox.getElementsByTagName(stf)[0];
+                            if (l_child == null) return;
+                            slideBox.appendChild(l_child);
+                            //再重設滾動條到最上面
+                            slideBox.scrollTop = 0;
+                            //延遲多久再執行一次
+                            setTimeout(s, delay);
+                        }
+                    }
+                    //滑鼠移上去會暫停 移走會繼續動
+                    slideBox.onmouseover = function () { pause = true; }
+                    slideBox.onmouseout = function () { pause = false; }
+                    //設置延遲時間
+                    setTimeout(s, delay);
+                }
+                $scope.SlideLine('msg_box', 'div', 5000, 25, 30);
+            }]);
+
+        function startTime() {
+            var l_d = new Date();
+            document.getElementById('time_Now').innerHTML = dateTimeToStr(l_d);
+            t = setTimeout('startTime()', 1000)
+        }
+
+        var HtmlUtil = {
+            /*1.用正则表达式实现html转码*/
+            htmlEncodeByRegExp: function (str) {
+                var s = "";
+                if (str.length == 0) return "";
+                s = str.replace(/&/g, "&amp;");
+                s = s.replace(/</g, "&lt;");
+                s = s.replace(/>/g, "&gt;");
+                s = s.replace(/ /g, "&nbsp;");
+                s = s.replace(/\'/g, "&#39;");
+                s = s.replace(/\"/g, "&quot;");
+                return s;
+            },
+            /*2.用正则表达式实现html解码*/
+            htmlDecodeByRegExp: function (str) {
+                var s = "";
+                if (str.length == 0) return "";
+                s = str.replace(/&amp;/g, "&");
+                s = s.replace(/&lt;/g, "<");
+                s = s.replace(/&gt;/g, ">");
+                s = s.replace(/&nbsp;/g, " ");
+                s = s.replace(/&#39;/g, "\'");
+                s = s.replace(/&quot;/g, "\"");
+                return s;
+            }
+        };
+    </script>
+
+    <div>
+
+    </div>
+</body>
+
+</html>

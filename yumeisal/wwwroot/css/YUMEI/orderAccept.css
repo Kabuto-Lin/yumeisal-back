@@ -1,0 +1,109 @@
+body {
+    background-color: #f2f2f2;
+}
+
+.modal-header,
+.modal-body,
+.modal-footer {
+    border: 0px;
+}
+
+.modal-body {
+    padding-top: 0px;
+    padding-bottom: 0px;
+}
+
+.cart {
+    width: 100%;
+    height: 55px;
+    bottom: 0;
+    left: 0;
+    box-shadow: 0px 0px 5px 2px #cccccc;
+}
+.pb_100 {
+    padding-bottom: 100%;
+    position: relative !important;
+}
+
+    .pb_100 > img {
+        position: absolute !important;
+        border-radius: 0.25rem;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+.p_cart {
+    padding-bottom: 55px;
+}
+
+a {
+    text-decoration: none;
+}
+
+.copy {
+    color: var(--bs-orange);
+}
+
+.bgc_cancel {
+    background-color: #DFDFDF;
+}
+/*上傳圖片*/
+.active {
+    display: block !important;
+}
+
+input[type=file] {
+    display: none;
+}
+
+.inputfile {
+    width: calc(100% - 58px);
+    border: 1px solid #CED4DA;
+    padding: 6px 12px;
+    height: 38px;
+    border-radius: 4px !important;
+}
+/* 上傳圖片 */
+.picframe {
+    padding-top: 2rem;
+    padding-bottom: 2rem;
+    position: relative;
+}
+
+    .picframe img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        overflow: hidden;
+    }
+
+        .picframe img:hover {
+            box-sizing: border-box;
+            border: 2px solid #7b9414;
+            border-radius: 0.2rem;
+        }
+
+/* 關閉按鈕 */
+.fa-times {
+    display: none;
+    position: absolute;
+    top: 20px;
+    right: 3px;
+    z-index: 100;
+    background-color: #7b9414;
+    padding: 5px 7px 2px;
+    color: #fff;
+    cursor: pointer;
+    border-radius: 50%;
+    font-size: 23px;
+}
+/*End- 上傳圖片 */
+.trackNo{
+    margin-left:5.25rem;
+}
+/*商品標籤*/
+.tag {
+    background-color: #EBF4C9;
+    border-radius: 2px;
+    white-space: nowrap;
+}

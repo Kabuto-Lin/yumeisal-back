@@ -1,0 +1,239 @@
+body{
+    padding: 0;
+    margin: 0;
+    height: auto;
+    width: 100%;
+    
+}
+
+/* 歡迎列 */
+.hello{
+    background-color: #7B9414;
+    color: #fff;
+    padding: 7px 0px ;
+}
+
+/* 輪播圖 */
+#carousel{
+    /*height: 60vh;*/
+    overflow: hidden;
+}
+#carousel img{
+    /*height: 60vh;*/
+    object-fit: cover;
+    object-position:center center;
+}
+
+/* 最新消息列 */
+.news{
+    white-space: nowrap;
+    padding-top: 8px;
+    height: 40px;
+    color: #7B9414;
+    margin-bottom: 10px;
+}
+
+/* 功能按鈕 */
+.option{
+    display: flex;
+    color: #fff;
+    height: 150px;
+    border-radius: 0.5rem;
+    text-decoration: none;
+    transition-duration:0.2s;
+    transition-timing-function:linear;
+}
+.option:hover{
+    box-shadow: #9c9c9c 2px 2px 5px;
+    background-color: #F2F2F2;
+    color: #7B9414;
+    transform: scale(0.9);
+}
+.option p{
+    font-weight: 700;
+}
+.option i{
+    font-size: 60px;
+}
+
+/* FOOTER */
+footer{
+    background-color: #F2F2F2;
+}
+
+
+/*最新消息垂直跑馬燈*/
+#stage {
+    width:100%;
+    margin-top: 15px;
+}
+.cubespinner {
+    -webkit-animation-name: spincube;
+    -webkit-animation-timing-function: ease-in-out;
+    -webkit-animation-iteration-count: infinite;
+    -webkit-animation-duration: 12s;
+    -webkit-transform-style: preserve-3d;
+    -webkit-transform-origin: 15px 15px 0;
+    animation-name: spincube;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+    animation-duration: 12s;
+    transform-style: preserve-3d;
+    transform-origin: 15px 15px 0;
+}
+    .cubespinner a {
+        position: absolute;
+        color: #7B9414;
+        font-family: 'Raleway', sans-serif;
+        font-size: 16px;
+    }
+.face {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.cubespinner .face:nth-child(1) {
+    -webkit-transform: translateZ(10px);
+    transform: translateZ(10px);
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+}
+
+.cubespinner .face:nth-child(2) {
+    -webkit-transform: rotateX(90deg) translateZ(10px);
+    transform: rotateX(90deg) translateZ(10px);
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+}
+
+.cubespinner .face:nth-child(3) {
+    -webkit-transform: rotateX(180deg) translateZ(10px);
+    transform: rotateX(180deg) translateZ(10px);
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+}
+
+.cubespinner .face:nth-child(4) {
+    -webkit-transform: rotateX(270deg) translateZ(10px);
+    transform: rotateX(270deg) translateZ(10px);
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+} 
+
+    
+
+@media(max-width:1024px){
+    #carousel{
+        /*height: 25vh;*/
+    }
+}
+
+@media(max-width:450px){
+    #carousel{
+        /*height: 25vh;*/
+    }
+}
+
+
+/*跑馬燈動畫*/
+@-webkit-keyframes spincube {
+    from,to {
+        -webkit-transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg);
+    }
+
+    15% {
+        -webkit-transform: rotateX(90deg);
+    }
+
+    25% {
+        -webkit-transform: rotateX(90deg);
+    }
+
+    40% {
+        -webkit-transform: rotateX(180deg);
+    }
+
+    50% {
+        -webkit-transform: rotateX(180deg);
+    }
+
+    65% {
+        -webkit-transform: rotateX(270deg);
+    }
+
+    75% {
+        -webkit-transform: rotateX(270deg);
+    }
+
+    95% {
+        -webkit-transform: rotateX(360deg);
+    }
+
+    100% {
+        -webkit-transform: rotateX(360deg);
+    }
+}
+
+@keyframes spincube {
+    from,to {
+        -webkit-transform: rotateX(0deg);
+        -moz-transform: rotateX(0deg);
+        -ms-transform: rotateX(0deg);
+        transform: rotateX(0deg);
+    }
+
+    15% {
+        -webkit-transform: rotateX(90deg);
+        -moz-transform: rotateX(90deg);
+        -ms-transform: rotateX(90deg);
+        transform: rotateX(90deg);
+    }
+
+    25% {
+        -webkit-transform: rotateX(90deg);
+        -moz-transform: rotateX(90deg);
+        -ms-transform: rotateX(90deg);
+        transform: rotateX(90deg);
+    }
+
+    40% {
+        -webkit-transform: rotateX(180deg);
+        -moz-transform: rotateX(180deg);
+        -ms-transform: rotateX(180deg);
+        transform: rotateX(180deg);
+    }
+
+    50% {
+        -webkit-transform: rotateX(180deg);
+        -moz-transform: rotateX(180deg);
+        -ms-transform: rotateX(180deg);
+        transform: rotateX(180deg);
+    }
+
+    65% {
+        -webkit-transform: rotateX(270deg);
+        -moz-transform: rotateX(270deg);
+        -ms-transform: rotateX(270deg);
+        transform: rotateX(270deg);
+    }
+
+    75% {
+        -webkit-transform: rotateX(270deg);
+        -moz-transform: rotateX(270deg);
+        -ms-transform: rotateX(270deg);
+        transform: rotateX(270deg);
+    }
+
+    90% {
+        -webkit-transform: rotateX(360deg);
+        -moz-transform: rotateX(360deg);
+        -ms-transform: rotateX(360deg);
+        transform: rotateX(360deg);
+    }
+
+    100% {
+        -webkit-transform: rotateX(360deg);
+        -moz-transform: rotateX(360deg);
+        -ms-transform: rotateX(360deg);
+        transform: rotateX(360deg);
+    }
+}

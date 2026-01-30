@@ -1,0 +1,202 @@
+﻿<!--
+  程式名稱: 商品分類設定
+  系統代號: BAS
+  作    者: 沈舜鴻
+  異動記錄:
+  Date        PG         Memo
+  ---------   ---------  -------------------------
+-->
+/
+@{
+    ViewBag.Title = "商品分類設定";
+    Layout = "~/Views/Shared/_MLayout.cshtml";
+}
+
+<!-- 主檔的Edit Panel panelMaster ------------------------------------------>
+@section panelMaster {
+    <form name="masterForm" class="form-horizontal" role="form">
+
+        <div class="row form-group">
+            
+            <label for="txtPRODUCT_TYPE_NAME" class="col-md-2 control-label" ng-class="isRequiredClass('PRODUCT_TYPE_NAME')">
+                <span class="error-block">
+                    <i class="fa-solid fa-triangle-exclamation error-icon" ng-show="masterForm.txtPRODUCT_TYPE_NAME.$error.required" data-bs-toggle="tooltip" data-bs-placement="right" title="【類別名稱】不可空白!"></i>
+                </span>
+                類別名稱
+            </label>
+            <div class="col-md-4">
+                <input name="txtPRODUCT_TYPE_NAME" id="txtPRODUCT_TYPE_NAME" type="text" class="form-control " ng-model="editRow.PRODUCT_TYPE_NAME" ng-required="isRequired('PRODUCT_TYPE_NAME')" ng-disabled="isReadOnly('PRODUCT_TYPE_NAME')" max-length="120">
+            </div>
+            <div class="col-md-2 control-title">
+                    <label for="txtSTATUS" class="control-label" ng-class="isRequiredClass('STATUS')">
+                        <span class="error-block">
+                            <i class="fa-solid fa-triangle-exclamation error-icon" ng-show="masterForm.txtSTATUS.$error.required" data-bs-toggle="tooltip" data-bs-placement="right" title="【狀態】不可空白!"></i>
+                        </span>
+                        狀態
+                    </label>
+                </div>
+                <div class="col-md-4">
+                    <label class="radio-inline">
+                        <input type="radio" ng-model="editRow.STATUS" value="1" ng-disabled="isReadOnly('STATUS')" ng-required="isRequired('STATUS')">正常
+                    </label>
+                    <label class="radio-inline">
+                        <input type="radio" ng-model="editRow.STATUS" value="0" ng-disabled="isReadOnly('STATUS')" ng-required="isRequired('STATUS')">停用
+                    </label>
+                </div>
+        </div>
+
+        <!-- 明細檔的Grid gridDetail ------------------------------------------>
+        <div id="panelGridDetail0">
+            <div class="btn-toolbar" role="toolbar">
+                <div class="btn-group btn-group-md">
+                    <button type="button" id="btnIns_D1" class="btn btn-secondary" ng-click="doInsDetailRow(0)"><i class="fa-solid fa-plus"></i>新增</button>
+                    <button type="button" id="btnDel_D1" class="btn btn-secondary" ng-click="doDelMutiDetailRow(0)"><i class="fa-solid fa-minus"></i>刪除</button>
+                </div>
+            </div>
+            <div class="gridDetailStyle" ng-grid="gridDetails[0]" style="height:400px;">
+            </div>
+        </div>
+    </form>
+
+
+}
+<!-- 查詢的Search Panel panelSearch ------------------------------------------>
+@section panelSearch {
+    <form name="searchForm" class="form-horizontal" role="form">
+        <div class="row form-group">
+            <label for="txtsCOMM_NO" class="col-md-4 control-label">類別代碼</label>
+            <div class="col-md-4">
+                <input name="txtsCOMM_NO" id="txtsCOMM_NO" type="text" class="form-control " ng-model="searchData.COMM_NO" max-length="40">
+            </div>
+        </div>
+        <div class="row form-group">
+            <label for="txtsCOMM_NA" class="col-md-4 control-label">類別名稱</label>
+            <div class="col-md-4">
+                <input name="txtsCOMM_NA" id="txtsCOMM_NA" type="text" class="form-control " ng-model="searchData.COMM_NA" max-length="120">
+            </div>
+        </div>
+        <div class="row form-group">
+            <label for="txtsSYS_ID" class="col-md-4 control-label">系統別 </label>
+            <div class="col-md-4">
+                <select name="txtsSYS_ID" id="txtsSYS_ID" class="form-control" ng-model="searchData.SYS_ID" ng-options="m.KEY as m.DESC for m in opData.COMSYS_ID" max-length="16">
+                    <option value=""></option>
+                </select>
+            </div>
+        </div>
+    </form>
+}
+
+@section Scripts {
+    <script type="text/javascript">
+        var myApp = angular.module('myApp', ['ngGrid', 'ksijs']);
+        //controller
+        myApp.controller('MCtrl', ['$scope', '$window', 'ksiEnum', 'ksiLib',
+            function ($scope, $window, Enum, myLib) {
+                //程式代碼
+                $scope.progNo = 'BAS02';
+                //--初始化initializing ----取得程式初始設定，放入Master物件(傳入參數)//Resource.action([parameters], [success], [error])
+                myLib.init($scope, myLib);
+                //定義Grid欄位內容(放在後面init)
+                $scope.gridMaster.columnDefs = [];
+                $scope.gridMaster.columnDefs.push({ field: 'PRODUCT_TYPE_NAME', displayName: '類別名稱', width: '100px', pinnable: false });
+                //$scope.gridMaster.columnDefs.push({ field: 'PARENTID', displayName: '父類別ID ', width: '100px', pinnable: false });
+                $scope.gridMaster.columnDefs.push({ field: 'TYPE_ID', displayName: '階層', width: '100px', pinnable: false });
+                $scope.gridMaster.columnDefs.push({ field: 'STATUS', displayName: '狀態', width: '100px', pinnable: false, cellTemplate: getCellTemplate_Common_lbl("{{ \COL_FIELD\ == '0'? '停用':'正常'}}")  });
+
+                //--以下為Detail init---------------------
+                //新增明細1
+                var l_gridDetail = $scope.addDetail();
+                $scope.TYPE_ID = [{'KEY':2,'DESC':2},{'KEY':3,'DESC':3} ];
+                //定義明細Grid欄位內容(放在後面init)
+                l_gridDetail.columnDefs.push({ field: "PRODUCT_TYPE_NAME", displayName: "類別名稱", width: '90px', pinnable: true, cellClass: 'cellToolTip', cellTemplate: getCellTemplate2("PRODUCT_TYPE_NAME", "【類別名稱】", 16) });
+                l_gridDetail.columnDefs.push({ field: "PARENTID", displayName: "父類別ID", width: '130px', pinnable: true });
+                l_gridDetail.columnDefs.push({ field: "TYPE_ID", displayName: "階層", width: '100px', pinnable: true, cellTemplate: getCellTemplate_Select2("【階層】","ERROR","TYPE_ID") });
+                l_gridDetail.columnDefs.push({ field: "UPD_NO", displayName: "異動人員", width: '90px', pinnable: false, cellClass: 'cellToolTip' });
+                l_gridDetail.columnDefs.push({ field: "UPD_DATE", displayName: "異動日期", width: '160px', pinnable: false, cellClass: 'cellToolTip', cellTemplate: getCellTemplate_DateTime_lbl() });
+                l_gridDetail.columnDefs.push({ field: "CRT_NO", displayName: "建檔人員", width: '90px', pinnable: false, cellClass: 'cellToolTip' });
+                l_gridDetail.columnDefs.push({ field: "CRT_DATE", displayName: "建檔日期", width: '160px', pinnable: false, cellClass: 'cellToolTip', cellTemplate: getCellTemplate_DateTime_lbl() });
+                //--end Detail init---------------------
+                
+                //定義事件----------------------------------------
+                //--新增後事件 inserted ----------------------------------------
+                $scope.$on('inserted', function (e, a_arg) {
+                    //設定欄位預設值
+                    a_arg.newRow['STATUS'] = '1';
+                });
+                //--存檔前事件 posting----------------------------
+                $scope.$on('posting', function (e, a_arg) {
+                    console.log('a_arg',a_arg)
+                    
+                    if (a_arg.status == Enum.status.insert) {
+                        //  $window.alert('來自新增 ');
+                    }
+                    else if (a_arg.status == Enum.status.edit) {
+                        // $window.alert('來自修改 ');
+                    }
+                    //多明細檔的處理
+                    var l_sum = 0;
+                    for (var i = 0; i < a_arg.details.length; i++) {
+                        for (var j = 0; j < a_arg.details[i].rows.length; j++) {
+                            //第1個明細檔的處理
+                            if (i === 0) {
+                                //排除刪除之資料
+                                if (a_arg.details[i].rows[j].newRow != null)
+                                    l_sum = l_sum + nvl(a_arg.details[i].rows[j].newRow['PARA_NUM3'], 0);
+                            }
+                        }
+                    }
+                    //單一明細檔的處理（例:第1個明細檔的處理 l_id = 0;）
+                    var l_sum2 = 0; var l_id = 0;
+                    for (var j = 0; j < a_arg.details[l_id].rows.length; j++) {
+                        //排除刪除之資料
+                        if (a_arg.details[l_id].rows[j].newRow != null)
+                            l_sum2 = l_sum2 + nvl(a_arg.details[l_id].rows[j].newRow['PARA_NUM3'], 0);
+                    }
+                });
+
+                //--存檔後事件----------------------------------------
+                $scope.$on('posted', function (e, a_arg) {
+                    if (a_arg.status == Enum.status.insert) {
+                        //  $window.alert('來自新增 ');
+                    }
+                    else if (a_arg.status == Enum.status.edit) {
+                        //  $window.alert('來自修改 ');
+                    }
+                    //刷新下拉OpData資料 -- 傳入字串陣列，例: $scope.doRefreshOpData(["COMSYS_ID", "BUYER"]);
+                    //$scope.doRefreshOpData(["COMSYS_ID"]);
+                });
+
+                //--明細新增後事件 detailInserted-----------------------------------------
+                $scope.$on('detailInserted', function (e, a_arg) {
+                    //來自第1個明細的新增
+                    if (a_arg.index == 0) {
+                        //設定欄位預設值
+                        //a_arg.newRow['PARA_CODE'] = '0';
+                    }
+                });
+
+                //以下為QuOther Demo Code -------------------
+                $scope.quMKFBUYMI = null; //宣告儲存資料之物件
+                $scope.doQuBuyer = function () {
+                    var l_delta = newDeltaQuOther();
+                    l_delta.name = "MKFBUYMI";     //指定那一個查詢
+                    l_delta.oldRow.BUY_NO = "001"; //查詢參數Buy_no的值
+                    $scope.doQuOther(l_delta).then(function (a_result) {
+                        // success
+                        $scope.quMKFBUYMI = a_result.MKFBUYMI;
+                    });
+                }
+
+                //以下為欄位連動Demo
+                //MEMO預設值為SYS_ID欄位值：當SYS_ID異動時，檢查MEMO是否有值，若無，則帶入SYS_ID的值
+                $scope.$watch('editRow.SYS_ID', function (a_newValue, a_oldValue) {
+                    //if (isEmpty(a_newValue)) return;
+                    //if (isEmpty($scope.editRow['MEMO']))
+                    //    $scope.editRow['MEMO'] = a_newValue;
+                });
+
+
+
+            }]);//end of controller
+    </script>
+}

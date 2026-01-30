@@ -1,0 +1,30 @@
+﻿<!DOCTYPE html>
+<html ng-app="myApp">
+<head>
+    @await Html.PartialAsync("_PublicHeader.cshtml")
+    @RenderSection("AddToHead", required: false)
+</head>
+<body ng-controller="MCtrl" ng-cloak>
+    @*<img id="bgItem" class="d-none d-md-block" src="~/images/login_blue_item.png">
+        <div id="center" class="container-fluid">
+            <div class="row">
+                <div id="login" class="col-md-5 col-lg-4 offset-md-6 offset-lg-7">
+                    @RenderSection("searchPanel", true)
+                </div>
+            </div>
+        </div>
+
+        <div class="loadingClass" ng-show="loading">
+            <div>
+                <img src="~/images/ajax-loader.gif" width="66" height="66" />
+                <br>
+                <span style="color:white;" width="66" height="24">LOADING...</span>
+            </div>
+        </div>*@
+    @RenderSection("searchPanel", true)
+
+    <!-- javascript ------------------------------------------>
+
+    @RenderSection("scripts", required: false)
+</body>
+</html>

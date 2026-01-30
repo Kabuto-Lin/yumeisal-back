@@ -1,0 +1,1985 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Report ScriptLanguage="CSharp" ReportInfo.Created="12/13/2022 16:01:10" ReportInfo.Modified="07/17/2025 13:39:55" ReportInfo.CreatorVersion="2023.2.25.0">
+  <Dictionary>
+    <MsSqlDataConnection Name="Connection" ConnectionString="rijcmlqbhFGcap5x7pyvSjlC/0c4wycrUbRFTC+NVKropaR8Vy9Cz3if9+ZFUqqgfD90dPGTChrfkiRXc6g5uB9vJPD/jKPQ38yMNwZkYTf6WXbuowqxHi77K4Mi2gLXtRU1WfVFeP2QrsWahwS78p6RrTUpD6M5Qfie/jBkH84HbydsZu984UH0A84aOVYMpsb29QNqJ8skIGuOKZ+bIRQ8jSRMQ8K7vHxHiwodglZgHam/9U=">
+      <TableDataSource Name="Table" DataType="System.Int32" Enabled="true" SelectCommand="SELECT D.code_txt AS COUPON_KIND_NAME,&#13;&#10;CASE WHEN D.COUPON_KIND = '03' THEN '溢收-'+ convert(nvarchar,D.COUPON_DISCOUNT) ELSE '-' + convert(nvarchar,D.COUPON_DISCOUNT) END AS COUPON_DISCOUNT,&#13;&#10;CASE WHEN D.COUPON_KIND = '03' THEN + '實收'+CONVERT(nvarchar,(CASE ISNULL(S.PRICE_DISPLAY,'0')WHEN '1' THEN '' ELSE  H.TAMT END )) + ','+ D.COUPON_MEMO ELSE D.COUPON_MEMO END AS COUPON_MEMO,&#13;&#10;D.COUPON_NAME,&#13;&#10;H.ORDER_NO,H.ORDER_ID,&#13;&#10;H.SHIP_DATE,&#13;&#10;'配送方式：' + G.DELIVERY_GROUP_NAME AS DELIVERY_GROUP_NAME,&#13;&#10;'付款方式：' + case H.PAYMENT_METHOD when '10' then ISNULL(C2.code_txt,'') else C.code_txt end as PAYMENT_METHOD,&#13;&#10;H.RECEIV_CITY+H.RECEIV_COUNTRY+H.RECEIV_ADDR AS RECEIV_ADDR,&#13;&#10;H.RECEIV_NAME,&#13;&#10;H.RECEIV_TEL,&#13;&#10;H.BUYER_COPR_NO,&#13;&#10;H.BOX_QTY,&#13;&#10;H.MEMO,&#13;&#10;isnull(S.SHOP_BNAME,S.SHOP_NAME)SHOP_BNAME,&#13;&#10;S.SHOP_BUYER_NA,&#13;&#10;(CASE ISNULL(S.PRICE_DISPLAY,'0')WHEN '1' THEN '' ELSE  H.TAMT END )TAMT&#13;&#10;FROM GM_PUR_ORDER_HEAD H&#13;&#10;LEFT JOIN GM_PUR_SHOP S ON H.SHOP_ID = S.SHOP_ID&#13;&#10;LEFT JOIN SYSCOMMI C ON C.comm_no = 'PAYMENT_METHOD' AND C.code_no = H.PAYMENT_METHOD&#13;&#10;LEFT JOIN SYSCOMMI C2 ON C2.comm_no = 'PAYMENT_USE' AND C2.code_no = H.PAYMENT_USE&#13;&#10;LEFT JOIN GM_BAS_DELIVERY_GROUP G ON G.DELIVERY_GROUP_ID = H.DELIVERY_GROUP_ID&#13;&#10;LEFT JOIN (&#13;&#10;SELECT C3.code_txt,D.COUPON_DISCOUNT,D.ORDER_HEAD_ID,H.MEMO AS COUPON_MEMO,H.COUPON_NAME,D.COUPON_KIND&#13;&#10;FROM GM_SAL_COUPON_D D &#13;&#10;JOIN GM_SAL_COUPON H ON H.COUPON_ID = D.COUPON_ID&#13;&#10;JOIN SYSCOMMI C3 ON C3.COMM_NO = 'COUPON_KIND' AND C3.code_no = D.COUPON_KIND AND D.COUPON_KIND !='01')&#13;&#10;D ON D.ORDER_HEAD_ID = H.ORDER_ID&#13;&#10;WHERE 1=1&#13;&#10;AND (convert(nvarchar,H.ORDER_ID) in (SELECT convert(nvarchar,value) FROM STRING_SPLIT(@ORDER_NO, ',')) OR @ORDER_NO= '')&#13;&#10;ORDER BY SHIP_DATE">
+        <Column Name="COUPON_KIND_NAME" DataType="System.String"/>
+        <Column Name="COUPON_DISCOUNT" DataType="System.String"/>
+        <Column Name="COUPON_MEMO" DataType="System.String"/>
+        <Column Name="COUPON_NAME" DataType="System.String"/>
+        <Column Name="ORDER_NO" DataType="System.String"/>
+        <Column Name="ORDER_ID" DataType="System.Int32"/>
+        <Column Name="SHIP_DATE" DataType="System.DateTime"/>
+        <Column Name="DELIVERY_GROUP_NAME" DataType="System.String"/>
+        <Column Name="PAYMENT_METHOD" DataType="System.String"/>
+        <Column Name="RECEIV_ADDR" DataType="System.String"/>
+        <Column Name="RECEIV_NAME" DataType="System.String"/>
+        <Column Name="RECEIV_TEL" DataType="System.String"/>
+        <Column Name="BUYER_COPR_NO" DataType="System.String"/>
+        <Column Name="BOX_QTY" DataType="System.Int32"/>
+        <Column Name="MEMO" DataType="System.String"/>
+        <Column Name="SHOP_BNAME" DataType="System.String"/>
+        <Column Name="SHOP_BUYER_NA" DataType="System.String"/>
+        <Column Name="TAMT" DataType="System.Int32"/>
+        <CommandParameter Name="@ORDER_NO" DataType="22" Expression="[@ORDER_NO]"/>
+      </TableDataSource>
+      <TableDataSource Name="GM_BAS_DELIVERY_TYPE1" DataType="System.Int32" Enabled="true" TableName="GM_BAS_DELIVERY_TYPE">
+        <Column Name="DELIVERY_TYPE_ID" DataType="System.Int32"/>
+        <Column Name="DELIVERY_KIND" DataType="System.String"/>
+        <Column Name="DELIVERY_KIND_NAME" DataType="System.String"/>
+        <Column Name="DELIVERY_FEE_SELF" DataType="System.Decimal"/>
+        <Column Name="DELIVERY_FEE_OTHER" DataType="System.Decimal"/>
+        <Column Name="FREE_DELIVERY_FEE_SELF" DataType="System.Decimal"/>
+        <Column Name="FREE_DELIVERY_FEE_OTHER" DataType="System.Decimal"/>
+        <Column Name="DELIVERY_DATE_OTHER" DataType="System.String"/>
+        <Column Name="DELIVERY_DATE_SELF_A" DataType="System.String"/>
+        <Column Name="DELIVERY_DATE_SELF_B" DataType="System.String"/>
+        <Column Name="DELIVERY_DATE_SELF_C" DataType="System.String"/>
+        <Column Name="THELASTTIME_ORDER_SELF" DataType="System.String"/>
+        <Column Name="THELASTTIME_ORDER_OTHER" DataType="System.String"/>
+        <Column Name="SHOP_ID" DataType="System.Int32"/>
+      </TableDataSource>
+      <TableDataSource Name="GM_PLA_AUDIT1" DataType="System.Int32" Enabled="true" TableName="GM_PLA_AUDIT">
+        <Column Name="AUDIT_ID" DataType="System.Int32"/>
+        <Column Name="ORIGIN_TYPE" DataType="System.String"/>
+        <Column Name="ORIGIN_ID" DataType="System.Int32"/>
+        <Column Name="ORIGIN_NA" DataType="System.String"/>
+        <Column Name="AUDIT_STATUS" DataType="System.String"/>
+        <Column Name="AUDIT_DATE" DataType="System.DateTime"/>
+        <Column Name="AUDIT_RECIEVE_DATE" DataType="System.DateTime"/>
+        <Column Name="UPD_DATE" DataType="System.DateTime"/>
+        <Column Name="UPD_NO" DataType="System.String"/>
+        <Column Name="CRT_DATE" DataType="System.DateTime"/>
+        <Column Name="CRT_NO" DataType="System.String"/>
+      </TableDataSource>
+      <TableDataSource Name="GM_SAL_PRODUCT_TYPE1" DataType="System.Int32" Enabled="true" TableName="GM_SAL_PRODUCT_TYPE">
+        <Column Name="PRODUCT_TYPE_ID" DataType="System.Int32"/>
+        <Column Name="PRODUCT_TYPE_NAME" DataType="System.String"/>
+        <Column Name="PARENTID" DataType="System.Int32"/>
+        <Column Name="TYPE_ID" DataType="System.Int32"/>
+        <Column Name="STATUS" DataType="System.String"/>
+        <Column Name="UPD_NO" DataType="System.String"/>
+        <Column Name="UPD_DATE" DataType="System.DateTime"/>
+        <Column Name="CRT_NO" DataType="System.String"/>
+        <Column Name="CRT_DATE" DataType="System.DateTime"/>
+      </TableDataSource>
+      <TableDataSource Name="GM_SAL_VENDOR_KIND1" DataType="System.Int32" Enabled="true" TableName="GM_SAL_VENDOR_KIND">
+        <Column Name="VENDOR_ID" DataType="System.Int32"/>
+        <Column Name="VENDOR_KIND_ID" DataType="System.Int32"/>
+        <Column Name="KIND_ID" DataType="System.String"/>
+        <Column Name="UPD_DATE" DataType="System.DateTime"/>
+        <Column Name="UPD_NO" DataType="System.String"/>
+        <Column Name="CRT_DATE" DataType="System.DateTime"/>
+        <Column Name="CRT_NO" DataType="System.String"/>
+      </TableDataSource>
+      <TableDataSource Name="GM_SAL_PRODUCT_TYPE_DETAIL1" DataType="System.Int32" Enabled="true" TableName="GM_SAL_PRODUCT_TYPE_DETAIL">
+        <Column Name="PRODUCT_ID" DataType="System.Int32"/>
+        <Column Name="PRODUCT_TYPE_ID" DataType="System.Int32"/>
+      </TableDataSource>
+      <TableDataSource Name="GM_SAL_VENDOR_TYPE1" DataType="System.Int32" Enabled="true" TableName="GM_SAL_VENDOR_TYPE">
+        <Column Name="VENDOR_ID" DataType="System.Int32"/>
+        <Column Name="VENDOR_TYPE_ID" DataType="System.Int32"/>
+        <Column Name="TYPE_ID" DataType="System.String"/>
+        <Column Name="UPD_DATE" DataType="System.DateTime"/>
+        <Column Name="UPD_NO" DataType="System.String"/>
+        <Column Name="CRT_DATE" DataType="System.DateTime"/>
+        <Column Name="CRT_NO" DataType="System.String"/>
+      </TableDataSource>
+      <TableDataSource Name="GM_SAL_SHOP_KIND1" DataType="System.Int32" Enabled="true" TableName="GM_SAL_SHOP_KIND">
+        <Column Name="SHOP_ID" DataType="System.Int32"/>
+        <Column Name="SHOP_KIND_ID" DataType="System.Int32"/>
+        <Column Name="KIND_ID" DataType="System.String"/>
+        <Column Name="UPD_DATE" DataType="System.DateTime"/>
+        <Column Name="UPD_NO" DataType="System.String"/>
+        <Column Name="CRT_DATE" DataType="System.DateTime"/>
+        <Column Name="CRT_NO" DataType="System.String"/>
+      </TableDataSource>
+      <TableDataSource Name="GM_SAL_PRODUCT_GROUP1" DataType="System.Int32" Enabled="true" TableName="GM_SAL_PRODUCT_GROUP">
+        <Column Name="PRODUCT_GROUP_ID" DataType="System.Int32"/>
+        <Column Name="PRODUCT_GROUP_NO" DataType="System.String"/>
+        <Column Name="PRODUCT_GROUP_NAME" DataType="System.String"/>
+        <Column Name="IS_PRESET" DataType="System.String"/>
+        <Column Name="IS_ON" DataType="System.String"/>
+        <Column Name="DEL_CD" DataType="System.String"/>
+        <Column Name="UPD_DATE" DataType="System.DateTime"/>
+        <Column Name="CRT_NO" DataType="System.String"/>
+        <Column Name="CRT_DATE" DataType="System.DateTime"/>
+        <Column Name="UPD_NO" DataType="System.String"/>
+      </TableDataSource>
+      <TableDataSource Name="GM_SAL_SHOP_TYPE1" DataType="System.Int32" Enabled="true" TableName="GM_SAL_SHOP_TYPE">
+        <Column Name="SHOP_ID" DataType="System.Int32"/>
+        <Column Name="SHOP_TYPE_ID" DataType="System.Int32"/>
+        <Column Name="TYPE_ID" DataType="System.String"/>
+        <Column Name="UPD_DATE" DataType="System.DateTime"/>
+        <Column Name="UPD_NO" DataType="System.String"/>
+        <Column Name="CRT_DATE" DataType="System.DateTime"/>
+        <Column Name="CRT_NO" DataType="System.String"/>
+      </TableDataSource>
+      <TableDataSource Name="GM_SAL_PRODUCT1" DataType="System.Int32" Enabled="true" TableName="GM_SAL_PRODUCT">
+        <Column Name="PRODUCT_ID" DataType="System.Int32"/>
+        <Column Name="PRODUCT_NO" DataType="System.String"/>
+        <Column Name="ORIGIN_PRODUCT_ID" DataType="System.String"/>
+        <Column Name="MIS_PRODUCT_NAME" DataType="System.String"/>
+        <Column Name="PRODUCT_NAME" DataType="System.String"/>
+        <Column Name="PRODUCT_TYPE" DataType="System.Int32"/>
+        <Column Name="VENDOR_ID" DataType="System.Int32"/>
+        <Column Name="DISPLAY_NAME" DataType="System.String"/>
+        <Column Name="SPEC" DataType="System.String"/>
+        <Column Name="UNIT" DataType="System.String"/>
+        <Column Name="UNITPRICE" DataType="System.Int32"/>
+        <Column Name="QUANTITY" DataType="System.Decimal"/>
+        <Column Name="PRICE" DataType="System.Int32"/>
+        <Column Name="TAX_TYPE" DataType="System.String"/>
+        <Column Name="SHIP_TYPE" DataType="System.String"/>
+        <Column Name="PRODUCT_IMG" DataType="System.String"/>
+        <Column Name="PLACE_NAME" DataType="System.String"/>
+        <Column Name="MEMO" DataType="System.String"/>
+        <Column Name="SPECIAL_MEMO" DataType="System.String"/>
+        <Column Name="IS_ON" DataType="System.String"/>
+        <Column Name="IS_SPECIAL" DataType="System.String"/>
+        <Column Name="PRODUCT_AUDIT_URL" DataType="System.String"/>
+        <Column Name="PRODUCT_AUDIT" DataType="System.String"/>
+        <Column Name="PRODUCT_AUDIT_DATE" DataType="System.DateTime"/>
+        <Column Name="FK_PRODUCT" DataType="System.String"/>
+        <Column Name="DEL_CD" DataType="System.String"/>
+        <Column Name="UPD_DATE" DataType="System.DateTime"/>
+        <Column Name="CRT_NO" DataType="System.String"/>
+        <Column Name="CRT_DATE" DataType="System.DateTime"/>
+        <Column Name="UPD_NO" DataType="System.String"/>
+      </TableDataSource>
+      <TableDataSource Name="GM_PLA_NEWS1" DataType="System.Int32" Enabled="true" TableName="GM_PLA_NEWS">
+        <Column Name="NEWS_ID" DataType="System.Int32"/>
+        <Column Name="NEWS_DATE" DataType="System.DateTime"/>
+        <Column Name="NEWS_KIND" DataType="System.String"/>
+        <Column Name="NEWS_TITLE" DataType="System.String"/>
+        <Column Name="NEWS_CONTENT" DataType="System.String"/>
+        <Column Name="NEWS_BDATE" DataType="System.DateTime"/>
+        <Column Name="NEWS_EDATE" DataType="System.DateTime"/>
+        <Column Name="NEWS_IMG" DataType="System.String"/>
+        <Column Name="IS_ON" DataType="System.String"/>
+        <Column Name="CRT_NO" DataType="System.String"/>
+        <Column Name="CRT_DATE" DataType="System.DateTime"/>
+        <Column Name="UPD_NO" DataType="System.String"/>
+        <Column Name="UPD_DATE" DataType="System.DateTime"/>
+      </TableDataSource>
+      <TableDataSource Name="GM_SAL_VENDOR1" DataType="System.Int32" Enabled="true" TableName="GM_SAL_VENDOR">
+        <Column Name="VENDOR_ID" DataType="System.Int32"/>
+        <Column Name="VENDOR_NO" DataType="System.String"/>
+        <Column Name="VENDOR_NAME" DataType="System.String"/>
+        <Column Name="VENDOR_SNAME" DataType="System.String"/>
+        <Column Name="CORP_NO_TYPE" DataType="System.String"/>
+        <Column Name="VENDOR_CORP_NO" DataType="System.String"/>
+        <Column Name="TAX_ID" DataType="System.String"/>
+        <Column Name="VENDOR_BUYER_NA" DataType="System.String"/>
+        <Column Name="IS_ON_CORP" DataType="System.String"/>
+        <Column Name="CORP_NO_URL" DataType="System.String"/>
+        <Column Name="BANK_ACCOUNT" DataType="System.String"/>
+        <Column Name="VENDOR_TYPE" DataType="System.String"/>
+        <Column Name="VENDOR_KIND" DataType="System.String"/>
+        <Column Name="VENDOR_PRINCIPAL" DataType="System.String"/>
+        <Column Name="VENDOR_PRINCIPAL_TEL" DataType="System.String"/>
+        <Column Name="VENDOR_PRINCIPAL_URL" DataType="System.String"/>
+        <Column Name="VENDOR_CONTACT" DataType="System.String"/>
+        <Column Name="VENDOR_TEL" DataType="System.String"/>
+        <Column Name="VENDOR_CITY" DataType="System.String"/>
+        <Column Name="VENDOR_COUNTRY" DataType="System.String"/>
+        <Column Name="VENDOR_ADDR" DataType="System.String"/>
+        <Column Name="VENDOR_MAIL" DataType="System.String"/>
+        <Column Name="VENDOR_MEMO" DataType="System.String"/>
+        <Column Name="VENDOR_PIC" DataType="System.String"/>
+        <Column Name="SHIP_ADDR" DataType="System.String"/>
+        <Column Name="SHIP_CONTACT" DataType="System.String"/>
+        <Column Name="SHIP_TEL" DataType="System.String"/>
+        <Column Name="MAIN_CROP" DataType="System.String"/>
+        <Column Name="TGAP_NO" DataType="System.String"/>
+        <Column Name="TGAP_URL" DataType="System.String"/>
+        <Column Name="INTRODUCTION" DataType="System.String"/>
+        <Column Name="IS_ON" DataType="System.String"/>
+        <Column Name="VENDOR_AUDIT" DataType="System.String"/>
+        <Column Name="VENDOR_AUDIT_DATE" DataType="System.DateTime"/>
+        <Column Name="VENDOR_AUDIT_URL" DataType="System.String"/>
+        <Column Name="OPTIONS_CONTACT" DataType="System.String"/>
+        <Column Name="UPD_DATE" DataType="System.DateTime"/>
+        <Column Name="UPD_NO" DataType="System.String"/>
+        <Column Name="CRT_DATE" DataType="System.DateTime"/>
+        <Column Name="CRT_NO" DataType="System.String"/>
+      </TableDataSource>
+      <TableDataSource Name="GM_PLA_AUDIT_PRODUCT1" DataType="System.Int32" Enabled="true" TableName="GM_PLA_AUDIT_PRODUCT">
+        <Column Name="AUDIT_ID" DataType="System.Int32"/>
+        <Column Name="PRODUCT_ID" DataType="System.Int32"/>
+        <Column Name="PRODUCT_NA" DataType="System.String"/>
+        <Column Name="AUDIT_STATUS" DataType="System.String"/>
+        <Column Name="AUDIT_DATE" DataType="System.DateTime"/>
+        <Column Name="AUDIT_RECIEVE_DATE" DataType="System.DateTime"/>
+        <Column Name="AUDIT_MEMO" DataType="System.String"/>
+        <Column Name="UPD_DATE" DataType="System.DateTime"/>
+        <Column Name="UPD_NO" DataType="System.String"/>
+        <Column Name="CRT_DATE" DataType="System.DateTime"/>
+        <Column Name="CRT_NO" DataType="System.String"/>
+      </TableDataSource>
+      <TableDataSource Name="GM_SAL_SHIPMENTFEE1" DataType="System.Int32" Enabled="true" TableName="GM_SAL_SHIPMENTFEE">
+        <Column Name="SHIPMENT_FEE_ID" DataType="System.Int32"/>
+        <Column Name="VENDOR_ID" DataType="System.Int32"/>
+        <Column Name="SHIPMENT_FEE_TYPE" DataType="System.String"/>
+        <Column Name="FREE_SHOPPING_AMOUNT" DataType="System.Int32"/>
+        <Column Name="SHIPMENT_FEE" DataType="System.Int32"/>
+        <Column Name="UPD_DATE" DataType="System.DateTime"/>
+        <Column Name="UPD_NO" DataType="System.String"/>
+        <Column Name="CRT_DATE" DataType="System.DateTime"/>
+        <Column Name="CRT_NO" DataType="System.String"/>
+      </TableDataSource>
+      <TableDataSource Name="GM_SAL_PRODUCT_FORM1" DataType="System.Int32" Enabled="true" TableName="GM_SAL_PRODUCT_FORM">
+        <Column Name="PRODUCT_FORM_ID" DataType="System.Int32"/>
+        <Column Name="VENDOR_ID" DataType="System.Int32"/>
+        <Column Name="PRODUCT_ID" DataType="System.Int32"/>
+        <Column Name="DISPLAY_NAME" DataType="System.String"/>
+        <Column Name="SPEC" DataType="System.String"/>
+        <Column Name="UNIT" DataType="System.String"/>
+        <Column Name="UNITPRICE" DataType="System.Int32"/>
+        <Column Name="PRICE" DataType="System.Int32"/>
+        <Column Name="QUANTITY" DataType="System.Int32"/>
+        <Column Name="STORAGE_METHOD" DataType="System.String"/>
+        <Column Name="INTRODUCTION" DataType="System.String"/>
+        <Column Name="PICURL" DataType="System.String"/>
+        <Column Name="START_DATE" DataType="System.DateTime"/>
+        <Column Name="END_DATE" DataType="System.DateTime"/>
+        <Column Name="SHIP_TYPE" DataType="System.String"/>
+        <Column Name="FREE_FREIGHT" DataType="System.String"/>
+        <Column Name="SORT" DataType="System.Int32"/>
+        <Column Name="IS_ON" DataType="System.String"/>
+        <Column Name="UPD_DATE" DataType="System.DateTime"/>
+        <Column Name="UPD_NO" DataType="System.String"/>
+        <Column Name="CRT_DATE" DataType="System.DateTime"/>
+        <Column Name="CRT_NO" DataType="System.String"/>
+      </TableDataSource>
+      <TableDataSource Name="GM_PUR_FAV_PRODUCT1" DataType="System.Int32" Enabled="true" TableName="GM_PUR_FAV_PRODUCT">
+        <Column Name="FAV_ID" DataType="System.Int32"/>
+        <Column Name="SHOP_ID" DataType="System.Int32"/>
+        <Column Name="PRODUCT_ID" DataType="System.Int32"/>
+        <Column Name="FLAG" DataType="System.Int32"/>
+        <Column Name="UPD_DATE" DataType="System.DateTime"/>
+        <Column Name="UPD_NO" DataType="System.String"/>
+        <Column Name="CRT_DATE" DataType="System.DateTime"/>
+        <Column Name="CRT_NO" DataType="System.String"/>
+      </TableDataSource>
+      <TableDataSource Name="SYSBATPRTMI1" DataType="System.Int32" Enabled="true" TableName="SYSBATPRTMI">
+        <Column Name="Id" DataType="System.Int32"/>
+        <Column Name="Name" DataType="System.String"/>
+        <Column Name="Year" DataType="System.String"/>
+        <Column Name="Month" DataType="System.String"/>
+        <Column Name="DeptNo" DataType="System.String"/>
+        <Column Name="Stage" DataType="System.String"/>
+        <Column Name="UserNo" DataType="System.String"/>
+        <Column Name="upd_no" DataType="System.String"/>
+        <Column Name="upd_date" DataType="System.DateTime"/>
+        <Column Name="crt_no" DataType="System.String"/>
+        <Column Name="crt_date" DataType="System.DateTime"/>
+      </TableDataSource>
+      <TableDataSource Name="SYSBATPRTTI1" DataType="System.Int32" Enabled="true" TableName="SYSBATPRTTI">
+        <Column Name="Id" DataType="System.Int32"/>
+        <Column Name="MId" DataType="System.Int32"/>
+        <Column Name="MnuId" DataType="System.Int32"/>
+        <Column Name="SortNo" DataType="System.String"/>
+        <Column Name="Level" DataType="System.Int32"/>
+        <Column Name="PagesStart" DataType="System.Int32"/>
+        <Column Name="PagesEnd" DataType="System.Int32"/>
+        <Column Name="JumpPages" DataType="System.Int32"/>
+        <Column Name="EnablePrint" DataType="System.String"/>
+        <Column Name="ShowOnList" DataType="System.String"/>
+        <Column Name="ParameterJson" DataType="System.String"/>
+        <Column Name="upd_no" DataType="System.String"/>
+        <Column Name="upd_date" DataType="System.DateTime"/>
+        <Column Name="crt_no" DataType="System.String"/>
+        <Column Name="crt_date" DataType="System.DateTime"/>
+      </TableDataSource>
+      <TableDataSource Name="SYS_SEQSET1" DataType="System.Int32" Enabled="true" TableName="SYS_SEQSET">
+        <Column Name="ORG_ID" DataType="System.String"/>
+        <Column Name="SYS_NO" DataType="System.String"/>
+        <Column Name="SYS_SEQ_TABLE" DataType="System.String"/>
+        <Column Name="SYS_SEQ_COLUMN" DataType="System.String"/>
+        <Column Name="SYS_USE_LEVEL" DataType="System.String"/>
+        <Column Name="SYS_SEQ_SPA" DataType="System.String"/>
+        <Column Name="SYS_SEQ_SPB" DataType="System.String"/>
+        <Column Name="SYS_SEQ_SPC" DataType="System.String"/>
+        <Column Name="SYS_SEQ_SPD" DataType="System.String"/>
+        <Column Name="SYS_SEQ_SPE" DataType="System.String"/>
+        <Column Name="SYS_CIR_TYPE" DataType="System.String"/>
+        <Column Name="SYS_MON_LEN" DataType="System.Int32"/>
+        <Column Name="SYS_SEQ_LEN" DataType="System.Int32"/>
+        <Column Name="SYS_SEQ_MEMO" DataType="System.String"/>
+        <Column Name="ENTRY_DATE" DataType="System.DateTime"/>
+        <Column Name="ENTRY_ID" DataType="System.String"/>
+        <Column Name="TR_DATE" DataType="System.DateTime"/>
+        <Column Name="TR_ID" DataType="System.String"/>
+      </TableDataSource>
+      <TableDataSource Name="SYSCOM011" DataType="System.Int32" Enabled="true" TableName="SYSCOM01">
+        <Column Name="COMM_NO" DataType="System.String"/>
+        <Column Name="COMM_NA" DataType="System.String"/>
+        <Column Name="SYS_ID" DataType="System.String"/>
+        <Column Name="CODE_LEN" DataType="System.Decimal"/>
+        <Column Name="TEXT_LEN" DataType="System.Decimal"/>
+        <Column Name="BLG_GRP" DataType="System.String"/>
+        <Column Name="MDY_CODE" DataType="System.String"/>
+        <Column Name="MEMO" DataType="System.String"/>
+        <Column Name="UPD_NO" DataType="System.String"/>
+        <Column Name="UPD_DATE" DataType="System.DateTime"/>
+        <Column Name="CRT_NO" DataType="System.String"/>
+        <Column Name="CRT_DATE" DataType="System.DateTime"/>
+        <Column Name="PROG_NO" DataType="System.String"/>
+        <Column Name="PROG_ID" DataType="System.String"/>
+        <Column Name="TABLE_NA" DataType="System.String"/>
+        <Column Name="FIELD_NA" DataType="System.String"/>
+      </TableDataSource>
+      <TableDataSource Name="SYSCOMMI1" DataType="System.Int32" Enabled="true" TableName="SYSCOMMI">
+        <Column Name="comm_no" DataType="System.String"/>
+        <Column Name="code_no" DataType="System.String"/>
+        <Column Name="code_txt" DataType="System.String"/>
+        <Column Name="para_code" DataType="System.String"/>
+        <Column Name="para_chr1" DataType="System.String"/>
+        <Column Name="para_chr2" DataType="System.String"/>
+        <Column Name="para_chr3" DataType="System.String"/>
+        <Column Name="para_num1" DataType="System.Decimal"/>
+        <Column Name="para_num2" DataType="System.Decimal"/>
+        <Column Name="para_num3" DataType="System.Decimal"/>
+        <Column Name="para_date1" DataType="System.DateTime"/>
+        <Column Name="para_date2" DataType="System.DateTime"/>
+        <Column Name="para_date3" DataType="System.DateTime"/>
+        <Column Name="del_yn" DataType="System.String"/>
+        <Column Name="memo" DataType="System.String"/>
+        <Column Name="upd_no" DataType="System.String"/>
+        <Column Name="upd_date" DataType="System.DateTime"/>
+        <Column Name="crt_no" DataType="System.String"/>
+        <Column Name="crt_date" DataType="System.DateTime"/>
+      </TableDataSource>
+      <TableDataSource Name="SYSDESCIMG1" DataType="System.Int32" Enabled="true" TableName="SYSDESCIMG">
+        <Column Name="Id" DataType="System.Int32"/>
+        <Column Name="Title" DataType="System.String"/>
+        <Column Name="Path" DataType="System.String"/>
+        <Column Name="upd_no" DataType="System.String"/>
+        <Column Name="upd_date" DataType="System.DateTime"/>
+        <Column Name="crt_no" DataType="System.String"/>
+        <Column Name="crt_date" DataType="System.DateTime"/>
+      </TableDataSource>
+      <TableDataSource Name="SYSDESCMI1" DataType="System.Int32" Enabled="true" TableName="SYSDESCMI">
+        <Column Name="Id" DataType="System.Int32"/>
+        <Column Name="ParentId" DataType="System.Int32"/>
+        <Column Name="Type" DataType="System.String"/>
+        <Column Name="Title" DataType="System.String"/>
+        <Column Name="Content" DataType="System.String"/>
+        <Column Name="Sort" DataType="System.Int32"/>
+        <Column Name="upd_no" DataType="System.String"/>
+        <Column Name="upd_date" DataType="System.DateTime"/>
+        <Column Name="crt_no" DataType="System.String"/>
+        <Column Name="crt_date" DataType="System.DateTime"/>
+      </TableDataSource>
+      <TableDataSource Name="GM_SAL_SHIPMENT_DATE1" DataType="System.Int32" Enabled="true" TableName="GM_SAL_SHIPMENT_DATE">
+        <Column Name="SHIPMENT_DATE_ID" DataType="System.Int32"/>
+        <Column Name="VENDOR_ID" DataType="System.Int32"/>
+        <Column Name="SHIPMENT_DATE_KIND" DataType="System.String"/>
+        <Column Name="SHIPMENT_DATE_TYPE" DataType="System.String"/>
+        <Column Name="SHIPMENT_DATE_VAL" DataType="System.String"/>
+        <Column Name="UPD_DATE" DataType="System.DateTime"/>
+        <Column Name="UPD_NO" DataType="System.String"/>
+        <Column Name="CRT_DATE" DataType="System.DateTime"/>
+        <Column Name="CRT_NO" DataType="System.String"/>
+      </TableDataSource>
+      <TableDataSource Name="SYSDESCMP1" DataType="System.Int32" Enabled="true" TableName="SYSDESCMP">
+        <Column Name="Id" DataType="System.Int32"/>
+        <Column Name="MnuId" DataType="System.Int32"/>
+      </TableDataSource>
+      <TableDataSource Name="GM_BAS_DELIVERY_GROUP_DETAIL1" DataType="System.Int32" Enabled="true" TableName="GM_BAS_DELIVERY_GROUP_DETAIL">
+        <Column Name="DELIVERY_GROUP_ID" DataType="System.Int32"/>
+        <Column Name="DELIVERY_GROUP_DETAIL_ID" DataType="System.Int32"/>
+        <Column Name="DELIVERY_KIND" DataType="System.String"/>
+        <Column Name="DELIVERY_KIND_NAME" DataType="System.String"/>
+        <Column Name="DELIVERY_FEE" DataType="System.Decimal"/>
+        <Column Name="FREE_DELIVERY_FEE" DataType="System.Decimal"/>
+        <Column Name="CRT_NO" DataType="System.String"/>
+        <Column Name="UPD_DATE" DataType="System.DateTime"/>
+        <Column Name="CRT_DATE" DataType="System.DateTime"/>
+        <Column Name="UPD_NO" DataType="System.String"/>
+      </TableDataSource>
+      <TableDataSource Name="SYSDPDMI1" DataType="System.Int32" Enabled="true" TableName="SYSDPDMI">
+        <Column Name="dpd_no" DataType="System.String"/>
+        <Column Name="dpd_na" DataType="System.String"/>
+        <Column Name="dpd_sn" DataType="System.String"/>
+        <Column Name="dpd_level" DataType="System.Decimal"/>
+        <Column Name="upd_no" DataType="System.String"/>
+        <Column Name="upd_date" DataType="System.DateTime"/>
+        <Column Name="crt_no" DataType="System.String"/>
+        <Column Name="crt_date" DataType="System.DateTime"/>
+      </TableDataSource>
+      <TableDataSource Name="SYSDTPMI1" DataType="System.Int32" Enabled="true" TableName="SYSDTPMI">
+        <Column Name="pass_no" DataType="System.String"/>
+        <Column Name="mnuId" DataType="System.Int32"/>
+        <Column Name="can_use" DataType="System.String"/>
+        <Column Name="upd" DataType="System.String"/>
+        <Column Name="ins" DataType="System.String"/>
+        <Column Name="del" DataType="System.String"/>
+        <Column Name="qur" DataType="System.String"/>
+        <Column Name="prt" DataType="System.String"/>
+        <Column Name="saveas" DataType="System.String"/>
+        <Column Name="display" DataType="System.String"/>
+        <Column Name="other" DataType="System.String"/>
+        <Column Name="upd_no" DataType="System.String"/>
+        <Column Name="upd_date" DataType="System.DateTime"/>
+        <Column Name="crt_no" DataType="System.String"/>
+        <Column Name="crt_date" DataType="System.DateTime"/>
+      </TableDataSource>
+      <TableDataSource Name="SYSLOG1" DataType="System.Int32" Enabled="true" TableName="SYSLOG">
+        <Column Name="id" DataType="System.Decimal"/>
+        <Column Name="date" DataType="System.DateTime"/>
+        <Column Name="thread" DataType="System.String"/>
+        <Column Name="program" DataType="System.String"/>
+        <Column Name="level" DataType="System.String"/>
+        <Column Name="logger" DataType="System.String"/>
+        <Column Name="message" DataType="System.String"/>
+        <Column Name="exception" DataType="System.String"/>
+        <Column Name="userid" DataType="System.String"/>
+        <Column Name="ipaddress" DataType="System.String"/>
+      </TableDataSource>
+      <TableDataSource Name="GM_SAL_SHIP_DETAIL1" DataType="System.Int32" Enabled="true" TableName="GM_SAL_SHIP_DETAIL">
+        <Column Name="SHIP_ID" DataType="System.Int32"/>
+        <Column Name="SHIP_DETAIL_ID" DataType="System.Int32"/>
+        <Column Name="ORDER_DETAIL_ID" DataType="System.Int32"/>
+        <Column Name="PRODUCT_ID" DataType="System.Int32"/>
+        <Column Name="QTY" DataType="System.Decimal"/>
+        <Column Name="QTY_NEW" DataType="System.Decimal"/>
+        <Column Name="PRICE" DataType="System.Int32"/>
+        <Column Name="NAMT" DataType="System.Int32"/>
+        <Column Name="TAX" DataType="System.Int32"/>
+        <Column Name="AMT" DataType="System.Int32"/>
+        <Column Name="UPD_DATE" DataType="System.DateTime"/>
+        <Column Name="UPD_NO" DataType="System.String"/>
+        <Column Name="CRT_DATE" DataType="System.DateTime"/>
+        <Column Name="CRT_NO" DataType="System.String"/>
+      </TableDataSource>
+      <TableDataSource Name="SYSLOGCTRL1" DataType="System.Int32" Enabled="true" TableName="SYSLOGCTRL">
+        <Column Name="TABLE_NAME" DataType="System.String"/>
+        <Column Name="IS_ENABLED" DataType="System.Boolean" BindableControl="CheckBox"/>
+        <Column Name="TABLE_VERSION" DataType="System.Int32"/>
+        <Column Name="UPD_NO" DataType="System.String"/>
+        <Column Name="UPD_DATE" DataType="System.DateTime"/>
+        <Column Name="CRT_NO" DataType="System.String"/>
+        <Column Name="CRT_DATE" DataType="System.DateTime"/>
+      </TableDataSource>
+      <TableDataSource Name="GM_PLA_BANNER1" DataType="System.Int32" Enabled="true" TableName="GM_PLA_BANNER">
+        <Column Name="BANNER_ID" DataType="System.Int32"/>
+        <Column Name="BANNER_DATE" DataType="System.DateTime"/>
+        <Column Name="BANNER_NA" DataType="System.String"/>
+        <Column Name="BANNER_CONTENT" DataType="System.String"/>
+        <Column Name="BANNER_BDATE" DataType="System.DateTime"/>
+        <Column Name="BANNER_EDATE" DataType="System.DateTime"/>
+        <Column Name="BANNER_IMG" DataType="System.String"/>
+        <Column Name="BANNER_URL" DataType="System.String"/>
+        <Column Name="IS_ON" DataType="System.String"/>
+        <Column Name="CRT_NO" DataType="System.String"/>
+        <Column Name="CRT_DATE" DataType="System.DateTime"/>
+        <Column Name="UPD_NO" DataType="System.String"/>
+        <Column Name="UPD_DATE" DataType="System.DateTime"/>
+      </TableDataSource>
+      <TableDataSource Name="SYSLOGTABLE1" DataType="System.Int32" Enabled="true" TableName="SYSLOGTABLE">
+        <Column Name="LOG_TABLE_NAME" DataType="System.String"/>
+        <Column Name="TABLE_NAME" DataType="System.String"/>
+        <Column Name="CREATE_DATE" DataType="System.DateTime"/>
+        <Column Name="IS_MAIN_LOG_TABLE" DataType="System.Boolean" BindableControl="CheckBox"/>
+        <Column Name="IS_ARCHIVE" DataType="System.Boolean" BindableControl="CheckBox"/>
+        <Column Name="ARCHIVE_NO" DataType="System.String"/>
+        <Column Name="ARCHIVE_DATE" DataType="System.DateTime"/>
+        <Column Name="RESTORE_NO" DataType="System.String"/>
+        <Column Name="RESTORE_DATE" DataType="System.DateTime"/>
+      </TableDataSource>
+      <TableDataSource Name="GM_PUR_ORDER_HEAD1" DataType="System.Int32" Enabled="true" TableName="GM_PUR_ORDER_HEAD">
+        <Column Name="ORDER_ID" DataType="System.Int32"/>
+        <Column Name="ORDER_NO" DataType="System.String"/>
+        <Column Name="ORDER_DATE" DataType="System.DateTime"/>
+        <Column Name="SHIP_ID" DataType="System.Int32"/>
+        <Column Name="SHOP_ID" DataType="System.Int32"/>
+        <Column Name="VENDOR_ID" DataType="System.Int32"/>
+        <Column Name="BUYER_COPR_NO" DataType="System.String"/>
+        <Column Name="BUYER_NAME" DataType="System.String"/>
+        <Column Name="RECEIV_NAME" DataType="System.String"/>
+        <Column Name="RECEIV_EMAIL" DataType="System.String"/>
+        <Column Name="RECEIV_TEL" DataType="System.String"/>
+        <Column Name="RECEIV_CITY" DataType="System.String"/>
+        <Column Name="RECEIV_COUNTRY" DataType="System.String"/>
+        <Column Name="RECEIV_ADDR" DataType="System.String"/>
+        <Column Name="PAYMENT_METHOD" DataType="System.String"/>
+        <Column Name="SHIP_TYPE" DataType="System.String"/>
+        <Column Name="SHIP_KIND" DataType="System.String"/>
+        <Column Name="SHIP_NAME" DataType="System.String"/>
+        <Column Name="SHIP_EMAIL" DataType="System.String"/>
+        <Column Name="SHIP_TEL" DataType="System.String"/>
+        <Column Name="SHIP_CITY" DataType="System.String"/>
+        <Column Name="SHIP_COUNTRY" DataType="System.String"/>
+        <Column Name="SHIP_ADDR" DataType="System.String"/>
+        <Column Name="SHIP_DATE" DataType="System.DateTime"/>
+        <Column Name="TAX_TYPE" DataType="System.String"/>
+        <Column Name="TAX_RATE" DataType="System.Int32"/>
+        <Column Name="TNAMT" DataType="System.Int32"/>
+        <Column Name="TTAX" DataType="System.Int32"/>
+        <Column Name="TAMT" DataType="System.Int32"/>
+        <Column Name="FREIGHT" DataType="System.Int32"/>
+        <Column Name="MEMO" DataType="System.String"/>
+        <Column Name="ACCEPTANCE_MEMO" DataType="System.String"/>
+        <Column Name="STATUS" DataType="System.String"/>
+        <Column Name="TRADE_NO" DataType="System.String"/>
+        <Column Name="TRACK_NO" DataType="System.String"/>
+        <Column Name="BTY_CUSTOMER_ID" DataType="System.Int32"/>
+        <Column Name="BTY_CONSIGNEE_ID" DataType="System.Int32"/>
+        <Column Name="UPD_DATE" DataType="System.DateTime"/>
+        <Column Name="UPD_NO" DataType="System.String"/>
+        <Column Name="CRT_DATE" DataType="System.DateTime"/>
+        <Column Name="CRT_NO" DataType="System.String"/>
+        <Column Name="STATUS_DATE" DataType="System.DateTime"/>
+        <Column Name="CHECKED" DataType="System.String"/>
+        <Column Name="PRE_SHIP_DATE" DataType="System.DateTime"/>
+        <Column Name="DELIVERY_GROUP_ID" DataType="System.Int32"/>
+        <Column Name="BOX_QTY" DataType="System.Int32"/>
+        <Column Name="EDIT_KIND" DataType="System.String"/>
+        <Column Name="EDIT_MEMO" DataType="System.String"/>
+      </TableDataSource>
+      <TableDataSource Name="SYSMNULNG1" DataType="System.Int32" Enabled="true" TableName="SYSMNULNG">
+        <Column Name="mnuId" DataType="System.Int32"/>
+        <Column Name="Id" DataType="System.Int32"/>
+        <Column Name="name" DataType="System.String"/>
+      </TableDataSource>
+      <TableDataSource Name="GM_SAL_SHIP_HEAD1" DataType="System.Int32" Enabled="true" TableName="GM_SAL_SHIP_HEAD">
+        <Column Name="SHIP_ID" DataType="System.Int32"/>
+        <Column Name="ORDER_ID" DataType="System.Int32"/>
+        <Column Name="SHIP_DATE" DataType="System.DateTime"/>
+        <Column Name="SHOP_ID" DataType="System.Int32"/>
+        <Column Name="VENDOR_ID" DataType="System.Int32"/>
+        <Column Name="SHIP_NO" DataType="System.String"/>
+        <Column Name="SHIP_NAME" DataType="System.String"/>
+        <Column Name="SHIP_ADDR" DataType="System.String"/>
+        <Column Name="SHIP_TEL" DataType="System.String"/>
+        <Column Name="SHIP_EMAIL" DataType="System.String"/>
+        <Column Name="TAX_TYPE" DataType="System.String"/>
+        <Column Name="TAX_RATE" DataType="System.Int32"/>
+        <Column Name="TNAMT" DataType="System.Int32"/>
+        <Column Name="TTAX" DataType="System.Int32"/>
+        <Column Name="TAMT" DataType="System.Int32"/>
+        <Column Name="FREIGHT" DataType="System.Int32"/>
+        <Column Name="MEMO" DataType="System.String"/>
+        <Column Name="STATUS" DataType="System.String"/>
+        <Column Name="UPD_DATE" DataType="System.DateTime"/>
+        <Column Name="UPD_NO" DataType="System.String"/>
+        <Column Name="CRT_DATE" DataType="System.DateTime"/>
+        <Column Name="CRT_NO" DataType="System.String"/>
+      </TableDataSource>
+      <TableDataSource Name="SYSMNUMI1" DataType="System.Int32" Enabled="true" TableName="SYSMNUMI">
+        <Column Name="id" DataType="System.Int32"/>
+        <Column Name="parentId" DataType="System.Int32"/>
+        <Column Name="sortNo" DataType="System.Decimal"/>
+        <Column Name="sys_id" DataType="System.String"/>
+        <Column Name="prog_no" DataType="System.String"/>
+        <Column Name="prog_id" DataType="System.String"/>
+        <Column Name="prog_na" DataType="System.String"/>
+        <Column Name="mnu_type" DataType="System.String"/>
+        <Column Name="sd" DataType="System.String"/>
+        <Column Name="sd_date" DataType="System.DateTime"/>
+        <Column Name="pg" DataType="System.String"/>
+        <Column Name="pg_date" DataType="System.DateTime"/>
+        <Column Name="pg_ok" DataType="System.String"/>
+        <Column Name="upl_ok" DataType="System.String"/>
+        <Column Name="str_type" DataType="System.String"/>
+        <Column Name="memo" DataType="System.String"/>
+        <Column Name="clt_ok" DataType="System.String"/>
+        <Column Name="maxqucnt" DataType="System.Decimal"/>
+        <Column Name="user_item" DataType="System.String"/>
+        <Column Name="helpme" DataType="System.String"/>
+        <Column Name="url_path" DataType="System.String"/>
+        <Column Name="run_day" DataType="System.String"/>
+        <Column Name="run_wday" DataType="System.String"/>
+        <Column Name="run_time_e" DataType="System.String"/>
+        <Column Name="run_time_b" DataType="System.String"/>
+        <Column Name="upd_no" DataType="System.String"/>
+        <Column Name="upd_date" DataType="System.DateTime"/>
+        <Column Name="crt_no" DataType="System.String"/>
+        <Column Name="crt_date" DataType="System.DateTime"/>
+      </TableDataSource>
+      <TableDataSource Name="GM_BAS_MESSAGE1" DataType="System.Int32" Enabled="true" TableName="GM_BAS_MESSAGE">
+        <Column Name="MESSAGE_NO" DataType="System.Int32"/>
+        <Column Name="MESSAGE_DATE" DataType="System.DateTime"/>
+        <Column Name="MESSAGE_TITLE" DataType="System.String"/>
+        <Column Name="MESSAGE_CONTENT" DataType="System.String"/>
+        <Column Name="ORDER_NO" DataType="System.String"/>
+        <Column Name="ORDER_STATUS" DataType="System.String"/>
+        <Column Name="ISREAD" DataType="System.String"/>
+        <Column Name="CRT_USER" DataType="System.String"/>
+        <Column Name="CRT_DATE" DataType="System.DateTime"/>
+      </TableDataSource>
+      <TableDataSource Name="GM_ORDER_LOG1" DataType="System.Int32" Enabled="true" TableName="GM_ORDER_LOG">
+        <Column Name="ID" DataType="System.Int32"/>
+        <Column Name="DATE" DataType="System.DateTime"/>
+        <Column Name="PROGRAM" DataType="System.String"/>
+        <Column Name="MESSAGE" DataType="System.String"/>
+        <Column Name="USER_ID" DataType="System.String"/>
+      </TableDataSource>
+      <TableDataSource Name="GM_SAL_ORDER_REPLY1" DataType="System.Int32" Enabled="true" TableName="GM_SAL_ORDER_REPLY">
+        <Column Name="ORDER_REPLY_ID" DataType="System.Int32"/>
+        <Column Name="ORDER_ID" DataType="System.Int32"/>
+        <Column Name="REPLY_DATE" DataType="System.DateTime"/>
+        <Column Name="SHOP_ID" DataType="System.Int32"/>
+        <Column Name="VENDOR_ID" DataType="System.Int32"/>
+        <Column Name="TAX_TYPE" DataType="System.String"/>
+        <Column Name="TAX_RATE" DataType="System.Int32"/>
+        <Column Name="TNAMT" DataType="System.Int32"/>
+        <Column Name="TTAX" DataType="System.Int32"/>
+        <Column Name="TAMT" DataType="System.Int32"/>
+        <Column Name="FREIGHT" DataType="System.Int32"/>
+        <Column Name="REPLY_TYPE" DataType="System.String"/>
+        <Column Name="REPLY_KIND" DataType="System.String"/>
+        <Column Name="REPLY_MEMO" DataType="System.String"/>
+        <Column Name="PAY_MEMO" DataType="System.String"/>
+        <Column Name="MEMO" DataType="System.String"/>
+        <Column Name="STATUS" DataType="System.String"/>
+        <Column Name="REPLY_AGREE" DataType="System.String"/>
+        <Column Name="UPD_DATE" DataType="System.DateTime"/>
+        <Column Name="UPD_NO" DataType="System.String"/>
+        <Column Name="CRT_DATE" DataType="System.DateTime"/>
+        <Column Name="CRT_NO" DataType="System.String"/>
+      </TableDataSource>
+      <TableDataSource Name="GM_SAL_ORDER_REPLY_PIC1" DataType="System.Int32" Enabled="true" TableName="GM_SAL_ORDER_REPLY_PIC">
+        <Column Name="ORDER_REPLY_ID" DataType="System.Int32"/>
+        <Column Name="ORDER_REPLY_PIC_ID" DataType="System.Int32"/>
+        <Column Name="PICURL" DataType="System.String"/>
+        <Column Name="UPD_DATE" DataType="System.DateTime"/>
+        <Column Name="UPD_NO" DataType="System.String"/>
+        <Column Name="CRT_DATE" DataType="System.DateTime"/>
+        <Column Name="CRT_NO" DataType="System.String"/>
+      </TableDataSource>
+      <TableDataSource Name="SYSNEWSTI1" DataType="System.Int32" Enabled="true" TableName="SYSNEWSTI">
+        <Column Name="news_no" DataType="System.Decimal"/>
+        <Column Name="pass_no" DataType="System.String"/>
+        <Column Name="isread" DataType="System.String"/>
+        <Column Name="upd_no" DataType="System.String"/>
+        <Column Name="upd_date" DataType="System.String"/>
+        <Column Name="crt_no" DataType="System.String"/>
+        <Column Name="crt_date" DataType="System.String"/>
+      </TableDataSource>
+      <TableDataSource Name="SYS_SEQLOG1" DataType="System.Int32" Enabled="true" TableName="SYS_SEQLOG">
+        <Column Name="ORG_ID" DataType="System.String"/>
+        <Column Name="SYS_NO" DataType="System.String"/>
+        <Column Name="SYS_SEQ_TABLE" DataType="System.String"/>
+        <Column Name="SYS_SEQ_COLUMN" DataType="System.String"/>
+        <Column Name="LOG_DATE" DataType="System.DateTime"/>
+        <Column Name="SEQ_NOW" DataType="System.Int32"/>
+        <Column Name="PRO_SEQ" DataType="System.String"/>
+        <Column Name="ENTRY_DATE" DataType="System.DateTime"/>
+        <Column Name="ENTRY_ID" DataType="System.String"/>
+        <Column Name="TR_DATE" DataType="System.DateTime"/>
+        <Column Name="TR_ID" DataType="System.String"/>
+      </TableDataSource>
+      <TableDataSource Name="GM_SAL_ORDER_REPLY_DETAIL1" DataType="System.Int32" Enabled="true" TableName="GM_SAL_ORDER_REPLY_DETAIL">
+        <Column Name="ORDER_REPLY_ID" DataType="System.Int32"/>
+        <Column Name="ORDER_REPLY_DETAIL_ID" DataType="System.Int32"/>
+        <Column Name="PRODUCT_ID" DataType="System.Int32"/>
+        <Column Name="QTY" DataType="System.Decimal"/>
+        <Column Name="PRICE" DataType="System.Int32"/>
+        <Column Name="NAMT" DataType="System.Int32"/>
+        <Column Name="TAX" DataType="System.Int32"/>
+        <Column Name="AMT" DataType="System.Int32"/>
+        <Column Name="UPD_DATE" DataType="System.DateTime"/>
+        <Column Name="UPD_NO" DataType="System.String"/>
+        <Column Name="CRT_DATE" DataType="System.DateTime"/>
+        <Column Name="CRT_NO" DataType="System.String"/>
+      </TableDataSource>
+      <TableDataSource Name="SYSNEWSMI1" DataType="System.Int32" Enabled="true" TableName="SYSNEWSMI">
+        <Column Name="news_no" DataType="System.Decimal"/>
+        <Column Name="news_date" DataType="System.String"/>
+        <Column Name="news_bdate" DataType="System.DateTime"/>
+        <Column Name="news_edate" DataType="System.DateTime"/>
+        <Column Name="news_title" DataType="System.String"/>
+        <Column Name="news_content" DataType="System.String"/>
+        <Column Name="news_isover" DataType="System.String"/>
+        <Column Name="news_weight" DataType="System.Byte"/>
+        <Column Name="mod_user" DataType="System.String"/>
+        <Column Name="mod_dte" DataType="System.String"/>
+        <Column Name="crt_user" DataType="System.String"/>
+        <Column Name="crt_dte" DataType="System.String"/>
+      </TableDataSource>
+      <TableDataSource Name="SYSPASHISTORY1" DataType="System.Int32" Enabled="true" TableName="SYSPASHISTORY">
+        <Column Name="pass_no" DataType="System.String"/>
+        <Column Name="pwd_org" DataType="System.String"/>
+        <Column Name="pwd_salt_org" DataType="System.String"/>
+        <Column Name="pwd_history1" DataType="System.String"/>
+        <Column Name="pwd_salt_history1" DataType="System.String"/>
+        <Column Name="pwd_history2" DataType="System.String"/>
+        <Column Name="pwd_salt_history2" DataType="System.String"/>
+        <Column Name="pwd_history3" DataType="System.String"/>
+        <Column Name="pwd_salt_history3" DataType="System.String"/>
+        <Column Name="upd_no" DataType="System.String"/>
+        <Column Name="upd_date" DataType="System.DateTime"/>
+      </TableDataSource>
+      <TableDataSource Name="GM_PUR_SHOP1" DataType="System.Int32" Enabled="true" TableName="GM_PUR_SHOP">
+        <Column Name="SHOP_ID" DataType="System.Int32"/>
+        <Column Name="SHOP_NO" DataType="System.String"/>
+        <Column Name="SHOP_NAME" DataType="System.String"/>
+        <Column Name="SHOP_SNAME" DataType="System.String"/>
+        <Column Name="SHOP_BNAME" DataType="System.String"/>
+        <Column Name="SHOP_BRANCH" DataType="System.String"/>
+        <Column Name="SHOP_TYPE" DataType="System.String"/>
+        <Column Name="SHOP_KIND" DataType="System.String"/>
+        <Column Name="PAYMENT_METHOD" DataType="System.String"/>
+        <Column Name="IS_ON_CORP" DataType="System.String"/>
+        <Column Name="IS_ON_DILL" DataType="System.String"/>
+        <Column Name="CORP_NO_URL" DataType="System.String"/>
+        <Column Name="CORP_NO_TYPE" DataType="System.String"/>
+        <Column Name="SHOP_CORP_NO" DataType="System.String"/>
+        <Column Name="TAX_ID" DataType="System.String"/>
+        <Column Name="BANK_ACCOUNT" DataType="System.String"/>
+        <Column Name="SHOP_BUYER_NA" DataType="System.String"/>
+        <Column Name="SHOP_PRINCIPAL" DataType="System.String"/>
+        <Column Name="SHOP_PRINCIPAL_TEL" DataType="System.String"/>
+        <Column Name="SHOP_PRINCIPAL_URL" DataType="System.String"/>
+        <Column Name="SHOP_CONTACT" DataType="System.String"/>
+        <Column Name="SHOP_CONTACT_TEL" DataType="System.String"/>
+        <Column Name="SHOP_TEL" DataType="System.String"/>
+        <Column Name="SHOP_CITY" DataType="System.String"/>
+        <Column Name="SHOP_COUNTRY" DataType="System.String"/>
+        <Column Name="SHOP_ADDR" DataType="System.String"/>
+        <Column Name="SHIP_CITY" DataType="System.String"/>
+        <Column Name="SHIP_COUNTRY" DataType="System.String"/>
+        <Column Name="SHIP_ADDR" DataType="System.String"/>
+        <Column Name="SHOP_MAIL" DataType="System.String"/>
+        <Column Name="SHOP_MEMO" DataType="System.String"/>
+        <Column Name="SHOP_IMG" DataType="System.String"/>
+        <Column Name="INTRODUCTION" DataType="System.String"/>
+        <Column Name="FARTHER_ID" DataType="System.Int32"/>
+        <Column Name="STATUS" DataType="System.String"/>
+        <Column Name="IS_ON" DataType="System.String"/>
+        <Column Name="SHOP_AUDIT" DataType="System.String"/>
+        <Column Name="SHOP_AUDIT_DATE" DataType="System.DateTime"/>
+        <Column Name="SHOP_AUDIT_URL" DataType="System.String"/>
+        <Column Name="PRODUCT_GROUP_ID" DataType="System.Int32"/>
+        <Column Name="DELIVERY_TYPE_ID" DataType="System.Int32"/>
+        <Column Name="DELIVERY_TYPE_ID2" DataType="System.Int32"/>
+        <Column Name="MEMO" DataType="System.String"/>
+        <Column Name="BTY_CUSTOMER_ID" DataType="System.String"/>
+        <Column Name="BTY_CONSIGNEE_ID" DataType="System.String"/>
+        <Column Name="UPD_DATE" DataType="System.DateTime"/>
+        <Column Name="UPD_NO" DataType="System.String"/>
+        <Column Name="CRT_DATE" DataType="System.DateTime"/>
+        <Column Name="CRT_NO" DataType="System.String"/>
+        <Column Name="ERROR_MEMO" DataType="System.String"/>
+        <Column Name="PRICE_DISPLAY" DataType="System.String"/>
+        <Column Name="SHOP_CLASS" DataType="System.String"/>
+      </TableDataSource>
+      <TableDataSource Name="SYSPTGMI1" DataType="System.Int32" Enabled="true" TableName="SYSPTGMI">
+        <Column Name="PASS_NO" DataType="System.String"/>
+        <Column Name="GPASS_NO" DataType="System.String"/>
+      </TableDataSource>
+      <TableDataSource Name="GM_SAL_PRODUCT_GROUP_DETAIL1" DataType="System.Int32" Enabled="true" TableName="GM_SAL_PRODUCT_GROUP_DETAIL">
+        <Column Name="PRODUCT_GROUP_ID" DataType="System.Int32"/>
+        <Column Name="PRODUCT_GROUP_D_ID" DataType="System.Int32"/>
+        <Column Name="PRODUCT_ID" DataType="System.Int32"/>
+        <Column Name="ORIGIN_QUANTITY" DataType="System.Decimal"/>
+        <Column Name="QUANTITY" DataType="System.Decimal"/>
+        <Column Name="ULIMIT_QTY" DataType="System.Int32"/>
+        <Column Name="DLIMIT_QTY" DataType="System.Int32"/>
+        <Column Name="PRICE" DataType="System.Int32"/>
+        <Column Name="ON_SALE_DATE" DataType="System.DateTime"/>
+        <Column Name="ON_SALE_DATE_B" DataType="System.DateTime"/>
+        <Column Name="ON_SALE_DATE_E" DataType="System.DateTime"/>
+        <Column Name="SORT" DataType="System.String"/>
+        <Column Name="IS_SPEC" DataType="System.String"/>
+        <Column Name="IS_ON" DataType="System.String"/>
+        <Column Name="UPD_DATE" DataType="System.DateTime"/>
+        <Column Name="CRT_NO" DataType="System.String"/>
+        <Column Name="CRT_DATE" DataType="System.DateTime"/>
+        <Column Name="UPD_NO" DataType="System.String"/>
+      </TableDataSource>
+      <TableDataSource Name="GM_SYS_CITY1" DataType="System.Int32" Enabled="true" TableName="GM_SYS_CITY">
+        <Column Name="CITY_ID" DataType="System.String"/>
+        <Column Name="CITY_NAME" DataType="System.String"/>
+        <Column Name="SORT" DataType="System.Int32"/>
+      </TableDataSource>
+      <TableDataSource Name="GM_PUR_ORDER_BOX1" DataType="System.Int32" Enabled="true" TableName="GM_PUR_ORDER_BOX">
+        <Column Name="BOX_ID" DataType="System.Int32"/>
+        <Column Name="ORDER_ID" DataType="System.Int32"/>
+        <Column Name="ORDER_DETAIL_ID" DataType="System.Int32"/>
+        <Column Name="BOX_NO" DataType="System.String"/>
+        <Column Name="QTY" DataType="System.Int32"/>
+        <Column Name="UPD_DATE" DataType="System.DateTime"/>
+        <Column Name="UPD_NO" DataType="System.String"/>
+        <Column Name="CRT_DATE" DataType="System.DateTime"/>
+        <Column Name="CRT_NO" DataType="System.String"/>
+      </TableDataSource>
+      <TableDataSource Name="GM_SYS_COUNTRY1" DataType="System.Int32" Enabled="true" TableName="GM_SYS_COUNTRY">
+        <Column Name="CITY_ID" DataType="System.String"/>
+        <Column Name="COUNTRY_ID" DataType="System.String"/>
+        <Column Name="COUNTRY_NAME" DataType="System.String"/>
+        <Column Name="ZIP" DataType="System.String"/>
+      </TableDataSource>
+      <TableDataSource Name="BTY_CMS_PRODUCT1" DataType="System.Int32" Enabled="true" TableName="BTY_CMS_PRODUCT">
+        <Column Name="product_id" DataType="System.Decimal"/>
+        <Column Name="organization_id" DataType="System.Decimal"/>
+        <Column Name="product_type" DataType="System.String"/>
+        <Column Name="product_no" DataType="System.String"/>
+        <Column Name="product_name" DataType="System.String"/>
+        <Column Name="display_name" DataType="System.String"/>
+        <Column Name="english_product_name" DataType="System.String"/>
+        <Column Name="english_display_name" DataType="System.String"/>
+        <Column Name="part_id" DataType="System.Decimal"/>
+        <Column Name="national_bar_code" DataType="System.String"/>
+        <Column Name="local_bar_code" DataType="System.String"/>
+        <Column Name="tax_type" DataType="System.String"/>
+        <Column Name="product_status" DataType="System.String"/>
+        <Column Name="product_remark" DataType="System.String"/>
+        <Column Name="entry_id" DataType="System.String"/>
+        <Column Name="entry_date" DataType="System.DateTime"/>
+        <Column Name="tr_id" DataType="System.String"/>
+        <Column Name="tr_date" DataType="System.DateTime"/>
+        <Column Name="out_of_stock" DataType="System.String"/>
+        <Column Name="org_id" DataType="System.Decimal"/>
+      </TableDataSource>
+      <TableDataSource Name="GM_BAS_AUDITCOMM1" DataType="System.Int32" Enabled="true" TableName="GM_BAS_AUDITCOMM">
+        <Column Name="AUDIT_COMM_ID" DataType="System.Int32"/>
+        <Column Name="AUDIT_COMM_NO" DataType="System.String"/>
+        <Column Name="AUDIT_COMM_NAME" DataType="System.String"/>
+        <Column Name="AUDIT_COMM_KIND" DataType="System.String"/>
+        <Column Name="IS_ON" DataType="System.String"/>
+        <Column Name="UPD_DATE" DataType="System.DateTime"/>
+        <Column Name="UPD_NO" DataType="System.String"/>
+        <Column Name="CRT_DATE" DataType="System.DateTime"/>
+        <Column Name="CRT_NO" DataType="System.String"/>
+      </TableDataSource>
+      <TableDataSource Name="GM_BAS_DELIVERY_GROUP1" DataType="System.Int32" Enabled="true" TableName="GM_BAS_DELIVERY_GROUP">
+        <Column Name="DELIVERY_GROUP_ID" DataType="System.Int32"/>
+        <Column Name="DELIVERY_GROUP_NAME" DataType="System.String"/>
+        <Column Name="DELIVERY_DATE" DataType="System.String"/>
+        <Column Name="DELVERY_SHIP_DAY" DataType="System.String"/>
+        <Column Name="DELIVERY_SHIP_KIND" DataType="System.String"/>
+        <Column Name="IS_ON" DataType="System.String"/>
+        <Column Name="IS_PRESET" DataType="System.String"/>
+        <Column Name="DEL_CD" DataType="System.String"/>
+        <Column Name="CRT_NO" DataType="System.String"/>
+        <Column Name="UPD_DATE" DataType="System.DateTime"/>
+        <Column Name="CRT_DATE" DataType="System.DateTime"/>
+        <Column Name="UPD_NO" DataType="System.String"/>
+      </TableDataSource>
+      <TableDataSource Name="SYSPASMI1" DataType="System.Int32" Enabled="true" TableName="SYSPASMI">
+        <Column Name="pass_no" DataType="System.String"/>
+        <Column Name="pass_na" DataType="System.String"/>
+        <Column Name="pass_eng" DataType="System.String"/>
+        <Column Name="pass_wd" DataType="System.String"/>
+        <Column Name="pass_salt" DataType="System.String"/>
+        <Column Name="pass_code" DataType="System.String"/>
+        <Column Name="pass_id" DataType="System.String"/>
+        <Column Name="dpd_no" DataType="System.String"/>
+        <Column Name="ros_no" DataType="System.String"/>
+        <Column Name="rob_no" DataType="System.String"/>
+        <Column Name="emp_no" DataType="System.String"/>
+        <Column Name="pass_type" DataType="System.String"/>
+        <Column Name="spe_code" DataType="System.String"/>
+        <Column Name="e_mail" DataType="System.String"/>
+        <Column Name="SHOP_ID" DataType="System.Int32"/>
+        <Column Name="VENDOR_ID" DataType="System.Int32"/>
+        <Column Name="FLOWFLAG" DataType="System.String"/>
+        <Column Name="str_no" DataType="System.String"/>
+        <Column Name="start_date" DataType="System.DateTime"/>
+        <Column Name="end_date" DataType="System.DateTime"/>
+        <Column Name="crt_no" DataType="System.String"/>
+        <Column Name="crt_date" DataType="System.DateTime"/>
+        <Column Name="pwd_reset_date" DataType="System.DateTime"/>
+        <Column Name="pwd_chg_date" DataType="System.DateTime"/>
+        <Column Name="rol_no" DataType="System.String"/>
+        <Column Name="tel_m" DataType="System.String"/>
+        <Column Name="f_cnt" DataType="System.String"/>
+        <Column Name="del_cd" DataType="System.String"/>
+        <Column Name="ldate" DataType="System.DateTime"/>
+        <Column Name="fdate" DataType="System.DateTime"/>
+        <Column Name="upd_no" DataType="System.String"/>
+        <Column Name="upd_date" DataType="System.DateTime"/>
+        <Column Name="line_userId" DataType="System.String"/>
+        <Column Name="LINE_NOTIFY_TOKEN" DataType="System.String"/>
+      </TableDataSource>
+      <TableDataSource Name="BTY_CMS_PRODUCT_TEST1" DataType="System.Int32" Enabled="true" TableName="BTY_CMS_PRODUCT_TEST">
+        <Column Name="product_id" DataType="System.Decimal"/>
+        <Column Name="organization_id" DataType="System.Decimal"/>
+        <Column Name="product_type" DataType="System.String"/>
+        <Column Name="product_no" DataType="System.String"/>
+        <Column Name="product_name" DataType="System.String"/>
+        <Column Name="display_name" DataType="System.String"/>
+        <Column Name="english_product_name" DataType="System.String"/>
+        <Column Name="english_display_name" DataType="System.String"/>
+        <Column Name="part_id" DataType="System.Decimal"/>
+        <Column Name="national_bar_code" DataType="System.String"/>
+        <Column Name="local_bar_code" DataType="System.String"/>
+        <Column Name="tax_type" DataType="System.String"/>
+        <Column Name="product_status" DataType="System.String"/>
+        <Column Name="product_remark" DataType="System.String"/>
+        <Column Name="entry_id" DataType="System.String"/>
+        <Column Name="entry_date" DataType="System.DateTime"/>
+        <Column Name="tr_id" DataType="System.String"/>
+        <Column Name="tr_date" DataType="System.DateTime"/>
+        <Column Name="out_of_stock" DataType="System.String"/>
+        <Column Name="org_id" DataType="System.Decimal"/>
+      </TableDataSource>
+      <TableDataSource Name="SYSPASFG1" DataType="System.Int32" Enabled="true" TableName="SYSPASFG">
+        <Column Name="pass_no" DataType="System.String"/>
+        <Column Name="e_mail" DataType="System.String"/>
+        <Column Name="apply_time" DataType="System.DateTime"/>
+        <Column Name="token" DataType="System.String"/>
+      </TableDataSource>
+      <TableDataSource Name="GM_PUR_ORDER_DETAIL1" DataType="System.Int32" Enabled="true" TableName="GM_PUR_ORDER_DETAIL">
+        <Column Name="ORDER_ID" DataType="System.Int32"/>
+        <Column Name="ORDER_DETAIL_ID" DataType="System.Int32"/>
+        <Column Name="PRODUCT_ID" DataType="System.Int32"/>
+        <Column Name="QTY" DataType="System.Decimal"/>
+        <Column Name="QTY_NEW" DataType="System.Decimal"/>
+        <Column Name="PRICE" DataType="System.Int32"/>
+        <Column Name="NAMT" DataType="System.Int32"/>
+        <Column Name="TAX" DataType="System.Int32"/>
+        <Column Name="AMT" DataType="System.Int32"/>
+        <Column Name="UPD_DATE" DataType="System.DateTime"/>
+        <Column Name="UPD_NO" DataType="System.String"/>
+        <Column Name="CRT_DATE" DataType="System.DateTime"/>
+        <Column Name="CRT_NO" DataType="System.String"/>
+      </TableDataSource>
+      <TableDataSource Name="GM_PLA_NEWS_DETAIL1" DataType="System.Int32" Enabled="true" TableName="GM_PLA_NEWS_DETAIL">
+        <Column Name="News_ID" DataType="System.Int32"/>
+        <Column Name="SHOP_ID" DataType="System.Int32"/>
+      </TableDataSource>
+      <TableDataSource Name="GM_PUR_SHOP_CONSIGNEE1" DataType="System.Int32" Enabled="true" TableName="GM_PUR_SHOP_CONSIGNEE">
+        <Column Name="CONSIGNEE_ID" DataType="System.Int32"/>
+        <Column Name="CONSIGNEE_NAME" DataType="System.String"/>
+        <Column Name="SHOP_ID" DataType="System.Int32"/>
+        <Column Name="SHIP_CITY" DataType="System.String"/>
+        <Column Name="SHIP_COUNTRY" DataType="System.String"/>
+        <Column Name="SHIP_ADDR" DataType="System.String"/>
+        <Column Name="SHIP_TEL" DataType="System.String"/>
+        <Column Name="UPD_DATE" DataType="System.DateTime"/>
+        <Column Name="UPD_NO" DataType="System.String"/>
+        <Column Name="CRT_DATE" DataType="System.DateTime"/>
+        <Column Name="CRT_NO" DataType="System.String"/>
+        <Column Name="BTY_CUSTOMER_ID" DataType="System.Int32"/>
+        <Column Name="BTY_CONSIGNEE_ID" DataType="System.Int32"/>
+      </TableDataSource>
+      <TableDataSource Name="SYSPASMV1" DataType="System.Int32" Enabled="true" TableName="SYSPASMV">
+        <Column Name="ID" DataType="System.Int32"/>
+        <Column Name="PASS_NO" DataType="System.String"/>
+        <Column Name="PROG_NO" DataType="System.String"/>
+        <Column Name="PROG_ID" DataType="System.String"/>
+        <Column Name="CAN_USE" DataType="System.String"/>
+        <Column Name="UPD" DataType="System.String"/>
+        <Column Name="INS" DataType="System.String"/>
+        <Column Name="DEL" DataType="System.String"/>
+        <Column Name="QUR" DataType="System.String"/>
+        <Column Name="PRT" DataType="System.String"/>
+        <Column Name="SAVEAS" DataType="System.String"/>
+        <Column Name="DISPLAY" DataType="System.String"/>
+        <Column Name="OTHER" DataType="System.String"/>
+      </TableDataSource>
+    </MsSqlDataConnection>
+    <MsSqlDataConnection Name="Connection1" ConnectionString="rijcmlqbhFGcap5x7pyvSjlC/0c4wycrUbRFTC+NVKropaR8Vy9Cz3if9+ZFUqqgfD90dPGTChrfkiRXc6g5uB9vJPD/jKPQ38yMNwZkYTf6WXbuowqxHi77K4Mi2gLXtRU1WfVFeP2QrsWahwS78p6RrTUpD6M5Qfie/jBkH84HbydsZu984UH0A84aOVYMpsb29QNqJ8skIGuOKZ+bIRQ8jSRMRqHUaQs3nL2+e+Ytt/6xJU=">
+      <TableDataSource Name="Table1" DataType="System.Int32" Enabled="true" SelectCommand="SELECT '1'SEQ,&#13;&#10;HD.ORDER_ID,&#13;&#10;H.ORDER_NO,&#13;&#10;HD.QTY_NEW,&#13;&#10;(CASE ISNULL(SP.PRICE_DISPLAY,'0')WHEN '1' THEN '' ELSE  HD.PRICE END )PRICE,&#13;&#10;(CASE ISNULL(SP.PRICE_DISPLAY,'0')WHEN '1' THEN '' ELSE  HD.AMT END )AMT,&#13;&#10;P.PRODUCT_NAME,H.MEMO,&#13;&#10;(ISNULL(SHD1.QTY_NEW,(ISNULL(HD.QTY_NEW,HD.QTY))))QTY&#13;&#10;FROM GM_PUR_ORDER_DETAIL HD&#13;&#10;JOIN GM_PUR_ORDER_HEAD H ON HD.ORDER_ID = H.ORDER_ID&#13;&#10;LEFT JOIN SYSPASMI S ON S.SHOP_ID = H.SHOP_ID&#13;&#10;JOIN SYSCOMMI C2 ON C2.comm_no = 'ORDER_STATUS' AND C2.code_no = H.STATUS&#13;&#10;JOIN GM_SAL_PRODUCT P ON P.PRODUCT_ID = HD.PRODUCT_ID &#13;&#10;LEFT JOIN GM_SAL_SHIP_HEAD SH ON SH.ORDER_ID = H.ORDER_ID AND SH.STATUS = '90'&#13;&#10;LEFT JOIN GM_SAL_SHIP_DETAIL SHD1 ON SHD1.ORDER_DETAIL_ID = HD.ORDER_DETAIL_ID AND SHD1.SHIP_ID = SH.SHIP_ID&#13;&#10;JOIN GM_PUR_SHOP SP ON SP.SHOP_ID = H.SHOP_ID&#13;&#10;WHERE 1=1&#13;&#10;AND ISNULL(HD.QTY_NEW,HD.QTY) != 0&#13;&#10;AND (convert(nvarchar,H.ORDER_ID) in (convert(nvarchar,@ODID)) OR @ODID = '')&#13;&#10;UNION&#13;&#10;SELECT &#13;&#10;'99999'SEQ,&#13;&#10;H.ORDER_ID,&#13;&#10;H.ORDER_NO,&#13;&#10;1,&#13;&#10;(CASE ISNULL(SP.PRICE_DISPLAY,'0')WHEN '1' THEN '' ELSE  H.FREIGHT END )PRICE,&#13;&#10;(CASE ISNULL(SP.PRICE_DISPLAY,'0')WHEN '1' THEN '' ELSE  H.FREIGHT END )AMT,&#13;&#10;'運費' PRODUCT_NAME,H.MEMO,&#13;&#10;1 QTY&#13;&#10;FROM  GM_PUR_ORDER_HEAD H&#13;&#10;LEFT JOIN SYSPASMI S ON S.SHOP_ID = H.SHOP_ID&#13;&#10;JOIN SYSCOMMI C2 ON C2.comm_no = 'ORDER_STATUS' AND C2.code_no = H.STATUS&#13;&#10;JOIN GM_PUR_SHOP SP ON SP.SHOP_ID = H.SHOP_ID&#13;&#10;WHERE 1=1&#13;&#10;AND (convert(nvarchar,H.ORDER_ID) in (convert(nvarchar,@ODID)) OR @ODID = '')&#13;&#10;AND ( ISNULL(H.FREIGHT ,'')!= '' OR  ISNULL(H.FREIGHT ,0)&gt; 0)&#13;&#10;order by ORDER_ID,SEQ&#13;&#10;">
+        <Column Name="QTY_NEW" DataType="System.UInt32"/>
+        <Column Name="PRICE" DataType="System.Decimal"/>
+        <Column Name="AMT" DataType="System.Decimal"/>
+        <Column Name="PRODUCT_NAME" DataType="System.String"/>
+        <Column Name="ORDER_ID" DataType="System.Int32"/>
+        <Column Name="ORDER_NO" DataType="System.String"/>
+        <Column Name="QTY" DataType="System.Int32"/>
+        <Column Name="MEMO" DataType="System.String"/>
+        <Column Name="SEQ" DataType="System.String"/>
+        <CommandParameter Name="ORDER_NO" DataType="22"/>
+        <CommandParameter Name="@ODID" DataType="22" Expression="[Table.ORDER_ID]"/>
+      </TableDataSource>
+      <TableDataSource Name="GM_BAS_DELIVERY_TYPE" DataType="System.Int32" Enabled="true" TableName="GM_BAS_DELIVERY_TYPE">
+        <Column Name="DELIVERY_TYPE_ID" DataType="System.Int32"/>
+        <Column Name="DELIVERY_KIND" DataType="System.String"/>
+        <Column Name="DELIVERY_KIND_NAME" DataType="System.String"/>
+        <Column Name="DELIVERY_FEE_SELF" DataType="System.Decimal"/>
+        <Column Name="DELIVERY_FEE_OTHER" DataType="System.Decimal"/>
+        <Column Name="FREE_DELIVERY_FEE_SELF" DataType="System.Decimal"/>
+        <Column Name="FREE_DELIVERY_FEE_OTHER" DataType="System.Decimal"/>
+        <Column Name="DELIVERY_DATE_OTHER" DataType="System.String"/>
+        <Column Name="DELIVERY_DATE_SELF_A" DataType="System.String"/>
+        <Column Name="DELIVERY_DATE_SELF_B" DataType="System.String"/>
+        <Column Name="DELIVERY_DATE_SELF_C" DataType="System.String"/>
+        <Column Name="THELASTTIME_ORDER_SELF" DataType="System.String"/>
+        <Column Name="THELASTTIME_ORDER_OTHER" DataType="System.String"/>
+        <Column Name="SHOP_ID" DataType="System.Int32"/>
+      </TableDataSource>
+      <TableDataSource Name="GM_PLA_AUDIT" DataType="System.Int32" Enabled="true" TableName="GM_PLA_AUDIT">
+        <Column Name="AUDIT_ID" DataType="System.Int32"/>
+        <Column Name="ORIGIN_TYPE" DataType="System.String"/>
+        <Column Name="ORIGIN_ID" DataType="System.Int32"/>
+        <Column Name="ORIGIN_NA" DataType="System.String"/>
+        <Column Name="AUDIT_STATUS" DataType="System.String"/>
+        <Column Name="AUDIT_DATE" DataType="System.DateTime"/>
+        <Column Name="AUDIT_RECIEVE_DATE" DataType="System.DateTime"/>
+        <Column Name="UPD_DATE" DataType="System.DateTime"/>
+        <Column Name="UPD_NO" DataType="System.String"/>
+        <Column Name="CRT_DATE" DataType="System.DateTime"/>
+        <Column Name="CRT_NO" DataType="System.String"/>
+      </TableDataSource>
+      <TableDataSource Name="GM_SAL_PRODUCT_TYPE" DataType="System.Int32" Enabled="true" TableName="GM_SAL_PRODUCT_TYPE">
+        <Column Name="PRODUCT_TYPE_ID" DataType="System.Int32"/>
+        <Column Name="PRODUCT_TYPE_NAME" DataType="System.String"/>
+        <Column Name="PARENTID" DataType="System.Int32"/>
+        <Column Name="TYPE_ID" DataType="System.Int32"/>
+        <Column Name="STATUS" DataType="System.String"/>
+        <Column Name="UPD_NO" DataType="System.String"/>
+        <Column Name="UPD_DATE" DataType="System.DateTime"/>
+        <Column Name="CRT_NO" DataType="System.String"/>
+        <Column Name="CRT_DATE" DataType="System.DateTime"/>
+      </TableDataSource>
+      <TableDataSource Name="GM_SAL_VENDOR_KIND" DataType="System.Int32" Enabled="true" TableName="GM_SAL_VENDOR_KIND">
+        <Column Name="VENDOR_ID" DataType="System.Int32"/>
+        <Column Name="VENDOR_KIND_ID" DataType="System.Int32"/>
+        <Column Name="KIND_ID" DataType="System.String"/>
+        <Column Name="UPD_DATE" DataType="System.DateTime"/>
+        <Column Name="UPD_NO" DataType="System.String"/>
+        <Column Name="CRT_DATE" DataType="System.DateTime"/>
+        <Column Name="CRT_NO" DataType="System.String"/>
+      </TableDataSource>
+      <TableDataSource Name="GM_SAL_PRODUCT_TYPE_DETAIL" DataType="System.Int32" Enabled="true" TableName="GM_SAL_PRODUCT_TYPE_DETAIL">
+        <Column Name="PRODUCT_ID" DataType="System.Int32"/>
+        <Column Name="PRODUCT_TYPE_ID" DataType="System.Int32"/>
+      </TableDataSource>
+      <TableDataSource Name="GM_SAL_VENDOR_TYPE" DataType="System.Int32" Enabled="true" TableName="GM_SAL_VENDOR_TYPE">
+        <Column Name="VENDOR_ID" DataType="System.Int32"/>
+        <Column Name="VENDOR_TYPE_ID" DataType="System.Int32"/>
+        <Column Name="TYPE_ID" DataType="System.String"/>
+        <Column Name="UPD_DATE" DataType="System.DateTime"/>
+        <Column Name="UPD_NO" DataType="System.String"/>
+        <Column Name="CRT_DATE" DataType="System.DateTime"/>
+        <Column Name="CRT_NO" DataType="System.String"/>
+      </TableDataSource>
+      <TableDataSource Name="GM_SAL_SHOP_KIND" DataType="System.Int32" Enabled="true" TableName="GM_SAL_SHOP_KIND">
+        <Column Name="SHOP_ID" DataType="System.Int32"/>
+        <Column Name="SHOP_KIND_ID" DataType="System.Int32"/>
+        <Column Name="KIND_ID" DataType="System.String"/>
+        <Column Name="UPD_DATE" DataType="System.DateTime"/>
+        <Column Name="UPD_NO" DataType="System.String"/>
+        <Column Name="CRT_DATE" DataType="System.DateTime"/>
+        <Column Name="CRT_NO" DataType="System.String"/>
+      </TableDataSource>
+      <TableDataSource Name="GM_SAL_PRODUCT_GROUP" DataType="System.Int32" Enabled="true" TableName="GM_SAL_PRODUCT_GROUP">
+        <Column Name="PRODUCT_GROUP_ID" DataType="System.Int32"/>
+        <Column Name="PRODUCT_GROUP_NO" DataType="System.String"/>
+        <Column Name="PRODUCT_GROUP_NAME" DataType="System.String"/>
+        <Column Name="IS_PRESET" DataType="System.String"/>
+        <Column Name="IS_ON" DataType="System.String"/>
+        <Column Name="DEL_CD" DataType="System.String"/>
+        <Column Name="UPD_DATE" DataType="System.DateTime"/>
+        <Column Name="CRT_NO" DataType="System.String"/>
+        <Column Name="CRT_DATE" DataType="System.DateTime"/>
+        <Column Name="UPD_NO" DataType="System.String"/>
+      </TableDataSource>
+      <TableDataSource Name="GM_SAL_SHOP_TYPE" DataType="System.Int32" Enabled="true" TableName="GM_SAL_SHOP_TYPE">
+        <Column Name="SHOP_ID" DataType="System.Int32"/>
+        <Column Name="SHOP_TYPE_ID" DataType="System.Int32"/>
+        <Column Name="TYPE_ID" DataType="System.String"/>
+        <Column Name="UPD_DATE" DataType="System.DateTime"/>
+        <Column Name="UPD_NO" DataType="System.String"/>
+        <Column Name="CRT_DATE" DataType="System.DateTime"/>
+        <Column Name="CRT_NO" DataType="System.String"/>
+      </TableDataSource>
+      <TableDataSource Name="GM_SAL_PRODUCT" DataType="System.Int32" Enabled="true" TableName="GM_SAL_PRODUCT">
+        <Column Name="PRODUCT_ID" DataType="System.Int32"/>
+        <Column Name="PRODUCT_NO" DataType="System.String"/>
+        <Column Name="ORIGIN_PRODUCT_ID" DataType="System.String"/>
+        <Column Name="MIS_PRODUCT_NAME" DataType="System.String"/>
+        <Column Name="PRODUCT_NAME" DataType="System.String"/>
+        <Column Name="PRODUCT_TYPE" DataType="System.Int32"/>
+        <Column Name="VENDOR_ID" DataType="System.Int32"/>
+        <Column Name="DISPLAY_NAME" DataType="System.String"/>
+        <Column Name="SPEC" DataType="System.String"/>
+        <Column Name="UNIT" DataType="System.String"/>
+        <Column Name="UNITPRICE" DataType="System.Int32"/>
+        <Column Name="QUANTITY" DataType="System.Decimal"/>
+        <Column Name="PRICE" DataType="System.Int32"/>
+        <Column Name="TAX_TYPE" DataType="System.String"/>
+        <Column Name="SHIP_TYPE" DataType="System.String"/>
+        <Column Name="PRODUCT_IMG" DataType="System.String"/>
+        <Column Name="PLACE_NAME" DataType="System.String"/>
+        <Column Name="MEMO" DataType="System.String"/>
+        <Column Name="SPECIAL_MEMO" DataType="System.String"/>
+        <Column Name="IS_ON" DataType="System.String"/>
+        <Column Name="IS_SPECIAL" DataType="System.String"/>
+        <Column Name="PRODUCT_AUDIT_URL" DataType="System.String"/>
+        <Column Name="PRODUCT_AUDIT" DataType="System.String"/>
+        <Column Name="PRODUCT_AUDIT_DATE" DataType="System.DateTime"/>
+        <Column Name="FK_PRODUCT" DataType="System.String"/>
+        <Column Name="DEL_CD" DataType="System.String"/>
+        <Column Name="UPD_DATE" DataType="System.DateTime"/>
+        <Column Name="CRT_NO" DataType="System.String"/>
+        <Column Name="CRT_DATE" DataType="System.DateTime"/>
+        <Column Name="UPD_NO" DataType="System.String"/>
+      </TableDataSource>
+      <TableDataSource Name="GM_PLA_NEWS" DataType="System.Int32" Enabled="true" TableName="GM_PLA_NEWS">
+        <Column Name="NEWS_ID" DataType="System.Int32"/>
+        <Column Name="NEWS_DATE" DataType="System.DateTime"/>
+        <Column Name="NEWS_KIND" DataType="System.String"/>
+        <Column Name="NEWS_TITLE" DataType="System.String"/>
+        <Column Name="NEWS_CONTENT" DataType="System.String"/>
+        <Column Name="NEWS_BDATE" DataType="System.DateTime"/>
+        <Column Name="NEWS_EDATE" DataType="System.DateTime"/>
+        <Column Name="NEWS_IMG" DataType="System.String"/>
+        <Column Name="IS_ON" DataType="System.String"/>
+        <Column Name="CRT_NO" DataType="System.String"/>
+        <Column Name="CRT_DATE" DataType="System.DateTime"/>
+        <Column Name="UPD_NO" DataType="System.String"/>
+        <Column Name="UPD_DATE" DataType="System.DateTime"/>
+      </TableDataSource>
+      <TableDataSource Name="GM_SAL_VENDOR" DataType="System.Int32" Enabled="true" TableName="GM_SAL_VENDOR">
+        <Column Name="VENDOR_ID" DataType="System.Int32"/>
+        <Column Name="VENDOR_NO" DataType="System.String"/>
+        <Column Name="VENDOR_NAME" DataType="System.String"/>
+        <Column Name="VENDOR_SNAME" DataType="System.String"/>
+        <Column Name="CORP_NO_TYPE" DataType="System.String"/>
+        <Column Name="VENDOR_CORP_NO" DataType="System.String"/>
+        <Column Name="TAX_ID" DataType="System.String"/>
+        <Column Name="VENDOR_BUYER_NA" DataType="System.String"/>
+        <Column Name="IS_ON_CORP" DataType="System.String"/>
+        <Column Name="CORP_NO_URL" DataType="System.String"/>
+        <Column Name="BANK_ACCOUNT" DataType="System.String"/>
+        <Column Name="VENDOR_TYPE" DataType="System.String"/>
+        <Column Name="VENDOR_KIND" DataType="System.String"/>
+        <Column Name="VENDOR_PRINCIPAL" DataType="System.String"/>
+        <Column Name="VENDOR_PRINCIPAL_TEL" DataType="System.String"/>
+        <Column Name="VENDOR_PRINCIPAL_URL" DataType="System.String"/>
+        <Column Name="VENDOR_CONTACT" DataType="System.String"/>
+        <Column Name="VENDOR_TEL" DataType="System.String"/>
+        <Column Name="VENDOR_CITY" DataType="System.String"/>
+        <Column Name="VENDOR_COUNTRY" DataType="System.String"/>
+        <Column Name="VENDOR_ADDR" DataType="System.String"/>
+        <Column Name="VENDOR_MAIL" DataType="System.String"/>
+        <Column Name="VENDOR_MEMO" DataType="System.String"/>
+        <Column Name="VENDOR_PIC" DataType="System.String"/>
+        <Column Name="SHIP_ADDR" DataType="System.String"/>
+        <Column Name="SHIP_CONTACT" DataType="System.String"/>
+        <Column Name="SHIP_TEL" DataType="System.String"/>
+        <Column Name="MAIN_CROP" DataType="System.String"/>
+        <Column Name="TGAP_NO" DataType="System.String"/>
+        <Column Name="TGAP_URL" DataType="System.String"/>
+        <Column Name="INTRODUCTION" DataType="System.String"/>
+        <Column Name="IS_ON" DataType="System.String"/>
+        <Column Name="VENDOR_AUDIT" DataType="System.String"/>
+        <Column Name="VENDOR_AUDIT_DATE" DataType="System.DateTime"/>
+        <Column Name="VENDOR_AUDIT_URL" DataType="System.String"/>
+        <Column Name="OPTIONS_CONTACT" DataType="System.String"/>
+        <Column Name="UPD_DATE" DataType="System.DateTime"/>
+        <Column Name="UPD_NO" DataType="System.String"/>
+        <Column Name="CRT_DATE" DataType="System.DateTime"/>
+        <Column Name="CRT_NO" DataType="System.String"/>
+      </TableDataSource>
+      <TableDataSource Name="GM_PLA_AUDIT_PRODUCT" DataType="System.Int32" Enabled="true" TableName="GM_PLA_AUDIT_PRODUCT">
+        <Column Name="AUDIT_ID" DataType="System.Int32"/>
+        <Column Name="PRODUCT_ID" DataType="System.Int32"/>
+        <Column Name="PRODUCT_NA" DataType="System.String"/>
+        <Column Name="AUDIT_STATUS" DataType="System.String"/>
+        <Column Name="AUDIT_DATE" DataType="System.DateTime"/>
+        <Column Name="AUDIT_RECIEVE_DATE" DataType="System.DateTime"/>
+        <Column Name="AUDIT_MEMO" DataType="System.String"/>
+        <Column Name="UPD_DATE" DataType="System.DateTime"/>
+        <Column Name="UPD_NO" DataType="System.String"/>
+        <Column Name="CRT_DATE" DataType="System.DateTime"/>
+        <Column Name="CRT_NO" DataType="System.String"/>
+      </TableDataSource>
+      <TableDataSource Name="GM_SAL_SHIPMENTFEE" DataType="System.Int32" Enabled="true" TableName="GM_SAL_SHIPMENTFEE">
+        <Column Name="SHIPMENT_FEE_ID" DataType="System.Int32"/>
+        <Column Name="VENDOR_ID" DataType="System.Int32"/>
+        <Column Name="SHIPMENT_FEE_TYPE" DataType="System.String"/>
+        <Column Name="FREE_SHOPPING_AMOUNT" DataType="System.Int32"/>
+        <Column Name="SHIPMENT_FEE" DataType="System.Int32"/>
+        <Column Name="UPD_DATE" DataType="System.DateTime"/>
+        <Column Name="UPD_NO" DataType="System.String"/>
+        <Column Name="CRT_DATE" DataType="System.DateTime"/>
+        <Column Name="CRT_NO" DataType="System.String"/>
+      </TableDataSource>
+      <TableDataSource Name="GM_SAL_PRODUCT_FORM" DataType="System.Int32" Enabled="true" TableName="GM_SAL_PRODUCT_FORM">
+        <Column Name="PRODUCT_FORM_ID" DataType="System.Int32"/>
+        <Column Name="VENDOR_ID" DataType="System.Int32"/>
+        <Column Name="PRODUCT_ID" DataType="System.Int32"/>
+        <Column Name="DISPLAY_NAME" DataType="System.String"/>
+        <Column Name="SPEC" DataType="System.String"/>
+        <Column Name="UNIT" DataType="System.String"/>
+        <Column Name="UNITPRICE" DataType="System.Int32"/>
+        <Column Name="PRICE" DataType="System.Int32"/>
+        <Column Name="QUANTITY" DataType="System.Int32"/>
+        <Column Name="STORAGE_METHOD" DataType="System.String"/>
+        <Column Name="INTRODUCTION" DataType="System.String"/>
+        <Column Name="PICURL" DataType="System.String"/>
+        <Column Name="START_DATE" DataType="System.DateTime"/>
+        <Column Name="END_DATE" DataType="System.DateTime"/>
+        <Column Name="SHIP_TYPE" DataType="System.String"/>
+        <Column Name="FREE_FREIGHT" DataType="System.String"/>
+        <Column Name="SORT" DataType="System.Int32"/>
+        <Column Name="IS_ON" DataType="System.String"/>
+        <Column Name="UPD_DATE" DataType="System.DateTime"/>
+        <Column Name="UPD_NO" DataType="System.String"/>
+        <Column Name="CRT_DATE" DataType="System.DateTime"/>
+        <Column Name="CRT_NO" DataType="System.String"/>
+      </TableDataSource>
+      <TableDataSource Name="GM_PUR_FAV_PRODUCT" DataType="System.Int32" Enabled="true" TableName="GM_PUR_FAV_PRODUCT">
+        <Column Name="FAV_ID" DataType="System.Int32"/>
+        <Column Name="SHOP_ID" DataType="System.Int32"/>
+        <Column Name="PRODUCT_ID" DataType="System.Int32"/>
+        <Column Name="FLAG" DataType="System.Int32"/>
+        <Column Name="UPD_DATE" DataType="System.DateTime"/>
+        <Column Name="UPD_NO" DataType="System.String"/>
+        <Column Name="CRT_DATE" DataType="System.DateTime"/>
+        <Column Name="CRT_NO" DataType="System.String"/>
+      </TableDataSource>
+      <TableDataSource Name="SYSBATPRTMI" DataType="System.Int32" Enabled="true" TableName="SYSBATPRTMI">
+        <Column Name="Id" DataType="System.Int32"/>
+        <Column Name="Name" DataType="System.String"/>
+        <Column Name="Year" DataType="System.String"/>
+        <Column Name="Month" DataType="System.String"/>
+        <Column Name="DeptNo" DataType="System.String"/>
+        <Column Name="Stage" DataType="System.String"/>
+        <Column Name="UserNo" DataType="System.String"/>
+        <Column Name="upd_no" DataType="System.String"/>
+        <Column Name="upd_date" DataType="System.DateTime"/>
+        <Column Name="crt_no" DataType="System.String"/>
+        <Column Name="crt_date" DataType="System.DateTime"/>
+      </TableDataSource>
+      <TableDataSource Name="SYSBATPRTTI" DataType="System.Int32" Enabled="true" TableName="SYSBATPRTTI">
+        <Column Name="Id" DataType="System.Int32"/>
+        <Column Name="MId" DataType="System.Int32"/>
+        <Column Name="MnuId" DataType="System.Int32"/>
+        <Column Name="SortNo" DataType="System.String"/>
+        <Column Name="Level" DataType="System.Int32"/>
+        <Column Name="PagesStart" DataType="System.Int32"/>
+        <Column Name="PagesEnd" DataType="System.Int32"/>
+        <Column Name="JumpPages" DataType="System.Int32"/>
+        <Column Name="EnablePrint" DataType="System.String"/>
+        <Column Name="ShowOnList" DataType="System.String"/>
+        <Column Name="ParameterJson" DataType="System.String"/>
+        <Column Name="upd_no" DataType="System.String"/>
+        <Column Name="upd_date" DataType="System.DateTime"/>
+        <Column Name="crt_no" DataType="System.String"/>
+        <Column Name="crt_date" DataType="System.DateTime"/>
+      </TableDataSource>
+      <TableDataSource Name="SYS_SEQSET" DataType="System.Int32" Enabled="true" TableName="SYS_SEQSET">
+        <Column Name="ORG_ID" DataType="System.String"/>
+        <Column Name="SYS_NO" DataType="System.String"/>
+        <Column Name="SYS_SEQ_TABLE" DataType="System.String"/>
+        <Column Name="SYS_SEQ_COLUMN" DataType="System.String"/>
+        <Column Name="SYS_USE_LEVEL" DataType="System.String"/>
+        <Column Name="SYS_SEQ_SPA" DataType="System.String"/>
+        <Column Name="SYS_SEQ_SPB" DataType="System.String"/>
+        <Column Name="SYS_SEQ_SPC" DataType="System.String"/>
+        <Column Name="SYS_SEQ_SPD" DataType="System.String"/>
+        <Column Name="SYS_SEQ_SPE" DataType="System.String"/>
+        <Column Name="SYS_CIR_TYPE" DataType="System.String"/>
+        <Column Name="SYS_MON_LEN" DataType="System.Int32"/>
+        <Column Name="SYS_SEQ_LEN" DataType="System.Int32"/>
+        <Column Name="SYS_SEQ_MEMO" DataType="System.String"/>
+        <Column Name="ENTRY_DATE" DataType="System.DateTime"/>
+        <Column Name="ENTRY_ID" DataType="System.String"/>
+        <Column Name="TR_DATE" DataType="System.DateTime"/>
+        <Column Name="TR_ID" DataType="System.String"/>
+      </TableDataSource>
+      <TableDataSource Name="SYSCOM01" DataType="System.Int32" Enabled="true" TableName="SYSCOM01">
+        <Column Name="COMM_NO" DataType="System.String"/>
+        <Column Name="COMM_NA" DataType="System.String"/>
+        <Column Name="SYS_ID" DataType="System.String"/>
+        <Column Name="CODE_LEN" DataType="System.Decimal"/>
+        <Column Name="TEXT_LEN" DataType="System.Decimal"/>
+        <Column Name="BLG_GRP" DataType="System.String"/>
+        <Column Name="MDY_CODE" DataType="System.String"/>
+        <Column Name="MEMO" DataType="System.String"/>
+        <Column Name="UPD_NO" DataType="System.String"/>
+        <Column Name="UPD_DATE" DataType="System.DateTime"/>
+        <Column Name="CRT_NO" DataType="System.String"/>
+        <Column Name="CRT_DATE" DataType="System.DateTime"/>
+        <Column Name="PROG_NO" DataType="System.String"/>
+        <Column Name="PROG_ID" DataType="System.String"/>
+        <Column Name="TABLE_NA" DataType="System.String"/>
+        <Column Name="FIELD_NA" DataType="System.String"/>
+      </TableDataSource>
+      <TableDataSource Name="SYSCOMMI" DataType="System.Int32" Enabled="true" TableName="SYSCOMMI">
+        <Column Name="comm_no" DataType="System.String"/>
+        <Column Name="code_no" DataType="System.String"/>
+        <Column Name="code_txt" DataType="System.String"/>
+        <Column Name="para_code" DataType="System.String"/>
+        <Column Name="para_chr1" DataType="System.String"/>
+        <Column Name="para_chr2" DataType="System.String"/>
+        <Column Name="para_chr3" DataType="System.String"/>
+        <Column Name="para_num1" DataType="System.Decimal"/>
+        <Column Name="para_num2" DataType="System.Decimal"/>
+        <Column Name="para_num3" DataType="System.Decimal"/>
+        <Column Name="para_date1" DataType="System.DateTime"/>
+        <Column Name="para_date2" DataType="System.DateTime"/>
+        <Column Name="para_date3" DataType="System.DateTime"/>
+        <Column Name="del_yn" DataType="System.String"/>
+        <Column Name="memo" DataType="System.String"/>
+        <Column Name="upd_no" DataType="System.String"/>
+        <Column Name="upd_date" DataType="System.DateTime"/>
+        <Column Name="crt_no" DataType="System.String"/>
+        <Column Name="crt_date" DataType="System.DateTime"/>
+      </TableDataSource>
+      <TableDataSource Name="SYSDESCIMG" DataType="System.Int32" Enabled="true" TableName="SYSDESCIMG">
+        <Column Name="Id" DataType="System.Int32"/>
+        <Column Name="Title" DataType="System.String"/>
+        <Column Name="Path" DataType="System.String"/>
+        <Column Name="upd_no" DataType="System.String"/>
+        <Column Name="upd_date" DataType="System.DateTime"/>
+        <Column Name="crt_no" DataType="System.String"/>
+        <Column Name="crt_date" DataType="System.DateTime"/>
+      </TableDataSource>
+      <TableDataSource Name="SYSDESCMI" DataType="System.Int32" Enabled="true" TableName="SYSDESCMI">
+        <Column Name="Id" DataType="System.Int32"/>
+        <Column Name="ParentId" DataType="System.Int32"/>
+        <Column Name="Type" DataType="System.String"/>
+        <Column Name="Title" DataType="System.String"/>
+        <Column Name="Content" DataType="System.String"/>
+        <Column Name="Sort" DataType="System.Int32"/>
+        <Column Name="upd_no" DataType="System.String"/>
+        <Column Name="upd_date" DataType="System.DateTime"/>
+        <Column Name="crt_no" DataType="System.String"/>
+        <Column Name="crt_date" DataType="System.DateTime"/>
+      </TableDataSource>
+      <TableDataSource Name="GM_SAL_SHIPMENT_DATE" DataType="System.Int32" Enabled="true" TableName="GM_SAL_SHIPMENT_DATE">
+        <Column Name="SHIPMENT_DATE_ID" DataType="System.Int32"/>
+        <Column Name="VENDOR_ID" DataType="System.Int32"/>
+        <Column Name="SHIPMENT_DATE_KIND" DataType="System.String"/>
+        <Column Name="SHIPMENT_DATE_TYPE" DataType="System.String"/>
+        <Column Name="SHIPMENT_DATE_VAL" DataType="System.String"/>
+        <Column Name="UPD_DATE" DataType="System.DateTime"/>
+        <Column Name="UPD_NO" DataType="System.String"/>
+        <Column Name="CRT_DATE" DataType="System.DateTime"/>
+        <Column Name="CRT_NO" DataType="System.String"/>
+      </TableDataSource>
+      <TableDataSource Name="SYSDESCMP" DataType="System.Int32" Enabled="true" TableName="SYSDESCMP">
+        <Column Name="Id" DataType="System.Int32"/>
+        <Column Name="MnuId" DataType="System.Int32"/>
+      </TableDataSource>
+      <TableDataSource Name="GM_BAS_DELIVERY_GROUP_DETAIL" DataType="System.Int32" Enabled="true" TableName="GM_BAS_DELIVERY_GROUP_DETAIL">
+        <Column Name="DELIVERY_GROUP_ID" DataType="System.Int32"/>
+        <Column Name="DELIVERY_GROUP_DETAIL_ID" DataType="System.Int32"/>
+        <Column Name="DELIVERY_KIND" DataType="System.String"/>
+        <Column Name="DELIVERY_KIND_NAME" DataType="System.String"/>
+        <Column Name="DELIVERY_FEE" DataType="System.Decimal"/>
+        <Column Name="FREE_DELIVERY_FEE" DataType="System.Decimal"/>
+        <Column Name="CRT_NO" DataType="System.String"/>
+        <Column Name="UPD_DATE" DataType="System.DateTime"/>
+        <Column Name="CRT_DATE" DataType="System.DateTime"/>
+        <Column Name="UPD_NO" DataType="System.String"/>
+      </TableDataSource>
+      <TableDataSource Name="SYSDPDMI" DataType="System.Int32" Enabled="true" TableName="SYSDPDMI">
+        <Column Name="dpd_no" DataType="System.String"/>
+        <Column Name="dpd_na" DataType="System.String"/>
+        <Column Name="dpd_sn" DataType="System.String"/>
+        <Column Name="dpd_level" DataType="System.Decimal"/>
+        <Column Name="upd_no" DataType="System.String"/>
+        <Column Name="upd_date" DataType="System.DateTime"/>
+        <Column Name="crt_no" DataType="System.String"/>
+        <Column Name="crt_date" DataType="System.DateTime"/>
+      </TableDataSource>
+      <TableDataSource Name="SYSDTPMI" DataType="System.Int32" Enabled="true" TableName="SYSDTPMI">
+        <Column Name="pass_no" DataType="System.String"/>
+        <Column Name="mnuId" DataType="System.Int32"/>
+        <Column Name="can_use" DataType="System.String"/>
+        <Column Name="upd" DataType="System.String"/>
+        <Column Name="ins" DataType="System.String"/>
+        <Column Name="del" DataType="System.String"/>
+        <Column Name="qur" DataType="System.String"/>
+        <Column Name="prt" DataType="System.String"/>
+        <Column Name="saveas" DataType="System.String"/>
+        <Column Name="display" DataType="System.String"/>
+        <Column Name="other" DataType="System.String"/>
+        <Column Name="upd_no" DataType="System.String"/>
+        <Column Name="upd_date" DataType="System.DateTime"/>
+        <Column Name="crt_no" DataType="System.String"/>
+        <Column Name="crt_date" DataType="System.DateTime"/>
+      </TableDataSource>
+      <TableDataSource Name="SYSLOG" DataType="System.Int32" Enabled="true" TableName="SYSLOG">
+        <Column Name="id" DataType="System.Decimal"/>
+        <Column Name="date" DataType="System.DateTime"/>
+        <Column Name="thread" DataType="System.String"/>
+        <Column Name="program" DataType="System.String"/>
+        <Column Name="level" DataType="System.String"/>
+        <Column Name="logger" DataType="System.String"/>
+        <Column Name="message" DataType="System.String"/>
+        <Column Name="exception" DataType="System.String"/>
+        <Column Name="userid" DataType="System.String"/>
+        <Column Name="ipaddress" DataType="System.String"/>
+      </TableDataSource>
+      <TableDataSource Name="GM_SAL_SHIP_DETAIL" DataType="System.Int32" Enabled="true" TableName="GM_SAL_SHIP_DETAIL">
+        <Column Name="SHIP_ID" DataType="System.Int32"/>
+        <Column Name="SHIP_DETAIL_ID" DataType="System.Int32"/>
+        <Column Name="ORDER_DETAIL_ID" DataType="System.Int32"/>
+        <Column Name="PRODUCT_ID" DataType="System.Int32"/>
+        <Column Name="QTY" DataType="System.Decimal"/>
+        <Column Name="QTY_NEW" DataType="System.Decimal"/>
+        <Column Name="PRICE" DataType="System.Int32"/>
+        <Column Name="NAMT" DataType="System.Int32"/>
+        <Column Name="TAX" DataType="System.Int32"/>
+        <Column Name="AMT" DataType="System.Int32"/>
+        <Column Name="UPD_DATE" DataType="System.DateTime"/>
+        <Column Name="UPD_NO" DataType="System.String"/>
+        <Column Name="CRT_DATE" DataType="System.DateTime"/>
+        <Column Name="CRT_NO" DataType="System.String"/>
+      </TableDataSource>
+      <TableDataSource Name="SYSLOGCTRL" DataType="System.Int32" Enabled="true" TableName="SYSLOGCTRL">
+        <Column Name="TABLE_NAME" DataType="System.String"/>
+        <Column Name="IS_ENABLED" DataType="System.Boolean" BindableControl="CheckBox"/>
+        <Column Name="TABLE_VERSION" DataType="System.Int32"/>
+        <Column Name="UPD_NO" DataType="System.String"/>
+        <Column Name="UPD_DATE" DataType="System.DateTime"/>
+        <Column Name="CRT_NO" DataType="System.String"/>
+        <Column Name="CRT_DATE" DataType="System.DateTime"/>
+      </TableDataSource>
+      <TableDataSource Name="GM_PLA_BANNER" DataType="System.Int32" Enabled="true" TableName="GM_PLA_BANNER">
+        <Column Name="BANNER_ID" DataType="System.Int32"/>
+        <Column Name="BANNER_DATE" DataType="System.DateTime"/>
+        <Column Name="BANNER_NA" DataType="System.String"/>
+        <Column Name="BANNER_CONTENT" DataType="System.String"/>
+        <Column Name="BANNER_BDATE" DataType="System.DateTime"/>
+        <Column Name="BANNER_EDATE" DataType="System.DateTime"/>
+        <Column Name="BANNER_IMG" DataType="System.String"/>
+        <Column Name="BANNER_URL" DataType="System.String"/>
+        <Column Name="IS_ON" DataType="System.String"/>
+        <Column Name="CRT_NO" DataType="System.String"/>
+        <Column Name="CRT_DATE" DataType="System.DateTime"/>
+        <Column Name="UPD_NO" DataType="System.String"/>
+        <Column Name="UPD_DATE" DataType="System.DateTime"/>
+      </TableDataSource>
+      <TableDataSource Name="SYSLOGTABLE" DataType="System.Int32" Enabled="true" TableName="SYSLOGTABLE">
+        <Column Name="LOG_TABLE_NAME" DataType="System.String"/>
+        <Column Name="TABLE_NAME" DataType="System.String"/>
+        <Column Name="CREATE_DATE" DataType="System.DateTime"/>
+        <Column Name="IS_MAIN_LOG_TABLE" DataType="System.Boolean" BindableControl="CheckBox"/>
+        <Column Name="IS_ARCHIVE" DataType="System.Boolean" BindableControl="CheckBox"/>
+        <Column Name="ARCHIVE_NO" DataType="System.String"/>
+        <Column Name="ARCHIVE_DATE" DataType="System.DateTime"/>
+        <Column Name="RESTORE_NO" DataType="System.String"/>
+        <Column Name="RESTORE_DATE" DataType="System.DateTime"/>
+      </TableDataSource>
+      <TableDataSource Name="GM_PUR_ORDER_HEAD" DataType="System.Int32" Enabled="true" TableName="GM_PUR_ORDER_HEAD">
+        <Column Name="ORDER_ID" DataType="System.Int32"/>
+        <Column Name="ORDER_NO" DataType="System.String"/>
+        <Column Name="ORDER_DATE" DataType="System.DateTime"/>
+        <Column Name="SHIP_ID" DataType="System.Int32"/>
+        <Column Name="SHOP_ID" DataType="System.Int32"/>
+        <Column Name="VENDOR_ID" DataType="System.Int32"/>
+        <Column Name="BUYER_COPR_NO" DataType="System.String"/>
+        <Column Name="BUYER_NAME" DataType="System.String"/>
+        <Column Name="RECEIV_NAME" DataType="System.String"/>
+        <Column Name="RECEIV_EMAIL" DataType="System.String"/>
+        <Column Name="RECEIV_TEL" DataType="System.String"/>
+        <Column Name="RECEIV_CITY" DataType="System.String"/>
+        <Column Name="RECEIV_COUNTRY" DataType="System.String"/>
+        <Column Name="RECEIV_ADDR" DataType="System.String"/>
+        <Column Name="PAYMENT_METHOD" DataType="System.String"/>
+        <Column Name="SHIP_TYPE" DataType="System.String"/>
+        <Column Name="SHIP_KIND" DataType="System.String"/>
+        <Column Name="SHIP_NAME" DataType="System.String"/>
+        <Column Name="SHIP_EMAIL" DataType="System.String"/>
+        <Column Name="SHIP_TEL" DataType="System.String"/>
+        <Column Name="SHIP_CITY" DataType="System.String"/>
+        <Column Name="SHIP_COUNTRY" DataType="System.String"/>
+        <Column Name="SHIP_ADDR" DataType="System.String"/>
+        <Column Name="SHIP_DATE" DataType="System.DateTime"/>
+        <Column Name="TAX_TYPE" DataType="System.String"/>
+        <Column Name="TAX_RATE" DataType="System.Int32"/>
+        <Column Name="TNAMT" DataType="System.Int32"/>
+        <Column Name="TTAX" DataType="System.Int32"/>
+        <Column Name="TAMT" DataType="System.Int32"/>
+        <Column Name="FREIGHT" DataType="System.Int32"/>
+        <Column Name="MEMO" DataType="System.String"/>
+        <Column Name="ACCEPTANCE_MEMO" DataType="System.String"/>
+        <Column Name="STATUS" DataType="System.String"/>
+        <Column Name="TRADE_NO" DataType="System.String"/>
+        <Column Name="TRACK_NO" DataType="System.String"/>
+        <Column Name="BTY_CUSTOMER_ID" DataType="System.Int32"/>
+        <Column Name="BTY_CONSIGNEE_ID" DataType="System.Int32"/>
+        <Column Name="UPD_DATE" DataType="System.DateTime"/>
+        <Column Name="UPD_NO" DataType="System.String"/>
+        <Column Name="CRT_DATE" DataType="System.DateTime"/>
+        <Column Name="CRT_NO" DataType="System.String"/>
+        <Column Name="STATUS_DATE" DataType="System.DateTime"/>
+        <Column Name="CHECKED" DataType="System.String"/>
+        <Column Name="PRE_SHIP_DATE" DataType="System.DateTime"/>
+        <Column Name="DELIVERY_GROUP_ID" DataType="System.Int32"/>
+        <Column Name="BOX_QTY" DataType="System.Int32"/>
+        <Column Name="EDIT_KIND" DataType="System.String"/>
+        <Column Name="EDIT_MEMO" DataType="System.String"/>
+      </TableDataSource>
+      <TableDataSource Name="SYSMNULNG" DataType="System.Int32" Enabled="true" TableName="SYSMNULNG">
+        <Column Name="mnuId" DataType="System.Int32"/>
+        <Column Name="Id" DataType="System.Int32"/>
+        <Column Name="name" DataType="System.String"/>
+      </TableDataSource>
+      <TableDataSource Name="GM_SAL_SHIP_HEAD" DataType="System.Int32" Enabled="true" TableName="GM_SAL_SHIP_HEAD">
+        <Column Name="SHIP_ID" DataType="System.Int32"/>
+        <Column Name="ORDER_ID" DataType="System.Int32"/>
+        <Column Name="SHIP_DATE" DataType="System.DateTime"/>
+        <Column Name="SHOP_ID" DataType="System.Int32"/>
+        <Column Name="VENDOR_ID" DataType="System.Int32"/>
+        <Column Name="SHIP_NO" DataType="System.String"/>
+        <Column Name="SHIP_NAME" DataType="System.String"/>
+        <Column Name="SHIP_ADDR" DataType="System.String"/>
+        <Column Name="SHIP_TEL" DataType="System.String"/>
+        <Column Name="SHIP_EMAIL" DataType="System.String"/>
+        <Column Name="TAX_TYPE" DataType="System.String"/>
+        <Column Name="TAX_RATE" DataType="System.Int32"/>
+        <Column Name="TNAMT" DataType="System.Int32"/>
+        <Column Name="TTAX" DataType="System.Int32"/>
+        <Column Name="TAMT" DataType="System.Int32"/>
+        <Column Name="FREIGHT" DataType="System.Int32"/>
+        <Column Name="MEMO" DataType="System.String"/>
+        <Column Name="STATUS" DataType="System.String"/>
+        <Column Name="UPD_DATE" DataType="System.DateTime"/>
+        <Column Name="UPD_NO" DataType="System.String"/>
+        <Column Name="CRT_DATE" DataType="System.DateTime"/>
+        <Column Name="CRT_NO" DataType="System.String"/>
+      </TableDataSource>
+      <TableDataSource Name="SYSMNUMI" DataType="System.Int32" Enabled="true" TableName="SYSMNUMI">
+        <Column Name="id" DataType="System.Int32"/>
+        <Column Name="parentId" DataType="System.Int32"/>
+        <Column Name="sortNo" DataType="System.Decimal"/>
+        <Column Name="sys_id" DataType="System.String"/>
+        <Column Name="prog_no" DataType="System.String"/>
+        <Column Name="prog_id" DataType="System.String"/>
+        <Column Name="prog_na" DataType="System.String"/>
+        <Column Name="mnu_type" DataType="System.String"/>
+        <Column Name="sd" DataType="System.String"/>
+        <Column Name="sd_date" DataType="System.DateTime"/>
+        <Column Name="pg" DataType="System.String"/>
+        <Column Name="pg_date" DataType="System.DateTime"/>
+        <Column Name="pg_ok" DataType="System.String"/>
+        <Column Name="upl_ok" DataType="System.String"/>
+        <Column Name="str_type" DataType="System.String"/>
+        <Column Name="memo" DataType="System.String"/>
+        <Column Name="clt_ok" DataType="System.String"/>
+        <Column Name="maxqucnt" DataType="System.Decimal"/>
+        <Column Name="user_item" DataType="System.String"/>
+        <Column Name="helpme" DataType="System.String"/>
+        <Column Name="url_path" DataType="System.String"/>
+        <Column Name="run_day" DataType="System.String"/>
+        <Column Name="run_wday" DataType="System.String"/>
+        <Column Name="run_time_e" DataType="System.String"/>
+        <Column Name="run_time_b" DataType="System.String"/>
+        <Column Name="upd_no" DataType="System.String"/>
+        <Column Name="upd_date" DataType="System.DateTime"/>
+        <Column Name="crt_no" DataType="System.String"/>
+        <Column Name="crt_date" DataType="System.DateTime"/>
+      </TableDataSource>
+      <TableDataSource Name="GM_BAS_MESSAGE" DataType="System.Int32" Enabled="true" TableName="GM_BAS_MESSAGE">
+        <Column Name="MESSAGE_NO" DataType="System.Int32"/>
+        <Column Name="MESSAGE_DATE" DataType="System.DateTime"/>
+        <Column Name="MESSAGE_TITLE" DataType="System.String"/>
+        <Column Name="MESSAGE_CONTENT" DataType="System.String"/>
+        <Column Name="ORDER_NO" DataType="System.String"/>
+        <Column Name="ORDER_STATUS" DataType="System.String"/>
+        <Column Name="ISREAD" DataType="System.String"/>
+        <Column Name="CRT_USER" DataType="System.String"/>
+        <Column Name="CRT_DATE" DataType="System.DateTime"/>
+      </TableDataSource>
+      <TableDataSource Name="GM_ORDER_LOG" DataType="System.Int32" Enabled="true" TableName="GM_ORDER_LOG">
+        <Column Name="ID" DataType="System.Int32"/>
+        <Column Name="DATE" DataType="System.DateTime"/>
+        <Column Name="PROGRAM" DataType="System.String"/>
+        <Column Name="MESSAGE" DataType="System.String"/>
+        <Column Name="USER_ID" DataType="System.String"/>
+      </TableDataSource>
+      <TableDataSource Name="GM_SAL_ORDER_REPLY" DataType="System.Int32" Enabled="true" TableName="GM_SAL_ORDER_REPLY">
+        <Column Name="ORDER_REPLY_ID" DataType="System.Int32"/>
+        <Column Name="ORDER_ID" DataType="System.Int32"/>
+        <Column Name="REPLY_DATE" DataType="System.DateTime"/>
+        <Column Name="SHOP_ID" DataType="System.Int32"/>
+        <Column Name="VENDOR_ID" DataType="System.Int32"/>
+        <Column Name="TAX_TYPE" DataType="System.String"/>
+        <Column Name="TAX_RATE" DataType="System.Int32"/>
+        <Column Name="TNAMT" DataType="System.Int32"/>
+        <Column Name="TTAX" DataType="System.Int32"/>
+        <Column Name="TAMT" DataType="System.Int32"/>
+        <Column Name="FREIGHT" DataType="System.Int32"/>
+        <Column Name="REPLY_TYPE" DataType="System.String"/>
+        <Column Name="REPLY_KIND" DataType="System.String"/>
+        <Column Name="REPLY_MEMO" DataType="System.String"/>
+        <Column Name="PAY_MEMO" DataType="System.String"/>
+        <Column Name="MEMO" DataType="System.String"/>
+        <Column Name="STATUS" DataType="System.String"/>
+        <Column Name="REPLY_AGREE" DataType="System.String"/>
+        <Column Name="UPD_DATE" DataType="System.DateTime"/>
+        <Column Name="UPD_NO" DataType="System.String"/>
+        <Column Name="CRT_DATE" DataType="System.DateTime"/>
+        <Column Name="CRT_NO" DataType="System.String"/>
+      </TableDataSource>
+      <TableDataSource Name="GM_SAL_ORDER_REPLY_PIC" DataType="System.Int32" Enabled="true" TableName="GM_SAL_ORDER_REPLY_PIC">
+        <Column Name="ORDER_REPLY_ID" DataType="System.Int32"/>
+        <Column Name="ORDER_REPLY_PIC_ID" DataType="System.Int32"/>
+        <Column Name="PICURL" DataType="System.String"/>
+        <Column Name="UPD_DATE" DataType="System.DateTime"/>
+        <Column Name="UPD_NO" DataType="System.String"/>
+        <Column Name="CRT_DATE" DataType="System.DateTime"/>
+        <Column Name="CRT_NO" DataType="System.String"/>
+      </TableDataSource>
+      <TableDataSource Name="SYSNEWSTI" DataType="System.Int32" Enabled="true" TableName="SYSNEWSTI">
+        <Column Name="news_no" DataType="System.Decimal"/>
+        <Column Name="pass_no" DataType="System.String"/>
+        <Column Name="isread" DataType="System.String"/>
+        <Column Name="upd_no" DataType="System.String"/>
+        <Column Name="upd_date" DataType="System.String"/>
+        <Column Name="crt_no" DataType="System.String"/>
+        <Column Name="crt_date" DataType="System.String"/>
+      </TableDataSource>
+      <TableDataSource Name="SYS_SEQLOG" DataType="System.Int32" Enabled="true" TableName="SYS_SEQLOG">
+        <Column Name="ORG_ID" DataType="System.String"/>
+        <Column Name="SYS_NO" DataType="System.String"/>
+        <Column Name="SYS_SEQ_TABLE" DataType="System.String"/>
+        <Column Name="SYS_SEQ_COLUMN" DataType="System.String"/>
+        <Column Name="LOG_DATE" DataType="System.DateTime"/>
+        <Column Name="SEQ_NOW" DataType="System.Int32"/>
+        <Column Name="PRO_SEQ" DataType="System.String"/>
+        <Column Name="ENTRY_DATE" DataType="System.DateTime"/>
+        <Column Name="ENTRY_ID" DataType="System.String"/>
+        <Column Name="TR_DATE" DataType="System.DateTime"/>
+        <Column Name="TR_ID" DataType="System.String"/>
+      </TableDataSource>
+      <TableDataSource Name="GM_SAL_ORDER_REPLY_DETAIL" DataType="System.Int32" Enabled="true" TableName="GM_SAL_ORDER_REPLY_DETAIL">
+        <Column Name="ORDER_REPLY_ID" DataType="System.Int32"/>
+        <Column Name="ORDER_REPLY_DETAIL_ID" DataType="System.Int32"/>
+        <Column Name="PRODUCT_ID" DataType="System.Int32"/>
+        <Column Name="QTY" DataType="System.Decimal"/>
+        <Column Name="PRICE" DataType="System.Int32"/>
+        <Column Name="NAMT" DataType="System.Int32"/>
+        <Column Name="TAX" DataType="System.Int32"/>
+        <Column Name="AMT" DataType="System.Int32"/>
+        <Column Name="UPD_DATE" DataType="System.DateTime"/>
+        <Column Name="UPD_NO" DataType="System.String"/>
+        <Column Name="CRT_DATE" DataType="System.DateTime"/>
+        <Column Name="CRT_NO" DataType="System.String"/>
+      </TableDataSource>
+      <TableDataSource Name="SYSNEWSMI" DataType="System.Int32" Enabled="true" TableName="SYSNEWSMI">
+        <Column Name="news_no" DataType="System.Decimal"/>
+        <Column Name="news_date" DataType="System.String"/>
+        <Column Name="news_bdate" DataType="System.DateTime"/>
+        <Column Name="news_edate" DataType="System.DateTime"/>
+        <Column Name="news_title" DataType="System.String"/>
+        <Column Name="news_content" DataType="System.String"/>
+        <Column Name="news_isover" DataType="System.String"/>
+        <Column Name="news_weight" DataType="System.Byte"/>
+        <Column Name="mod_user" DataType="System.String"/>
+        <Column Name="mod_dte" DataType="System.String"/>
+        <Column Name="crt_user" DataType="System.String"/>
+        <Column Name="crt_dte" DataType="System.String"/>
+      </TableDataSource>
+      <TableDataSource Name="SYSPASHISTORY" DataType="System.Int32" Enabled="true" TableName="SYSPASHISTORY">
+        <Column Name="pass_no" DataType="System.String"/>
+        <Column Name="pwd_org" DataType="System.String"/>
+        <Column Name="pwd_salt_org" DataType="System.String"/>
+        <Column Name="pwd_history1" DataType="System.String"/>
+        <Column Name="pwd_salt_history1" DataType="System.String"/>
+        <Column Name="pwd_history2" DataType="System.String"/>
+        <Column Name="pwd_salt_history2" DataType="System.String"/>
+        <Column Name="pwd_history3" DataType="System.String"/>
+        <Column Name="pwd_salt_history3" DataType="System.String"/>
+        <Column Name="upd_no" DataType="System.String"/>
+        <Column Name="upd_date" DataType="System.DateTime"/>
+      </TableDataSource>
+      <TableDataSource Name="GM_PUR_SHOP" DataType="System.Int32" Enabled="true" TableName="GM_PUR_SHOP">
+        <Column Name="SHOP_ID" DataType="System.Int32"/>
+        <Column Name="SHOP_NO" DataType="System.String"/>
+        <Column Name="SHOP_NAME" DataType="System.String"/>
+        <Column Name="SHOP_SNAME" DataType="System.String"/>
+        <Column Name="SHOP_BNAME" DataType="System.String"/>
+        <Column Name="SHOP_BRANCH" DataType="System.String"/>
+        <Column Name="SHOP_TYPE" DataType="System.String"/>
+        <Column Name="SHOP_KIND" DataType="System.String"/>
+        <Column Name="PAYMENT_METHOD" DataType="System.String"/>
+        <Column Name="IS_ON_CORP" DataType="System.String"/>
+        <Column Name="IS_ON_DILL" DataType="System.String"/>
+        <Column Name="CORP_NO_URL" DataType="System.String"/>
+        <Column Name="CORP_NO_TYPE" DataType="System.String"/>
+        <Column Name="SHOP_CORP_NO" DataType="System.String"/>
+        <Column Name="TAX_ID" DataType="System.String"/>
+        <Column Name="BANK_ACCOUNT" DataType="System.String"/>
+        <Column Name="SHOP_BUYER_NA" DataType="System.String"/>
+        <Column Name="SHOP_PRINCIPAL" DataType="System.String"/>
+        <Column Name="SHOP_PRINCIPAL_TEL" DataType="System.String"/>
+        <Column Name="SHOP_PRINCIPAL_URL" DataType="System.String"/>
+        <Column Name="SHOP_CONTACT" DataType="System.String"/>
+        <Column Name="SHOP_CONTACT_TEL" DataType="System.String"/>
+        <Column Name="SHOP_TEL" DataType="System.String"/>
+        <Column Name="SHOP_CITY" DataType="System.String"/>
+        <Column Name="SHOP_COUNTRY" DataType="System.String"/>
+        <Column Name="SHOP_ADDR" DataType="System.String"/>
+        <Column Name="SHIP_CITY" DataType="System.String"/>
+        <Column Name="SHIP_COUNTRY" DataType="System.String"/>
+        <Column Name="SHIP_ADDR" DataType="System.String"/>
+        <Column Name="SHOP_MAIL" DataType="System.String"/>
+        <Column Name="SHOP_MEMO" DataType="System.String"/>
+        <Column Name="SHOP_IMG" DataType="System.String"/>
+        <Column Name="INTRODUCTION" DataType="System.String"/>
+        <Column Name="FARTHER_ID" DataType="System.Int32"/>
+        <Column Name="STATUS" DataType="System.String"/>
+        <Column Name="IS_ON" DataType="System.String"/>
+        <Column Name="SHOP_AUDIT" DataType="System.String"/>
+        <Column Name="SHOP_AUDIT_DATE" DataType="System.DateTime"/>
+        <Column Name="SHOP_AUDIT_URL" DataType="System.String"/>
+        <Column Name="PRODUCT_GROUP_ID" DataType="System.Int32"/>
+        <Column Name="DELIVERY_TYPE_ID" DataType="System.Int32"/>
+        <Column Name="DELIVERY_TYPE_ID2" DataType="System.Int32"/>
+        <Column Name="MEMO" DataType="System.String"/>
+        <Column Name="BTY_CUSTOMER_ID" DataType="System.String"/>
+        <Column Name="BTY_CONSIGNEE_ID" DataType="System.String"/>
+        <Column Name="UPD_DATE" DataType="System.DateTime"/>
+        <Column Name="UPD_NO" DataType="System.String"/>
+        <Column Name="CRT_DATE" DataType="System.DateTime"/>
+        <Column Name="CRT_NO" DataType="System.String"/>
+        <Column Name="ERROR_MEMO" DataType="System.String"/>
+        <Column Name="PRICE_DISPLAY" DataType="System.String"/>
+        <Column Name="SHOP_CLASS" DataType="System.String"/>
+      </TableDataSource>
+      <TableDataSource Name="SYSPTGMI" DataType="System.Int32" Enabled="true" TableName="SYSPTGMI">
+        <Column Name="PASS_NO" DataType="System.String"/>
+        <Column Name="GPASS_NO" DataType="System.String"/>
+      </TableDataSource>
+      <TableDataSource Name="GM_SAL_PRODUCT_GROUP_DETAIL" DataType="System.Int32" Enabled="true" TableName="GM_SAL_PRODUCT_GROUP_DETAIL">
+        <Column Name="PRODUCT_GROUP_ID" DataType="System.Int32"/>
+        <Column Name="PRODUCT_GROUP_D_ID" DataType="System.Int32"/>
+        <Column Name="PRODUCT_ID" DataType="System.Int32"/>
+        <Column Name="ORIGIN_QUANTITY" DataType="System.Decimal"/>
+        <Column Name="QUANTITY" DataType="System.Decimal"/>
+        <Column Name="ULIMIT_QTY" DataType="System.Int32"/>
+        <Column Name="DLIMIT_QTY" DataType="System.Int32"/>
+        <Column Name="PRICE" DataType="System.Int32"/>
+        <Column Name="ON_SALE_DATE" DataType="System.DateTime"/>
+        <Column Name="ON_SALE_DATE_B" DataType="System.DateTime"/>
+        <Column Name="ON_SALE_DATE_E" DataType="System.DateTime"/>
+        <Column Name="SORT" DataType="System.String"/>
+        <Column Name="IS_SPEC" DataType="System.String"/>
+        <Column Name="IS_ON" DataType="System.String"/>
+        <Column Name="UPD_DATE" DataType="System.DateTime"/>
+        <Column Name="CRT_NO" DataType="System.String"/>
+        <Column Name="CRT_DATE" DataType="System.DateTime"/>
+        <Column Name="UPD_NO" DataType="System.String"/>
+      </TableDataSource>
+      <TableDataSource Name="GM_SYS_CITY" DataType="System.Int32" Enabled="true" TableName="GM_SYS_CITY">
+        <Column Name="CITY_ID" DataType="System.String"/>
+        <Column Name="CITY_NAME" DataType="System.String"/>
+        <Column Name="SORT" DataType="System.Int32"/>
+      </TableDataSource>
+      <TableDataSource Name="GM_PUR_ORDER_BOX" DataType="System.Int32" Enabled="true" TableName="GM_PUR_ORDER_BOX">
+        <Column Name="BOX_ID" DataType="System.Int32"/>
+        <Column Name="ORDER_ID" DataType="System.Int32"/>
+        <Column Name="ORDER_DETAIL_ID" DataType="System.Int32"/>
+        <Column Name="BOX_NO" DataType="System.String"/>
+        <Column Name="QTY" DataType="System.Int32"/>
+        <Column Name="UPD_DATE" DataType="System.DateTime"/>
+        <Column Name="UPD_NO" DataType="System.String"/>
+        <Column Name="CRT_DATE" DataType="System.DateTime"/>
+        <Column Name="CRT_NO" DataType="System.String"/>
+      </TableDataSource>
+      <TableDataSource Name="GM_SYS_COUNTRY" DataType="System.Int32" Enabled="true" TableName="GM_SYS_COUNTRY">
+        <Column Name="CITY_ID" DataType="System.String"/>
+        <Column Name="COUNTRY_ID" DataType="System.String"/>
+        <Column Name="COUNTRY_NAME" DataType="System.String"/>
+        <Column Name="ZIP" DataType="System.String"/>
+      </TableDataSource>
+      <TableDataSource Name="BTY_CMS_PRODUCT" DataType="System.Int32" Enabled="true" TableName="BTY_CMS_PRODUCT">
+        <Column Name="product_id" DataType="System.Decimal"/>
+        <Column Name="organization_id" DataType="System.Decimal"/>
+        <Column Name="product_type" DataType="System.String"/>
+        <Column Name="product_no" DataType="System.String"/>
+        <Column Name="product_name" DataType="System.String"/>
+        <Column Name="display_name" DataType="System.String"/>
+        <Column Name="english_product_name" DataType="System.String"/>
+        <Column Name="english_display_name" DataType="System.String"/>
+        <Column Name="part_id" DataType="System.Decimal"/>
+        <Column Name="national_bar_code" DataType="System.String"/>
+        <Column Name="local_bar_code" DataType="System.String"/>
+        <Column Name="tax_type" DataType="System.String"/>
+        <Column Name="product_status" DataType="System.String"/>
+        <Column Name="product_remark" DataType="System.String"/>
+        <Column Name="entry_id" DataType="System.String"/>
+        <Column Name="entry_date" DataType="System.DateTime"/>
+        <Column Name="tr_id" DataType="System.String"/>
+        <Column Name="tr_date" DataType="System.DateTime"/>
+        <Column Name="out_of_stock" DataType="System.String"/>
+        <Column Name="org_id" DataType="System.Decimal"/>
+      </TableDataSource>
+      <TableDataSource Name="GM_BAS_AUDITCOMM" DataType="System.Int32" Enabled="true" TableName="GM_BAS_AUDITCOMM">
+        <Column Name="AUDIT_COMM_ID" DataType="System.Int32"/>
+        <Column Name="AUDIT_COMM_NO" DataType="System.String"/>
+        <Column Name="AUDIT_COMM_NAME" DataType="System.String"/>
+        <Column Name="AUDIT_COMM_KIND" DataType="System.String"/>
+        <Column Name="IS_ON" DataType="System.String"/>
+        <Column Name="UPD_DATE" DataType="System.DateTime"/>
+        <Column Name="UPD_NO" DataType="System.String"/>
+        <Column Name="CRT_DATE" DataType="System.DateTime"/>
+        <Column Name="CRT_NO" DataType="System.String"/>
+      </TableDataSource>
+      <TableDataSource Name="GM_BAS_DELIVERY_GROUP" DataType="System.Int32" Enabled="true" TableName="GM_BAS_DELIVERY_GROUP">
+        <Column Name="DELIVERY_GROUP_ID" DataType="System.Int32"/>
+        <Column Name="DELIVERY_GROUP_NAME" DataType="System.String"/>
+        <Column Name="DELIVERY_DATE" DataType="System.String"/>
+        <Column Name="DELVERY_SHIP_DAY" DataType="System.String"/>
+        <Column Name="DELIVERY_SHIP_KIND" DataType="System.String"/>
+        <Column Name="IS_ON" DataType="System.String"/>
+        <Column Name="IS_PRESET" DataType="System.String"/>
+        <Column Name="DEL_CD" DataType="System.String"/>
+        <Column Name="CRT_NO" DataType="System.String"/>
+        <Column Name="UPD_DATE" DataType="System.DateTime"/>
+        <Column Name="CRT_DATE" DataType="System.DateTime"/>
+        <Column Name="UPD_NO" DataType="System.String"/>
+      </TableDataSource>
+      <TableDataSource Name="SYSPASMI" DataType="System.Int32" Enabled="true" TableName="SYSPASMI">
+        <Column Name="pass_no" DataType="System.String"/>
+        <Column Name="pass_na" DataType="System.String"/>
+        <Column Name="pass_eng" DataType="System.String"/>
+        <Column Name="pass_wd" DataType="System.String"/>
+        <Column Name="pass_salt" DataType="System.String"/>
+        <Column Name="pass_code" DataType="System.String"/>
+        <Column Name="pass_id" DataType="System.String"/>
+        <Column Name="dpd_no" DataType="System.String"/>
+        <Column Name="ros_no" DataType="System.String"/>
+        <Column Name="rob_no" DataType="System.String"/>
+        <Column Name="emp_no" DataType="System.String"/>
+        <Column Name="pass_type" DataType="System.String"/>
+        <Column Name="spe_code" DataType="System.String"/>
+        <Column Name="e_mail" DataType="System.String"/>
+        <Column Name="SHOP_ID" DataType="System.Int32"/>
+        <Column Name="VENDOR_ID" DataType="System.Int32"/>
+        <Column Name="FLOWFLAG" DataType="System.String"/>
+        <Column Name="str_no" DataType="System.String"/>
+        <Column Name="start_date" DataType="System.DateTime"/>
+        <Column Name="end_date" DataType="System.DateTime"/>
+        <Column Name="crt_no" DataType="System.String"/>
+        <Column Name="crt_date" DataType="System.DateTime"/>
+        <Column Name="pwd_reset_date" DataType="System.DateTime"/>
+        <Column Name="pwd_chg_date" DataType="System.DateTime"/>
+        <Column Name="rol_no" DataType="System.String"/>
+        <Column Name="tel_m" DataType="System.String"/>
+        <Column Name="f_cnt" DataType="System.String"/>
+        <Column Name="del_cd" DataType="System.String"/>
+        <Column Name="ldate" DataType="System.DateTime"/>
+        <Column Name="fdate" DataType="System.DateTime"/>
+        <Column Name="upd_no" DataType="System.String"/>
+        <Column Name="upd_date" DataType="System.DateTime"/>
+        <Column Name="line_userId" DataType="System.String"/>
+        <Column Name="LINE_NOTIFY_TOKEN" DataType="System.String"/>
+      </TableDataSource>
+      <TableDataSource Name="BTY_CMS_PRODUCT_TEST" DataType="System.Int32" Enabled="true" TableName="BTY_CMS_PRODUCT_TEST">
+        <Column Name="product_id" DataType="System.Decimal"/>
+        <Column Name="organization_id" DataType="System.Decimal"/>
+        <Column Name="product_type" DataType="System.String"/>
+        <Column Name="product_no" DataType="System.String"/>
+        <Column Name="product_name" DataType="System.String"/>
+        <Column Name="display_name" DataType="System.String"/>
+        <Column Name="english_product_name" DataType="System.String"/>
+        <Column Name="english_display_name" DataType="System.String"/>
+        <Column Name="part_id" DataType="System.Decimal"/>
+        <Column Name="national_bar_code" DataType="System.String"/>
+        <Column Name="local_bar_code" DataType="System.String"/>
+        <Column Name="tax_type" DataType="System.String"/>
+        <Column Name="product_status" DataType="System.String"/>
+        <Column Name="product_remark" DataType="System.String"/>
+        <Column Name="entry_id" DataType="System.String"/>
+        <Column Name="entry_date" DataType="System.DateTime"/>
+        <Column Name="tr_id" DataType="System.String"/>
+        <Column Name="tr_date" DataType="System.DateTime"/>
+        <Column Name="out_of_stock" DataType="System.String"/>
+        <Column Name="org_id" DataType="System.Decimal"/>
+      </TableDataSource>
+      <TableDataSource Name="SYSPASFG" DataType="System.Int32" Enabled="true" TableName="SYSPASFG">
+        <Column Name="pass_no" DataType="System.String"/>
+        <Column Name="e_mail" DataType="System.String"/>
+        <Column Name="apply_time" DataType="System.DateTime"/>
+        <Column Name="token" DataType="System.String"/>
+      </TableDataSource>
+      <TableDataSource Name="GM_PUR_ORDER_DETAIL" DataType="System.Int32" Enabled="true" TableName="GM_PUR_ORDER_DETAIL">
+        <Column Name="ORDER_ID" DataType="System.Int32"/>
+        <Column Name="ORDER_DETAIL_ID" DataType="System.Int32"/>
+        <Column Name="PRODUCT_ID" DataType="System.Int32"/>
+        <Column Name="QTY" DataType="System.Decimal"/>
+        <Column Name="QTY_NEW" DataType="System.Decimal"/>
+        <Column Name="PRICE" DataType="System.Int32"/>
+        <Column Name="NAMT" DataType="System.Int32"/>
+        <Column Name="TAX" DataType="System.Int32"/>
+        <Column Name="AMT" DataType="System.Int32"/>
+        <Column Name="UPD_DATE" DataType="System.DateTime"/>
+        <Column Name="UPD_NO" DataType="System.String"/>
+        <Column Name="CRT_DATE" DataType="System.DateTime"/>
+        <Column Name="CRT_NO" DataType="System.String"/>
+      </TableDataSource>
+      <TableDataSource Name="GM_PLA_NEWS_DETAIL" DataType="System.Int32" Enabled="true" TableName="GM_PLA_NEWS_DETAIL">
+        <Column Name="News_ID" DataType="System.Int32"/>
+        <Column Name="SHOP_ID" DataType="System.Int32"/>
+      </TableDataSource>
+      <TableDataSource Name="GM_PUR_SHOP_CONSIGNEE" DataType="System.Int32" Enabled="true" TableName="GM_PUR_SHOP_CONSIGNEE">
+        <Column Name="CONSIGNEE_ID" DataType="System.Int32"/>
+        <Column Name="CONSIGNEE_NAME" DataType="System.String"/>
+        <Column Name="SHOP_ID" DataType="System.Int32"/>
+        <Column Name="SHIP_CITY" DataType="System.String"/>
+        <Column Name="SHIP_COUNTRY" DataType="System.String"/>
+        <Column Name="SHIP_ADDR" DataType="System.String"/>
+        <Column Name="SHIP_TEL" DataType="System.String"/>
+        <Column Name="UPD_DATE" DataType="System.DateTime"/>
+        <Column Name="UPD_NO" DataType="System.String"/>
+        <Column Name="CRT_DATE" DataType="System.DateTime"/>
+        <Column Name="CRT_NO" DataType="System.String"/>
+        <Column Name="BTY_CUSTOMER_ID" DataType="System.Int32"/>
+        <Column Name="BTY_CONSIGNEE_ID" DataType="System.Int32"/>
+      </TableDataSource>
+      <TableDataSource Name="SYSPASMV" DataType="System.Int32" Enabled="true" TableName="SYSPASMV">
+        <Column Name="ID" DataType="System.Int32"/>
+        <Column Name="PASS_NO" DataType="System.String"/>
+        <Column Name="PROG_NO" DataType="System.String"/>
+        <Column Name="PROG_ID" DataType="System.String"/>
+        <Column Name="CAN_USE" DataType="System.String"/>
+        <Column Name="UPD" DataType="System.String"/>
+        <Column Name="INS" DataType="System.String"/>
+        <Column Name="DEL" DataType="System.String"/>
+        <Column Name="QUR" DataType="System.String"/>
+        <Column Name="PRT" DataType="System.String"/>
+        <Column Name="SAVEAS" DataType="System.String"/>
+        <Column Name="DISPLAY" DataType="System.String"/>
+        <Column Name="OTHER" DataType="System.String"/>
+      </TableDataSource>
+    </MsSqlDataConnection>
+    <Parameter Name="@ORDER_NO" DataType="System.String" AsString=""/>
+  </Dictionary>
+  <ReportPage Name="Page1" Landscape="true" PaperWidth="217" PaperHeight="140" RawPaperSize="5" LeftMargin="0" TopMargin="0" RightMargin="0" BottomMargin="0" Watermark.Font="宋体, 60pt">
+    <GroupHeaderBand Name="GroupHeader1" Width="820.26" Height="271.05" RepeatOnEveryPage="true" Condition="[Table.ORDER_ID]">
+      <TextObject Name="Text2" Left="593.46" Top="136.08" Width="122.85" Height="18.9" Text="[[Table.ORDER_NO]]" Font="微軟正黑體, 10pt"/>
+      <TextObject Name="Text9" Left="376.11" Top="217.35" Width="141.75" Height="18.9" Text="[Table.RECEIV_TEL]" Font="微軟正黑體, 10pt"/>
+      <TextObject Name="Text7" Left="64.26" Top="187.22" Width="274.05" Height="18.9" Text="[Table.RECEIV_ADDR]" Font="微軟正黑體, 10pt"/>
+      <TextObject Name="Text10" Left="406.35" Top="190.67" Width="141.75" Height="18.9" Text="[Table.BUYER_COPR_NO]" Font="微軟正黑體, 10pt"/>
+      <TextObject Name="Text8" Left="376.11" Top="155.31" Width="141.75" Height="18.9" Text="[Table.RECEIV_NAME]" Font="微軟正黑體, 10pt"/>
+      <TextObject Name="Text3" Left="64.26" Top="139.08" Width="113.4" Height="18.9" Text="[Table.SHIP_DATE]" Format="Date" Format.Format="d" Font="微軟正黑體, 10pt"/>
+      <TextObject Name="Text5" Left="313.74" Top="136.08" Width="220.45" Height="18.9" Text="[Table.PAYMENT_METHOD]" Font="微軟正黑體, 10pt"/>
+      <TextObject Name="Text22" Left="313.74" Top="115.4" Width="197.2" Height="18.9" Text="[Table.DELIVERY_GROUP_NAME]" Font="微軟正黑體, 10pt"/>
+      <TextObject Name="Text23" Left="64.26" Top="163.76" Width="141.75" Height="18.9" Text="[Table.SHOP_BNAME]" Font="微軟正黑體, 10pt"/>
+      <TextObject Name="Text35" Left="548.1" Top="160.65" Width="141.75" Height="75.6" Text="統編名稱：[Table.SHOP_BUYER_NA]" Font="微軟正黑體, 10pt"/>
+      <DataBand Name="Data1" Top="273.34" Width="820.26" DataSource="Table" RowCount="5" Columns.MinRowCount="5">
+        <GroupHeaderBand Name="GroupHeader2" Top="275.62" Width="820.26" StartNewPage="true" Condition="[Table1.ORDER_NO]">
+          <DataBand Name="Data2" Top="277.91" Width="820.26" Height="15.12" DataSource="Table1">
+            <TextObject Name="Text24" Left="6.66" Top="1" Width="207.9" Height="13.23" Text="[Table1.PRODUCT_NAME]" Font="微軟正黑體, 9pt"/>
+            <TextObject Name="Text26" Left="304.85" Top="1" Width="45.36" Height="13.23" Anchor="Top, Right" Text="[Table1.PRICE]" Font="微軟正黑體, 9pt"/>
+            <TextObject Name="Text27" Left="378" Top="1" Width="75.6" Height="13.23" Anchor="Top, Right" Text="[Table1.AMT]" HorzAlign="Center" Font="微軟正黑體, 9pt"/>
+            <TextObject Name="Text28" Left="454.05" Top="1" Width="64.26" Height="13.23" Anchor="Top, Right" Text="[Table.BOX_QTY]" Font="微軟正黑體, 9pt"/>
+            <TextObject Name="Text30" Left="235.7" Top="1" Width="64.26" Height="13.23" Anchor="Top, Right" Text="[Table1.QTY]" Font="微軟正黑體, 9pt"/>
+            <TextObject Name="Text31" Left="513.1" Width="179.55" Height="15.12" CanGrow="true" Text="[Table.MEMO]" Duplicates="Clear" Font="微軟正黑體, 9pt"/>
+          </DataBand>
+          <GroupFooterBand Name="GroupFooter2" Top="297.6" Width="820.26">
+            <ChildBand Name="Child2" Top="295.31" Width="820.26" FillUnusedSpace="true" CompleteToNRows="4"/>
+          </GroupFooterBand>
+        </GroupHeaderBand>
+      </DataBand>
+		<GroupFooterBand Name="GroupFooter1" Top="299.88" Width="820.26" Height="156.54" PrintOnBottom="true" RepeatOnEveryPage="true">
+			<TextObject Name="Text21" Left="378" Top="17.35" Width="75.6" Height="18.9" Text="[Table.TAMT]" Format="Number" Format.UseLocale="true" Format.DecimalDigits="0" HorzAlign="Center" WordWrap="false" Font="微軟正黑體, 10pt" Trimming="EllipsisCharacter"/>
+			<TextObject Name="Text32" Left="6.8" Top="1.13" Width="207.9" Height="13.23" Text="[Table.COUPON_NAME]" Font="微軟正黑體, 9pt"/>
+			<TextObject Name="Text33" Left="378" Top="1.13" Width="75.6" Height="13.23" Anchor="Top, Right" Text="[Table.COUPON_DISCOUNT]" HorzAlign="Center" Font="微軟正黑體, 9pt"/>
+			<TextObject Name="Text34" Left="595.35" Width="75.6" Height="13.23" Anchor="Top, Right" Text="[Table.COUPON_MEMO]" AutoWidth="true" HorzAlign="Center" Font="微軟正黑體, 9pt"/>
+
+			<TextObject Name="Text_Basket_Line1" Left="240.0" Top="49.0" Width="40.0" Height="13.23" Text="" Font="微軟正黑體, 9pt" Border.Lines="Bottom" Border.Width="1"/>
+			<TextObject Name="Text_Basket_Label1" Left="282.0" Top="49.0" Width="15" Height="13.23" Text="籃" Font="微軟正黑體, 9pt"/>
+			<TextObject Name="Text_Basket_Slash" Left="299.0" Top="49.0" Width="11.34" Height="13.23" Text="/" Font="微軟正黑體, 9pt"/>
+			<TextObject Name="Text_Basket_Line2" Left="312.34" Top="49.0" Width="40.0" Height="13.23" Text="" Font="微軟正黑體, 9pt" Border.Lines="Bottom" Border.Width="1"/>
+			<TextObject Name="Text_Basket_Label2" Left="354.34" Top="49.0" Width="15" Height="13.23" Text="板" Font="微軟正黑體, 9pt"/>
+		</GroupFooterBand>
+    </GroupHeaderBand>
+  </ReportPage>
+</Report>

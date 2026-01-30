@@ -1,0 +1,219 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net5.0</TargetFramework>
+    <UserSecretsId>073cec67-379f-477b-8500-56e83109be6e</UserSecretsId>
+    <DockerDefaultTargetOS>Windows</DockerDefaultTargetOS>
+    <AssemblyName>yumeisal</AssemblyName>
+    <RootNamespace>yumeisal</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="Areas\DEMO\**" />
+    <Compile Remove="Libraries\**" />
+    <Compile Remove="Resources\Language\**" />
+    <Compile Remove="wwwroot\images\**" />
+    <Content Remove="Areas\DEMO\**" />
+    <Content Remove="Libraries\**" />
+    <Content Remove="Resources\Language\**" />
+    <Content Remove="wwwroot\images\**" />
+    <EmbeddedResource Remove="Areas\DEMO\**" />
+    <EmbeddedResource Remove="Libraries\**" />
+    <EmbeddedResource Remove="Resources\Language\**" />
+    <EmbeddedResource Remove="wwwroot\images\**" />
+    <None Remove="Areas\DEMO\**" />
+    <None Remove="Libraries\**" />
+    <None Remove="Resources\Language\**" />
+    <None Remove="wwwroot\images\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Remove="Areas\SHOP\Controllers\HomeController_BAK.cs" />
+    <Compile Remove="Controllers\HomeController_1221.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Remove="Areas\SHOP\Views\Home\Index_BAK.cshtml" />
+    <Content Remove="compilerconfig.json" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Remove="Reports\PLAED27.frx" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="Reports\PLAED27.frx">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Areas\SYS\Data\" />
+    <Folder Include="Areas\SYS\Models\" />
+    <Folder Include="wwwroot\js\lang\" />
+    <Folder Include="wwwroot\lib\lang\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="Areas\BAS\Views\BAS01\BAS01.cshtml" />
+    <None Include="Areas\BAS\Views\BAS02\BAS02.cshtml" />
+    <None Include="Areas\PLA\Views\PLAAQ01\PLAAQ01.cshtml" />
+    <None Include="Areas\PLA\Views\PLAAQ02\PLAAQ02.cshtml" />
+    <None Include="Areas\PLA\Views\PLAAQ03\PLAAQ03.cshtml" />
+    <None Include="Areas\PLA\Views\PLAAQ04\PLAAQ04.cshtml" />
+    <None Include="Areas\PLA\Views\PLAED29\PLAED29.cshtml" />
+    <None Include="Areas\PLA\Views\PLAED37\PLAED37.cshtml" />
+    <None Include="Areas\PLA\Views\PLAED38\PLAED38.cshtml" />
+    <None Include="Areas\PLA\Views\PLAED39\PLAED39.cshtml" />
+    <None Include="compilerconfig.json" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="bootstrap" Version="3.4.1" />
+    <PackageReference Include="BuildBundlerMinifier" Version="3.2.449" />
+    <PackageReference Include="EPPlus" Version="5.8.1" />
+    <PackageReference Include="Hangfire.AspNetCore" Version="1.7.27" />
+    <PackageReference Include="Hangfire.Core" Version="1.7.27" />
+    <PackageReference Include="Hangfire.MemoryStorage.Core" Version="1.4.0" />
+    <PackageReference Include="Hangfire.SqlServer" Version="1.7.27" />
+    <PackageReference Include="iTextSharp.LGPLv2.Core" Version="1.7.5" />
+    <PackageReference Include="log4net" Version="2.0.13" />
+    <PackageReference Include="Microsoft.AspNet.WebApi.Core" Version="5.2.7" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Razor.RuntimeCompilation" Version="5.0.11" />
+    <PackageReference Include="Microsoft.AspNetCore.Session" Version="2.2.0" />
+    <PackageReference Include="Microsoft.CodeAnalysis.Common" Version="3.8.0" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Log4Net.AspNetCore" Version="5.0.4" />
+    <PackageReference Include="Microsoft.VisualStudio.Azure.Containers.Tools.Targets" Version="1.11.1" />
+    <PackageReference Include="Microsoft.VisualStudio.Web.CodeGeneration.Design" Version="5.0.2" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.1" />
+    <PackageReference Include="ReportViewerCore.NETCore" Version="15.1.14" />
+    <PackageReference Include="System.Configuration.ConfigurationManager" Version="5.0.0" />
+    <PackageReference Include="System.Data.SqlClient" Version="4.8.3" />
+    <PackageReference Include="X.PagedList" Version="8.4.3" />
+    <PackageReference Include="X.PagedList.Mvc.Core" Version="8.4.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="FastReport">
+      <HintPath>Libraries\FastReport\FastReport.dll</HintPath>
+    </Reference>
+    <Reference Include="FastReport.Compat">
+      <HintPath>Libraries\FastReport\FastReport.Compat.dll</HintPath>
+    </Reference>
+    <Reference Include="FastReport.DataVisualization">
+      <HintPath>Libraries\FastReport\FastReport.DataVisualization.dll</HintPath>
+    </Reference>
+    <Reference Include="FastReport.Web">
+      <HintPath>Libraries\FastReport\FastReport.Web.dll</HintPath>
+    </Reference>
+    <Reference Include="KSIKernel_Core">
+      <HintPath>Libraries\KSIKernel\KSIKernel_Core.dll</HintPath>
+    </Reference>
+    <Reference Include="Oracle.ManagedDataAccess">
+      <HintPath>Libraries\net451\Oracle.ManagedDataAccess.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Update="Resources\PublicLangString.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>PublicLangString.resx</DependentUpon>
+    </Compile>
+    <Compile Update="Resources\Views\Home\Forget.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>Forget.resx</DependentUpon>
+    </Compile>
+    <Compile Update="Resources\Views\Home\Index.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>Index.resx</DependentUpon>
+    </Compile>
+    <Compile Update="Resources\Views\Home\Login.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>Login.resx</DependentUpon>
+    </Compile>
+    <Compile Update="Resources\Views\Home\RestPassword.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>RestPassword.resx</DependentUpon>
+    </Compile>
+    <Compile Update="Resources\Views\Shared\Layout.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>Layout.resx</DependentUpon>
+    </Compile>
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Update="Resources\PublicLangString.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\PublicLangString.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>PublicLangString.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\PublicLangString.zh-CN.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\PublicLangString.zh-TW.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\Views\Home\Forget.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>Forget.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\Views\Home\Index.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>Index.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\Views\Home\Login.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>Login.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\Views\Home\RestPassword.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>RestPassword.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\Views\Shared\Layout.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>Layout.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="Resources\JsLocalizationGenerator.js">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>JsLocalizationGenerator.tt</DependentUpon>
+    </None>
+    <None Update="Resources\JsLocalizationGenerator.tt">
+      <Generator>TextTemplatingFileGenerator</Generator>
+      <LastGenOutput>JsLocalizationGenerator.js</LastGenOutput>
+    </None>
+    <None Update="Resources\Scripts\JsLocalizationGenerator.js">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>JsLocalizationGenerator.tt</DependentUpon>
+    </None>
+    <None Update="Resources\Scripts\JsLocalizationGenerator.tt">
+      <Generator>TextTemplatingFileGenerator</Generator>
+      <LastGenOutput>JsLocalizationGenerator.js</LastGenOutput>
+    </None>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Service Include="{508349b6-6b84-4df5-91f0-309beebad82d}" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Update="CfgFile\log4net.Config">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
+  <ProjectExtensions><VisualStudio><UserProperties appsettings_1json__JsonSchema="" bundleconfig_1json__JsonSchema="" /></VisualStudio></ProjectExtensions>
+
+</Project>

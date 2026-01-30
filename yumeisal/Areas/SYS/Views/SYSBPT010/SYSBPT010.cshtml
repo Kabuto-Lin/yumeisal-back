@@ -1,0 +1,614 @@
+﻿<!--
+  程式名稱: 批次列印
+  系統代號: SYS
+  作    者: 哲瑋
+  異動記錄:
+  Date        PG         Memo
+  ---------   ---------  -------------------------
+
+-->
+
+@{
+    ViewBag.Title = "批次列印";
+    Layout = "~/Views/Shared/_MLayout.cshtml";
+}
+
+@section RightNavBtn{
+
+    <div class="btn-group btn-section col-3 col-md-2 col-xl-1">
+        <button id="btnPrint2" type="button" class="btn btn-main dropdown-toggle" data-bs-toggle="dropdown"><i class="fa-solid fa-book"></i><span class="d-none d-md-inline">目錄</span></button>
+        <ul id="print-menu2" class="dropdown-menu" role="menu" aria-labelledby="btnPrint">
+            <li><a class="dropdown-item" id="btnRptPRV2" ng-click="searchData.PRINTTYPE = '2';doPrint('PREVIEW',$event)" href="#"><i class="fa-solid fa-eye"></i>預覽</a></li>
+            <li><a class="dropdown-item" id="btnRptPDF2" ng-click="searchData.PRINTTYPE = '2';doPrint('PDF',$event)" href="#"><i class="fa-solid fa-file-pdf"></i>另存Pdf</a></li>
+        </ul>
+    </div>
+
+    <a id="btnCopy" class="btn btn-primary col-xs-1 col-xs-1" ng-click="doCopy($event)" title="複製此筆內容為新的資料" ng-show="status == 2"><i class="glyphicon glyphicon-share"></i>複製</a>
+}
+
+<!-- 主檔的Edit Panel panelMaster ------------------------------------------>
+@section panelMaster {
+    <form name="masterForm" class="form-horizontal" role="form">
+        <div class="row form-group">
+            <label for="txtACONTMI_YEAR" class="col-md-2 control-label" ng-class="isRequiredClass('ACONTMI_YEAR')">
+                <span class="error-block">
+                    <i class="fa-solid fa-triangle-exclamation error-icon" ng-show="masterForm.txtACONTMI_YEAR.$error.required" data-bs-toggle="tooltip" data-bs-placement="right" title="【年度】不可空白!"></i>
+                </span>
+                年度
+            </label>
+            <div class="col-md-4">
+                <select name="txtACONTMI_YEAR" id="txtACONTMI_YEAR" type="text" class="form-control " ng-model="editRow.ACONTMI_YEAR" ng-required="isRequired('ACONTMI_YEAR')" ng-disabled="isReadOnly('ACONTMI_YEAR')" ng-options="m.KEY as m.DESC for m in opData.YEAR">
+                    <option value="" ng-hide="true"></option>
+                </select>
+            </div>
+
+            <label for="txtACONTMI_MONTH" class="col-md-2 control-label" ng-class="isRequiredClass('ACONTMI_MONTH')">
+                <span class="error-block">
+                    <i class="fa-solid fa-triangle-exclamation error-icon" ng-show="masterForm.txtACONTMI_MONTH.$error.required" data-bs-toggle="tooltip" data-bs-placement="right" title="【月份】不可空白!"></i>
+                </span>月份
+            </label>
+            <div class="col-md-4">
+                <select name="txtACONTMI_MONTH" id="txtACONTMI_MONTH" type="text" class="form-control " ng-model="editRow.ACONTMI_MONTH" ng-required="isRequired('ACONTMI_MONTH')" ng-disabled="isReadOnly('ACONTMI_MONTH')" ng-options="m.KEY as m.DESC for m in opData.MONTH">
+                    <option value="" ng-hide="true"></option>
+                </select>
+            </div>
+        </div>
+
+        <div class="row form-group">
+            <label for="txtACONTMI_NAME" class="col-md-2 control-label" ng-class="isRequiredClass('ACONTMI_NAME')">
+                <span class="error-block">
+                    <i class="fa-solid fa-triangle-exclamation error-icon" ng-show="masterForm.txtACONTMI_NAME.$error.required" data-bs-toggle="tooltip" data-bs-placement="right" title="【名稱】不可空白!"></i>
+                </span>名稱
+            </label>
+            <div class="col-md-4">
+                <input name="txtACONTMI_NAME" id="txtACONTMI_NAME" type="text" class="form-control " ng-model="editRow.ACONTMI_NAME" ng-required="isRequired('ACONTMI_NAME')" ng-disabled="isReadOnly('ACONTMI_NAME')" max-length="100">
+            </div>
+
+            <label for="txtACONTMI_NO" class="col-md-2 control-label" ng-class="isRequiredClass('ACONTMI_NO')">
+                <span class="error-block">
+                    <i class="fa-solid fa-triangle-exclamation error-icon" ng-show="masterForm.txtACONTMI_NO.$error.required" data-bs-toggle="tooltip" data-bs-placement="right" title="【編號】不可空白!"></i>
+                </span>編號
+            </label>
+            <div class="col-md-4">
+                <input name="txtACONTMI_NO" id="txtACONTMI_NO" type="text" class="form-control " ng-model="editRow.ACONTMI_NO" ng-required="isRequired('ACONTMI_NO')" ng-disabled="isReadOnly('ACONTMI_NO')" max-length="40">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <fieldset>
+                <legend>列印選項</legend>
+                <div class="row form-group">
+                    <label class="col-md-2 control-label">目錄樣式</label>
+                    <div class="col-md-4">
+                        <label class="radio-inline">
+                            <input type="radio" ng-model="searchData.CONTENT_TYPE" value="1" />直式
+                        </label>
+                        <label class="radio-inline">
+                            <input type="radio" ng-model="searchData.CONTENT_TYPE" value="2" />橫式
+                        </label>
+                    </div>
+                </div>
+
+                <div class="row form-group">
+                    <label class="col-md-2 control-label">附加目錄</label>
+                    <div class="col-md-4">
+                        <label class="radio-inline">
+                            <input type="radio" ng-model="searchData.APPEND_TYPE" value="1" />是
+                        </label>
+                        <label class="radio-inline">
+                            <input type="radio" ng-model="searchData.APPEND_TYPE" value="0" />否
+                        </label>
+                        <p style="color:red">*列印時，目錄附加於報表前。</p>
+                    </div>
+                </div>
+            </fieldset>
+        </div>
+
+        <hr>
+        <!-- 明細檔的Grid gridDetail ------------------------------------------>
+        <div id="panelGridDetail0">
+            <div class="btn-toolbar" role="toolbar">
+                <div class="btn-group btn-group-sm">
+                    <button type="button" id="btnIns_D1" class="btn btn-primary" ng-click="doInsDetailRow(0)"><i class="fa-solid fa-plus"></i>新增</button>
+                    <button type="button" id="btnDel_D1" class="btn btn-primary" ng-click="doDelMutiDetailRow(0)"><i class=" fa-solid fa-minus"></i>刪除</button>
+                </div>
+                <div class="btn-group btn-group-sm">
+                    <button type="button" id="btnBatParam" class="btn btn-primary" onclick="$('#modalBatchParam').modal('show')"><i class="fa-solid fa-filter"></i>批次參數設定</button>
+                </div>
+            </div>
+            <div class="gridDetailStyle" ng-grid="gridDetails[0]" style="height:500px;">
+            </div>
+        </div>
+
+        <div class="modal fade" id="modalBatchParam" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h4 class="modal-title" id="myModalLabel">批次參數設定作業</h4>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-hidden="true"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="row">
+                            <label class="col-md-4 control-label">模式</label>
+                            <div class="col-md-4">
+                                <label class="radio-inline">
+                                    <input type="radio" ng-model="displayRow.Mode" value="0">簡易
+                                </label>
+                                <label class="radio-inline">
+                                    <input type="radio" ng-model="displayRow.Mode" value="1">進階
+                                </label>
+                                <label class="radio-inline">
+                                    <input type="radio" ng-model="displayRow.Mode" value="2">移除
+                                </label>
+                            </div>
+                        </div>
+                        <hr>
+                        <div ng-show="displayRow.Mode == 0">
+                            <div class="form-group">
+                                <div>
+                                    <p style="color:gray">新增或取代符合參數名稱的設定值。</p>
+                                </div>
+                            </div>
+
+                            <div class="row form-group">
+                                <label for="txtPARAM_NAME" class="col-md-4 control-label">參數名稱</label>
+                                <div class="col-md-4">
+                                    <input name="txtPARAM_NAME" id="txtPARAM_NAME" type="text" class="form-control " ng-model="displayRow.PARAM_NAME" max-length="100" placeholder="如: year">
+                                </div>
+                            </div>
+                            <div class="row form-group">
+                                <div class="col-md-4 offset-md-4" style="color:red;">
+                                    *參數名稱不需要包含雙引號
+                                </div>
+                            </div>
+
+                            <div class="row form-group">
+                                <label for="txtPARAM_VALUE" class="col-md-4 control-label">設定值</label>
+                                <div class="col-md-4">
+                                    <input name="txtPARAM_VALUE" id="txtPARAM_VALUE" type="text" class="form-control " ng-model="displayRow.PARAM_VALUE" max-length="100" placeholder="如: &quot;106&quot;">
+                                </div>
+                            </div>
+
+                            <div class="row form-group">
+                                <div class="col-md-4 offset-md-4" style="color:red;">
+                                    *參數值如果為字串型態，則必須包含雙引號，例如："106"<br>
+                                    &nbsp;如果為數值型態，則不需要雙引號，例如：106
+                                </div>
+                            </div>
+                        </div>
+
+                        <div ng-show="displayRow.Mode == 1">
+                            <div class="row form-group">
+                                <div>
+                                    <p style="color:gray">使用JSON格式字串來新增或取代欄位。</p>
+                                </div>
+                            </div>
+
+                            <div class="row form-group">
+                                <label for="txtPARAM_JSON" class="col-md-4 control-label">JSON</label>
+                                <div class="col-md-4">
+                                    <input name="txtPARAM_JSON" id="txtPARAM_JSON" type="text" class="form-control " ng-model="displayRow.PARAM_JSON" max-length="200" placeholder="如: {&quot;year&quot;:&quot;106&quot;,&quot;number&quot;:10}">
+                                </div>
+                            </div>
+                            <div class="row form-group">
+                                <div class="col-md-4 offset-md-4" style="color:red;">
+                                    *須符合JSON格式字串規範，{ "欄位1" : "字串值" , "欄位2" : 數字值 }
+                                </div>
+                            </div>
+                        </div>
+
+                        <div ng-show="displayRow.Mode == 2">
+                            <div class="row form-group">
+                                <div>
+                                    <p style="color:gray">移除符合名稱的欄位。</p>
+                                </div>
+                            </div>
+
+                            <div class="row form-group">
+                                <label for="txtPARAM_REMOVE" class="col-md-4 control-label">欄位</label>
+                                <div class="col-md-4">
+                                    <input name="txtPARAM_REMOVE" id="txtPARAM_REMOVE" type="text" class="form-control " ng-model="displayRow.PARAM_REMOVE" max-length="200" placeholder="如: year,month,day">
+                                </div>
+                            </div>
+                            <div class="row form-group">
+                                <div class="col-md-4 offset-md-4" style="color:red;">
+                                    *請輸入欄位名稱以逗號分開
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="btn-group">
+                                <button type="button" class="btn btn-primary" ng-click="selectAll()">全選</button>
+                                <button type="button" class="btn btn-primary" ng-click="selection = [];">清除</button>
+                            </div>
+
+                            <div class="form-group">
+                                <label ng-repeat="detail in detailsData[0]" class="col-xs-4">
+                                    <input type="checkbox"
+                                           name="selectedReplaceTiNo[]"
+                                           value="{{detail.ACONTTI_NO}}"
+                                           ng-checked="selection.indexOf(detail.ACONTTI_NO) > -1"
+                                           ng-click="toggleSelection(detail.ACONTTI_NO)"> {{detail.ACONTTI_NO}}.{{detail.ACONTTI_TITLE}}
+                                </label>
+                            </div>
+                        </div>
+
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-confirm" ng-click="doBatchParam()">執行</button>
+                        <button type="button" class="btn btn-cancel" data-bs-dismiss="modal">離開</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+
+
+}
+<!-- 查詢的Search Panel panelSearch ------------------------------------------>
+@section panelSearch {
+    <form name="searchForm" class="form-horizontal" role="form">
+        <div class="row form-group">
+            <label for="txtACONTMI_NAME" class="col-md-4 control-label">名稱</label>
+            <div class="col-md-4">
+                <input name="txtACONTMI_NAME" id="txtACONTMI_NAME" type="text" class="form-control " ng-model="searchData.ACONTMI_NAME" max-length="100">
+            </div>
+        </div>
+    </form>
+}
+
+@section Scripts {
+    <script type="text/javascript">
+        var myApp = angular.module('myApp', ['ngGrid', 'ksijs']);
+        //controller
+        myApp.controller('MCtrl', ['$scope', '$window', 'ksiEnum', 'ksiLib', '$compile', '$filter',
+            function ($scope, $window, Enum, myLib, $compile, $filter) {
+                //程式代碼
+                $scope.progNo = 'SYSBPT010';
+                //--初始化initializing ----取得程式初始設定，放入Master物件(傳入參數)//Resource.action([parameters], [success], [error])
+                myLib.init($scope, myLib);
+
+                //定義Grid欄位內容(放在後面init)
+                $scope.gridMaster.columnDefs = [];
+                $scope.gridMaster.columnDefs.push({ field: 'ACONTMI_NO', displayName: '代碼', width: '100px', pinnable: true });
+                $scope.gridMaster.columnDefs.push({ field: 'ACONTMI_NAME', displayName: '名稱', width: '300px', pinnable: true });
+                $scope.gridMaster.columnDefs.push({ field: 'ACONTMI_YEAR', displayName: '年度 ', width: '100px', pinnable: true });
+                $scope.gridMaster.columnDefs.push({ field: 'ACONTMI_MONTH', displayName: '月份 ', width: '200px', pinnable: true });
+                $scope.gridMaster.columnDefs.push({ field: 'ACONTMI_STAGE', displayName: '階段', width: '100px', pinnable: false });
+                $scope.gridMaster.columnDefs.push({ field: 'ACONTMI_DEPART', displayName: '部門', width: '100px', pinnable: false });
+                $scope.gridMaster.columnDefs.push({ field: 'MOD_USER', displayName: '異動者代碼', width: '100px', pinnable: false });
+                $scope.gridMaster.columnDefs.push({ field: 'MOD_DTE', displayName: '異動日期', width: '100px', pinnable: false, cellTemplate: getCellTemplate_DateTime_lbl() });
+                $scope.gridMaster.columnDefs.push({ field: 'CRT_USER', displayName: '建檔者代碼', width: '100px', pinnable: false });
+                $scope.gridMaster.columnDefs.push({ field: 'CRT_DTE', displayName: '建檔日期', width: '100px', pinnable: false, cellTemplate: getCellTemplate_DateTime_lbl() });
+
+                //--以下為Detail init---------------------
+                //新增明細1
+                var l_gridDetail = $scope.addDetail(true, true, true);
+                //定義明細Grid欄位內容(放在後面init)
+                l_gridDetail.columnDefs.push({ field: "ACONTTI_NO", displayName: "序號", width: '50px', pinnable: false, sortable: false, cellClass: 'cellToolTip', cellTemplate: getCellTemplate2("ACONTTI_NO", "序號", 4) });
+                l_gridDetail.columnDefs.push({ field: "ACONTTI_TITLE", displayName: "標題", width: '100px', pinnable: false, cellClass: 'cellToolTip', cellTemplate: getCellTemplate2("ACONTTI_TITLE", "標題", 100) });
+                l_gridDetail.columnDefs.push({ field: "ACONTTI_PRINT", displayName: "是否列印", width: '70px', pinnable: false, cellClass: 'cellToolTip', cellTemplate: getCellTemplate_CB2("ACONTTI_PRINT", "'1'", "'0'") });
+                l_gridDetail.columnDefs.push({ field: "ACONTTI_FLAG", displayName: "顯示目錄", width: '70px', pinnable: false, cellClass: 'cellToolTip', cellTemplate: getCellTemplate_CB2("ACONTTI_FLAG", "'1'", "'0'") });
+                l_gridDetail.columnDefs.push({ field: "ACONTTI_LEVEL", displayName: "層級", width: '70px', pinnable: false, cellClass: 'cellToolTip', cellTemplate: getCellTemplate_PNumber("ACONTTI_LEVEL", "層級", 2) });
+                l_gridDetail.columnDefs.push({ field: "ACONTTI_PAGE_START", displayName: "起始頁", width: '70px', pinnable: false, cellClass: 'cellToolTip', cellTemplate: getCellTemplate_PNumber("ACONTTI_PAGE_START", "起始頁", 5) });
+                l_gridDetail.columnDefs.push({ field: "ACONTTI_PAGE_END", displayName: "結束頁", width: '70px', pinnable: false, cellClass: 'cellToolTip', cellTemplate: getCellTemplate_PNumber("ACONTTI_PAGE_END", "結束頁", 5) });
+                l_gridDetail.columnDefs.push({ field: "ACONTTI_JUMP_PAGE", displayName: "空白頁", width: '70px', pinnable: false, cellClass: 'cellToolTip', cellTemplate: getCellTemplate_PNumber("ACONTTI_JUMP_PAGE", "空白頁", 5) });
+                //      l_gridDetail.columnDefs.push({ field: "ACONTTI_GROUP", displayName: "群組", width: '100px', pinnable: false, cellClass: 'cellToolTip', cellTemplate: getCellTemplate2("ACONTTI_GROUP", "群組", 3) });
+                l_gridDetail.columnDefs.push({ field: "ACONTTI_PRGNO", displayName: "程式代碼", width: '100px', pinnable: false, cellClass: 'cellToolTip', cellTemplate: getCellTemplate2("ACONTTI_PRGNO", "程式代碼", 20) });
+                l_gridDetail.columnDefs.push({ field: "ACONTTI_PARAM_STR", displayName: "印表參數", width: '1000px', pinnable: false, cellClass: 'cellToolTip', cellTemplate: getCellTemplate2("ACONTTI_PARAM_STR", "印表參數", 1000) });
+                //--end Detail init---------------------
+
+                //定義子查詢視窗
+                $scope.quModals.push({ sender: 'btnCopy', url: '/SYS/BATPRINT010Q2', isMultiSelect: false, isAutoSearch: true });
+
+                //定義事件----------------------------------------
+                //--初始後事件 inited----------------------------
+                $scope.$on('inited', function (e, a_arg) {
+                    $scope.searchData.PRINTTYPE = '1';
+                    $scope.searchData.CONTENT_TYPE = '1';
+                    $scope.searchData.APPEND_TYPE = '0';
+                    $scope.displayRow.Mode = "0";
+                });
+
+                //--存檔前事件 posting----------------------------
+                $scope.$on('posting', function (e, a_arg) {
+                    if (a_arg.status == Enum.status.insert) {
+                        //  $window.alert('來自新增 ');
+                    }
+                    else if (a_arg.status == Enum.status.edit) {
+                        // $window.alert('來自修改 ');
+                    }
+                });
+
+                //--存檔後事件----------------------------------------
+                $scope.$on('posted', function (e, a_arg) {
+                    if (a_arg.status == Enum.status.insert) {
+                        //  $window.alert('來自新增 ');
+                    }
+                    else if (a_arg.status == Enum.status.edit) {
+                        //  $window.alert('來自修改 ');
+                    }
+                });
+
+                //--新增後事件 detailInserted-----------------------------------------
+                $scope.$on('inserted', function (e, a_arg) {
+                    a_arg.newRow['ACONTMI_NAME'] = '';
+                    a_arg.newRow['ACONTMI_YEAR'] = (new Date().getFullYear() - 1911).toString();
+                    a_arg.newRow['ACONTMI_MONTH'] = ("0" + (new Date().getMonth() + 1).toString()).slice(-2);
+                    a_arg.newRow['ACONTMI_DEPART'] = '';
+                    a_arg.newRow['ACONTMI_STAGE'] = '';
+                    a_arg.newRow['ACONTMI_USER'] = '';
+                });
+
+                //--明細新增後事件 detailInserted-----------------------------------------
+                $scope.$on('detailInserted', function (e, a_arg) {
+                    //來自第1個明細的新增
+                    if (a_arg.index == 0) {
+                        //取得明細，欄位ACONTTI_NO最大值
+                        a_arg.newRow['ACONTTI_NO'] = '';
+                        a_arg.newRow['ACONTTI_LEVEL'] = 0;
+                        a_arg.newRow['ACONTTI_TITLE'] = '';
+                        a_arg.newRow['ACONTTI_PAGE_START'] = 0;
+                        a_arg.newRow['ACONTTI_PAGE_END'] = 0;
+                        a_arg.newRow['ACONTTI_JUMP_PAGE'] = 0;
+                        a_arg.newRow['ACONTTI_GROUP'] = '';
+                        a_arg.newRow['ACONTTI_PRINT'] = '1';
+                        a_arg.newRow['ACONTTI_FLAG'] = '1';
+                        a_arg.newRow['ACONTTI_PRGAREA'] = '';
+                        a_arg.newRow['ACONTTI_PRGNO'] = '';
+                        a_arg.newRow['ACONTTI_PARAM_STR'] = '';
+                        a_arg.newRow['MOD_USER'] = '';
+                        a_arg.newRow['MOD_DTE'] = '';
+                        a_arg.newRow['CRT_USER'] = '';
+                        a_arg.newRow['CRT_DTE'] = '';
+                    }
+                });
+
+                //以下為QuOther Demo Code -------------------
+                $scope.quMKFBUYMI = null; //宣告儲存資料之物件
+
+                $scope.doCopy = function (e) {
+                    if (!ifDirtyAndGo(e)) return;
+                    if (!isNull($scope.masterForm)) { $scope.masterForm.$setPristine(); }
+                    //newRow for Insert
+                    $scope.editRow = newRow($scope.master.emptyRow);
+                    $scope.setStatus(Enum.status.insert);
+                    //執行捲動事件 scrolled ----------------
+                    $scope.onScrolled($scope.editRow);
+                    //執行新增後事件 Inserted----------------
+                    var l_arg2 = new Object();
+                    l_arg2.oldRow = null;
+                    l_arg2.newRow = $scope.editRow;
+                    $scope.$broadcast('inserted', l_arg2);
+                    //tab的處理
+                    $('#tabMaster a:first').tab('show');
+                    $('#tabDetail a:first').tab('show');
+                    for (var i = 0; i < $scope.detailsData[0].length; i++) {
+                        $scope.detailsData[0][i].ACONTMI_NO = "";
+                    }
+                }
+                //以下為QuModal查詢子視窗 Demo Code -------------------------------------------------------------------
+                //--QuModal查詢子視窗顯示事件 quModaling --設定查詢子視窗屬性及預設參數--------------------------------------
+                $scope.$on("quModaling", function (e, a_arg, a_gridRow) {
+                    //if (isEmpty($scope.editRow.ACONTMI_NO))
+                    //{
+                    //  a_arg.cancel = true;
+                    //  a_arg.message = 'test';
+                    //  return;
+                    //}
+                    ////設定查詢子視窗屬性及預設參數
+                    if (a_arg.sender == 'btnCopy'.toUpperCase()) {
+                        a_arg.oldRow.ACONTMI_NO = $scope.curRow[0]['ACONTMI_NO'];
+                    }
+                    //else if (a_arg.sender == 'btnCODE_NO_D1'.toUpperCase()) {
+                    //    a_arg.oldRow.ACONTMI_NO = a_gridRow['ACONTMI_NO'];
+                    //    //將Grid row指標暫存在QuGridRow
+                    //    $scope.QuGridRow = a_gridRow;
+                    //}
+                })
+                //--QuModal查詢子視窗回傳資料事件 quModalCallbacked ----------------------------------------
+                $scope.$on("quModalCallbacked", function (e, a_arg) {
+                    //if ((a_arg.sender == "Q".toUpperCase()) && (a_arg.dst == "btnInsM_D1".toUpperCase())) {
+                    //    //Rows的迴圈
+                    //    angular.forEach(a_arg.rows, function (a_row) {
+                    //        var l_newRow = $scope.doInsDetailRow(0);
+                    //        l_newRow['CODE_NO'] = a_row['ACONTMI_NO'];
+                    //        l_newRow['CODE_TXT'] = a_row['ACONTMI_NAME'];
+                    //    })
+                    //}
+                    //else if ((a_arg.sender == "Q".toUpperCase()) && (a_arg.dst == 'btnCODE_NO_D1'.toUpperCase())) {
+                    //    //設定QuGridRow的值
+                    //    $scope.QuGridRow['CODE_NO'] = a_arg.oldRow['ACONTMI_NO'];
+                    //    $scope.QuGridRow['CODE_TXT'] = a_arg.oldRow['ACONTMI_NAME'];
+                    //}
+                })
+
+
+                //Grid Cell欄位值改變
+                $scope.$on('cellChanged', function (e, a_arg) {
+                    //取得row
+                    var l_row = a_arg.oldRow;
+                    //Grid Cell檢查資料
+                    //檢查CODE_NO之輸入資料是否正確，若正確，則將GOO_NA值帶入CODE_TXT
+                    if (a_arg.fieldName == "CODE_NO") {
+
+                    }
+                });
+
+
+                //--Grid Row判斷是否唯讀事件--------------------------------------
+                //--依Detail Row之資料內容，以鎖定某些欄位為唯讀
+                $scope.$on("isReadOnly_D", function (e, a_arg) {
+                    //來自第1個GridDetail
+                    if (a_arg.index == 0) {
+
+                    }
+                })
+
+                //--明細[複製前]事件 detailCopying --------------------------------------
+                $scope.$on("detailCopying", function (e, a_arg) {
+                    //來自第1個GridDetail
+                    if (a_arg.index == 0) {
+                        //當code_no為'02'時，欄位PARA_CODE，PARA_CHR1唯讀
+
+                    }
+                })
+
+                //--明細[複製後]事件 detailCopyed --------------------------------------
+                $scope.$on("detailCopyed", function (e, a_arg) {
+                    //來自第1個GridDetail
+                    if (a_arg.index == 0) {
+
+                    }
+                })
+
+
+                //--[明細新增前]事件 detailInserting --------------------------------------
+                $scope.$on("detailInserting", function (e, a_arg) {
+                    //來自第1個GridDetail
+                    if (a_arg.index == 0) {
+
+                    }
+                })
+
+                //--[明細刪除前]事件 detailInserting --------------------------------------
+                $scope.$on("detailDeleting", function (e, a_arg) {
+                    //來自第1個GridDetail
+                    if (a_arg.index == 0) {
+                        //當狀態為編輯時，明細不可刪除
+
+                    }
+                })
+
+                //--[明細刪除後]事件 detailDeleted --------------------------------------
+                $scope.$on("detailDeleted", function (e, a_arg) {
+                    //來自第1個GridDetail
+                    if (a_arg.index == 0) {
+                        alert('明細已刪除！')
+                    }
+                })
+
+
+                //--開始執行列印 printing ----------------------------------------
+                $scope.$on("printing", function (e, a_arg) {
+                    $scope.searchData.PACONTMI_NO = $scope.curRow[0]['ACONTMI_NO'];
+                    $scope.searchData.PACONTMI_NAME = $scope.curRow[0]['ACONTMI_NAME'];
+                    // a_arg.isConfirm = true;//加入是否[確認列印成功?]詢問訊息
+                });
+
+                //--開始執行列印 printing ----------------------------------------
+                $scope.$on("printed", function (e, a_arg) {
+                    $scope.searchData.PRINTTYPE = '1';
+                    // a_arg.isConfirm = true;//加入是否[確認列印成功?]詢問訊息
+
+                    if ($scope.details.length > 0) {
+                        $scope.doRefreshDetail($scope.masterDelta.oldRow);
+                    }
+                });
+
+                //參數設定作業
+                $scope.displayRow.Mode = 0;
+                $scope.displayRow.Action = 0;
+                $scope.$watch("editRow.ACONTMI_NO", function (newValue, oldValue) {
+                    $scope.selection = [];
+                });
+                $scope.toggleSelection = function toggleSelection(no) {
+                    var idx = $scope.selection.indexOf(no);
+                    if (idx > -1) {
+                        $scope.selection.splice(idx, 1);
+                    } else {
+                        $scope.selection.push(no);
+                    }
+                };
+                $scope.selectAll = function selectAll() {
+                    $scope.selection = [];
+                    for (var i = 0; i < $scope.detailsData[0].length; i++) {
+                        $scope.selection.push($scope.detailsData[0][i].ACONTTI_NO);
+                    }
+                };
+                $scope.doBatchParam = function () {
+
+                    if ($scope.displayRow.Mode == 0) {
+                        var value = null;
+
+                        if (!$scope.displayRow.PARAM_NAME) {
+                            alert("請輸入參數名稱！");
+                            return;
+                        }
+
+                        if (!$scope.displayRow.PARAM_VALUE) {
+                        } else if (/^".*"$/.test($scope.displayRow.PARAM_VALUE)) {
+                            value = $scope.displayRow.PARAM_VALUE.substring(1, $scope.displayRow.PARAM_VALUE.length - 1);
+                        } else if (!isNaN($scope.displayRow.PARAM_VALUE)) {
+                            value = Number($scope.displayRow.PARAM_VALUE);
+                        }
+
+                        for (var i = 0; i < $scope.detailsData[0].length; i++) {
+                            if ($scope.detailsData[0][i].ACONTTI_NO) {
+                                if ($scope.selection.indexOf($scope.detailsData[0][i].ACONTTI_NO) > -1) {
+                                    var json = {};
+                                    try {
+                                        json = angular.fromJson($scope.detailsData[0][i].ACONTTI_PARAM_STR);
+                                    } catch (e) {
+                                    }
+                                    json[$scope.displayRow.PARAM_NAME] = value;
+                                    var result = angular.toJson(json, false);
+                                    $scope.detailsData[0][i].ACONTTI_PARAM_STR = result == "{}" ? "" : result;
+                                }
+                            }
+                        }
+                    } else if ($scope.displayRow.Mode == 1) {
+                        var paramJson = {};
+                        try {
+                            paramJson = angular.fromJson($scope.displayRow.PARAM_JSON);
+                        } catch (e) {
+                            alert("輸入的JSON格式錯誤！");
+                            return;
+                        }
+
+                        for (var i = 0; i < $scope.detailsData[0].length; i++) {
+                            if ($scope.detailsData[0][i].ACONTTI_NO) {
+                                if ($scope.selection.indexOf($scope.detailsData[0][i].ACONTTI_NO) > -1) {
+                                    var json = {};
+                                    try {
+                                        json = angular.fromJson($scope.detailsData[0][i].ACONTTI_PARAM_STR);
+                                    } catch (e) {
+                                    }
+                                    for (var key in paramJson) {
+                                        var val = paramJson[key];
+                                        json[key] = val;
+                                    }
+                                    var result = angular.toJson(json, false);
+                                    $scope.detailsData[0][i].ACONTTI_PARAM_STR = result == "{}" ? "" : result;
+                                }
+                            }
+                        }
+                    } else if ($scope.displayRow.Mode == 2) {
+                        if ($scope.displayRow.PARAM_REMOVE) {
+                            var removeField = $scope.displayRow.PARAM_REMOVE.split(",");
+                            for (var i = 0; i < $scope.detailsData[0].length; i++) {
+                                if ($scope.detailsData[0][i].ACONTTI_NO) {
+                                    if ($scope.selection.indexOf($scope.detailsData[0][i].ACONTTI_NO) > -1) {
+                                        var json = {};
+                                        try {
+                                            json = angular.fromJson($scope.detailsData[0][i].ACONTTI_PARAM_STR);
+                                        } catch (e) {
+                                        }
+                                        for (var f in removeField) {
+                                            if (removeField[f]) {
+                                                delete json[removeField[f]];
+                                            }
+                                        }
+                                        var result = angular.toJson(json, false);
+                                        $scope.detailsData[0][i].ACONTTI_PARAM_STR = result == "{}" ? "" : result;
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                }
+            }]);//end of controller
+    </script>
+}

@@ -1,0 +1,193 @@
+﻿<!--
+  程式名稱: LineNotify綁定
+  系統代號: sys
+  作    者: 張哲瑋
+  異動記錄:
+  Date        PG         Memo
+  ---------   ---------  -------------------------
+-->
+@{
+    ViewBag.Title = "LineNotify";
+    Layout = "~/Views/Shared/_TLayout.cshtml";
+    ViewBag.btnBatchOKName = "變更";
+}
+
+<h2>SYSPAS030</h2>
+
+<!-- 查詢的Search Panel panelSearch ------------------------------------------>
+@section panelMaster {
+    <form name="searchForm" class="form-horizontal" role="form" AutoComplete="Off">
+        <div class="row form-group">
+            <div class="col-md-4 control-title">
+                <label for="txtPASS_NO" class="control-label required-label">帳號</label>
+            </div>
+            <div class="col-md-4">
+                <input name="txtPASS_NO" type="text" class="form-control" ng-model="searchData.PASS_NO" ng-required="true" ng-disabled=" true">
+            </div>
+        </div>
+        <div class="row form-group">
+            <div class="col-md-4 control-title">
+                <label for="txtPASS_NA" class="control-label">使用者名稱</label>
+            </div>
+            <div class="col-md-4">
+                <input name="txtPASS_NA" type="text" class="form-control" ng-model="searchData.PASS_NA" ng-disabled=" true">
+            </div>
+        </div>
+        <div class="row form-group">
+            <div class="col-md-4 control-title">
+                <label for="txtLINE_NOTIFY_TOKEN" class="control-label">Line_Token_ID</label>
+            </div>
+            <div class="col-md-4">
+                <input id="LineToken" name="txtLINE_NOTIFY_TOKEN" type="text" class="form-control" ng-model="searchData.LINE_NOTIFY_TOKEN" ng-disabled=" true">
+                <button class="btn btn-main w-10" type="button" ng-click="auth()" ng-if="searchData.LINE_NOTIFY_TOKEN == null">綁定到Line Notify</button>
+                <button class="btn btn-main w-10" type="button" ng-click="revoke()" ng-if="searchData.LINE_NOTIFY_TOKEN != null">解除連動到Line Notify</button>
+                <button class="btn btn-main w-10" id="exit" type="button" ng-click="exit()" ng-hide="1==1">離開</button>
+            </div>
+        </div>
+
+    </form>
+}
+
+
+    @section Scripts {
+    <script type="text/javascript">
+        var myApp = angular.module('myApp', ['ngGrid', 'ksijs']);
+        //controller
+        myApp.controller('MCtrl', ['$scope', '$window', 'ksiEnum', 'ksiLib',
+            function($scope, $window, Enum, myLib) {
+                //程式代碼
+                $scope.progNo = 'SYSPAS030';
+                //--初始化initializing ----取得程式初始設定，放入Master物件(傳入參數)//Resource.action([parameters], [success], [error])
+                myLib.init($scope, myLib);
+
+                $scope.$on("inited", function(e, a_arg) {
+                    $("#btnBatchOK").hide();
+                    $scope.PASS_WD = $scope.searchData.PASS_WD;
+                })
+
+                //--開始執行批次處理 batchOKing ----------------------------------------
+                $scope.$on("batchOKing", function(e, a_arg) {
+
+                    if ($scope.searchData.NEWPASS_WD.length < 8) {
+                        a_arg.cancel = true;
+                        a_arg.message = "密碼長度必須大於8";
+                        setFocusByName('txtPASS_WD');
+                        return;
+                    }
+                    if ($scope.searchData.NEWPASS_WD != $scope.NEWPASS_WD_CHECK) {
+                        a_arg.cancel = true;
+                        a_arg.message = "新密碼兩次輸入不一樣！";
+                        setFocusByName('txtNEWPASS_WD_CHECK');
+                        return;
+                    }
+                    if ($scope.searchData.NEWPASS_WD == $scope.OLDPASS_WD && $scope.searchData.NEWPASS_WD == $scope.NEWPASS_WD_CHECK) {
+                        a_arg.cancel = true;
+                        a_arg.message = "[新密碼]與[原密碼]不可相同！";
+                        setFocusByName('txtNEWPASS_WD');
+                        return;
+                    }
+                    if (!a_arg.cancel) {
+                        var l_delta = newDeltaQuOther();
+                        l_delta.name = "SYSPASMI";     //指定那一個查詢
+                        l_delta.oldRow.PASS_NO = $scope.searchData.PASS_NO; //參數值
+                        l_delta.oldRow.NEWPASS_WD = $scope.searchData.NEWPASS_WD; //參數值
+                        l_delta.oldRow.OLDPASS_WD = $scope.OLDPASS_WD; //參數值
+                        $scope.doQuUpdate(l_delta).then(function(a_result) {
+                            $scope.OLDPASS_WD = "";
+                            $scope.searchData.NEWPASS_WD = "";
+                            $scope.NEWPASS_WD_CHECK = "";
+                            // success
+                            swal('密碼已修改！ <br/>請重新登入', '', 'success').then(function() {
+                                location.href = '/Home/Logout';
+                            }, function() { });
+                            // setTimeout("history.go(0)",2000);
+                        });
+                    }
+                    a_arg.cancel = true;
+
+                })
+
+                $scope.auth = function() {
+                    if ($scope.searchData.LINE_NOTIFY_TOKEN == null || $scope.searchData.LINE_NOTIFY_TOKEN == '') {
+                        let LineNotifyUrl = "@Url.Action("GetLineNotifyLoginUrl", "SYSPAS030",new { Area = "SYS" })";
+                        //$scope.loading = true;
+                        $.ajax({
+                            url: LineNotifyUrl,
+                            method: "get",
+                            success: function(url) {
+                                window.open(url, "_blank", "width=800px,height=600px");
+                            }, error: function(xhr) {
+                                console.log(xhr);
+                            }
+                        });
+                    } else {
+                        swal({
+                            position: 'top',
+                            type: 'error',
+                            title: '已有Line連動資料',
+                            showConfirmButton: false,
+                            timer: 3000
+                        })
+                    }
+                };
+
+                $scope.revoke = function() {
+                    if ($scope.searchData.LINE_NOTIFY_TOKEN != null && $scope.searchData.LINE_NOTIFY_TOKEN != '') {
+                        var obj = new Object;
+
+                        var l_delta = newDeltaQuOther();
+                        l_delta.name = "lineTokenRevoke";     //指定那一個查詢
+
+                        $scope.loading = true;
+
+                        $scope.doQuOther(l_delta).then(function(a_result) {
+                            if (a_result.Result == "true") {
+                                swal({
+                                    position: 'top',
+                                    type: 'success',
+                                    title: 'Line解除綁定成功！',
+                                    showConfirmButton: false,
+                                    heightAuto: false,
+                                    timer: 1000
+                                });
+                                $scope.loading = false;
+                                $scope.searchData.LINE_NOTIFY_TOKEN = null;
+
+                            } else {
+                                $scope.loading = false;
+                                $scope.error = 'Line解除綁定失敗';
+                                swal($scope.error, '', 'warning').catch(swal.noop);
+                            }
+                        });
+
+                    } else {
+                        swal({
+                            position: 'top',
+                            type: 'error',
+                            title: '尚無Line連動資料',
+                            showConfirmButton: false,
+                            timer: 3000
+                        })
+                    }
+                };
+
+                $scope.exit = function() {
+                    $scope.searchData.LINE_NOTIFY_TOKEN = $("#LineToken").val();
+                    swal({
+                        position: 'top',
+                        type: 'success',
+                        title: 'Line綁定成功！',
+                        showConfirmButton: false,
+                        heightAuto: false,
+                        timer: 3000
+                    });
+
+                    debugger;
+
+                }
+
+            }]);//end of controller
+    </script>
+}
+
+

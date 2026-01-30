@@ -1,0 +1,282 @@
+﻿@*註冊頁*@
+
+@{
+    Layout = "~/Areas/HOMEWEB/Views/Shared/_HomeLayout.cshtml";
+}
+
+@section AddToHead{
+    <link href="~/css/YUMEI/register.css" rel="stylesheet">
+}
+
+
+<div class="container">
+    <form class="mt-5 mx-auto {{className}}" method="post">
+        <h2 class="fw-500">歡迎註冊</h2>
+        <div class="my-3">
+            <label for="companyName" class="form-label">餐廳名稱</label>
+            <input type="text" class="form-control" id="companyName" placeholder="餐廳名稱" ng-model="editRow.Name"  ng-required="isRequired" pattern="^.{1,20}$">
+        </div>
+        <div class="mb-3">
+            <label for="uniformNumber" class="form-label">帳號(8碼數字，建議使用統一編號)</label>
+            <input type="text" class="form-control" id="uniformNumber" placeholder="帳號" ng-model="editRow.Number"  ng-required="isRequired" pattern="^\d{8}$"  maxlength="8">
+        </div>
+        <div class="mb-3">
+            <label for="companyEmail" class="form-label">Email</label>
+            <input type="email" class="form-control" id="companyEmail" placeholder="請填寫Email，將發叧通郵件" ng-model="editRow.Email"  ng-required="isRequired">
+        </div>
+        <div class="mb-3 position-relative">
+            <label for="password" class="form-label">密碼</label>
+            <input type="password" class="form-control" id="password" placeholder="請設定6-15位英數字混和密碼" ng-model="editRow.Password"  ng-required="isRequired" pattern="(?=.*\d)(?=.*[a-zA-z]).{8,15}" oninput="setCustomValidity('');" oninvalid="setCustomValidity('密碼之長度至少8位(含)以上、英、數字混合且至少大小寫英文各一碼！');">
+            <img src="/images/eye_open.png" id="eyes1">
+        </div>
+        <div class="mb-3 position-relative">
+            <label for="passwordCheck" class="form-label">確認密碼</label>
+            <input type="password" class="form-control" id="passwordCheck" placeholder="請再輸入一次密碼" ng-model="editRow.PasswordCheck"  ng-required="isRequired" >
+            <img src="/images/eye_open.png" id="eyes2">
+        </div>
+        <div class="mb-3">
+            <label for="verify" class="form-label">驗證碼</label>
+            <div class="input-group">
+                <input type="text" class="form-control" id="verify" ng-model="editRow.CODE"  ng-required="isRequired">
+                <img id="ValidateCode" class="imgCode" style="width: 90px;" src="@Url.Action("GetValidateCode")">
+            </div>
+            <a class="return" href="" ng-click="changeCode()"><i class="fas fa-undo"></i>重新產生驗證碼</a>
+        </div>
+        <div class="mb-3 form-check">
+            <input type="checkbox" class="form-check-input" id="agree"  ng-model="editRow.Agree" ng-required="isRequired">
+            <label class="form-check-label" for="exampleCheck1">我已閱讀並同意<a href="~/HOMEWEB/Register/privacy" target="_blank">隱私權條款</a> </label>
+        </div>
+
+        <button type="button" class="btn btn-main w-100" ng-click="Register(e)">註冊</button>
+
+    </form>
+    <p class="text-center mt-3">
+        <a type="button" href="~/HOMEWEB/Login/Login">返回登入頁</a>
+    </p>
+
+</div>
+
+
+<script src="~/js/YUMEI/my-login.js"></script>
+
+@section Scripts {
+    <script type="text/javascript">
+        //獲取元素（兩種方式都可以）
+        var password = document.getElementById('password');
+        var imgs = document.getElementById('eyes1');
+        //下面是一個判斷每次點選的效果
+        var flag = 0;
+        imgs.onclick = function () {
+            if (flag == 0) {
+                password.type = 'text';
+                eyes1.src = "/images/eye_close.png";
+                password.classList.add("show_pass");
+                flag = 1;
+            } else {
+                password.type = 'password';
+                eyes1.src = "/images/eye_open.png";
+                password.classList.remove("show_pass");
+                flag = 0;
+            }
+        }
+
+        var passwordCheck = document.getElementById('passwordCheck');
+        var imgsCheck = document.getElementById('eyes2');
+        //下面是一個判斷每次點選的效果
+        var flag = 0;
+        imgsCheck.onclick = function () {
+            if (flag == 0) {
+                passwordCheck.type = 'text';
+                eyes2.src = "/images/eye_close.png";
+                passwordCheck.classList.add("show_pass");
+                flag = 1;
+            } else {
+                passwordCheck.type = 'password';
+                eyes2.src = "/images/eye_open.png";
+                passwordCheck.classList.remove("show_pass");
+                flag = 0;
+            }
+        }
+
+
+        var myApp = angular.module('myApp', ['ngResource']);
+        //資料Web Server 例︰http:/localhost/api/apiMKCCOM01/:action
+        myApp.factory('myServer', ['$resource', function ($resource) {
+            return $resource('/api/:controller/:action', { action: 'Init' }, {
+                'QuOther': { method: 'POST', params: { action: 'QuOther' }, isArray: false }
+            });
+        }]);
+
+        //controller
+        myApp.controller('MCtrl', ['$scope', '$window', 'myServer',
+            function ($scope, $window, myServer) {
+                //程式代碼
+                $scope.progNo = 'RegisterAccount';
+                //--初始化initializing ----取得程式初始設定，放入Master物件(傳入參數)//Resource.action([parameters], [success], [error])
+
+                $scope.progApi =  $scope.progNo;
+                $scope.editRow = new Object();
+                $scope.editRow.Name = '';
+                $scope.editRow.Number = '';
+                $scope.editRow.Email = '';
+                $scope.editRow.Password = '';
+                $scope.editRow.PasswordCheck = '';
+                $scope.editRow.CODE = '';
+                $scope.editRow.Agree = '';
+                $scope.loading = false;
+
+
+                //$(document).ready(function () {
+                //    window.localStorage.timeoutCountdown = null;
+                //    localStorage.clear();
+                //});
+
+                $scope.changeCode = function () {
+                    var src = $("#ValidateCode").attr("src");
+                    console.log('src',src)
+                    src = src.split('?')[0];
+                    $("#ValidateCode").attr("src", src + "?t="+new Date().valueOf());
+                }
+
+
+                $scope.Register = function (e) {
+                    $scope.className = "was-validated";
+                    $scope.isRequired = true;
+
+                    if (isEmpty($scope.editRow.Name)) {
+                        //window.alert("請輸入姓名");
+                        
+                        setFocusByName("Name");
+                        return;
+
+                    }
+                    if (isEmpty($scope.editRow.Number)) {
+                        /*window.alert("請輸入帳號");*/
+                        setFocusByName("Number");
+                        return;
+                    }
+                    if (isEmpty($scope.editRow.Email)) {
+                        //window.alert("請輸入電子信箱");
+                        setFocusByName("Email");
+                        return;
+                    }
+                    if (isEmpty($scope.editRow.Password)) {
+                        //window.alert("請輸入設定密碼");
+                         swal({
+                            title: '請輸入正確密碼',
+                            text: '內含英文字母且8到15位數',
+                            type: 'error',
+                            showConfirmButton: false,
+                        }).then(()=>{
+                            setFocusByName("Password");
+                            return;
+                        })
+                    }
+                    if (isEmpty($scope.editRow.PasswordCheck)) {
+                        //window.alert("請輸入確認密碼");
+                        setFocusByName("PasswordCheck");
+                        return;
+                    }
+                    if ($scope.editRow.Password != $scope.editRow.PasswordCheck) {
+                        swal({
+                            type: 'error',
+                            title: '您輸入的兩個密碼並不相符，請再試一次。！',
+                            showConfirmButton: false,
+                        })
+                        setFocusByName("PasswordCheck");
+                        return;
+                    }
+                    if (isEmpty($scope.editRow.CODE)) {
+                        setFocusByName("CODE");
+                        return;
+                    }
+                    if (isEmpty($scope.editRow.Agree) || $scope.editRow.Agree == 0 ) {
+                        //window.alert("請勾選同意條款");
+                        setFocusByName("Agree");
+                        return;
+                    }
+
+                    var dqo = newDeltaQuOther();
+                    dqo.name = "RegisterAccount";     //指定那一個查詢
+                    dqo.oldRow.Name = $scope.editRow.Name; //參數
+                    dqo.oldRow.Number = $scope.editRow.Number; //參數
+                    dqo.oldRow.Email = $scope.editRow.Email; //參數
+                    dqo.oldRow.Password = $scope.editRow.Password; //參數
+                    dqo.oldRow.CODE = $scope.editRow.CODE; //參數
+                    dqo.oldRow.UserObj = localStorage.getItem('UserObj');
+                    localStorage.removeItem('UserObj');
+                    $scope.loading = true;
+                    //開始從Server刷新下拉資料
+                    myServer.QuOther({ controller: $scope.progApi }, dqo,
+                        //success
+                        function (response) {
+                            if (response.Result == "true") {
+                                //$('#LoginModal').modal('show');
+                                swal({
+                                    position: 'top',
+                                    type: 'success',
+                                    title: '帳號註冊成功！',
+                                    text: '請重繼續填寫帳號基本資料',
+                                    showConfirmButton: true,
+                                    confirmButtonText: '下一頁',
+                                    heightAuto: false,
+                                })
+                                setTimeout(() => { location.href = '/HOMEWEB/Register/basicData'; }, 1000);
+
+                            } else if (response.Result == "account_exists") {
+                                swal({
+                                    position: 'top',
+                                    type: 'warning',
+                                    title: '此帳號已被註冊！',
+                                    showConfirmButton: false,
+                                    timer: 3000
+                                })
+                                $scope.loading = false;
+                            }
+                            else if (response.Result == "mail_exists") {
+                                swal({
+                                    position: 'top',
+                                    type: 'warning',
+                                    title: '此信箱已經註冊過！',
+                                    showConfirmButton: false,
+                                    timer: 3000
+                                })
+                                $scope.loading = false;
+                            }
+                            else if (response.Result == "ValidError") {
+                                swal({
+                                    position: 'top',
+                                    type: 'error',
+                                    title: '驗證碼錯誤！',
+                                    showConfirmButton: false,
+                                    timer: 3000
+                                })
+                                $scope.loading = false;
+                            }
+                            else {
+                                swal({
+                                    position: 'top',
+                                    type: 'error',
+                                    title: '註冊失敗！',
+                                    showConfirmButton: false,
+                                    timer: 3000
+                                })
+                                $scope.loading = false;
+                            }
+                        },
+                        //error
+                        function (a_err) {
+                            swal({
+                                position: 'top',
+                                type: 'error',
+                                title: '註冊失敗2！',
+                                showConfirmButton: false,
+                                timer: 3000
+                            })
+                            $scope.loading = false;
+                        });
+                }
+            }]);
+    </script>
+
+}

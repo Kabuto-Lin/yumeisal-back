@@ -1,0 +1,228 @@
+﻿@using yumeisal.App_Libs;
+@using publicLangString = yumeisal.Resources.PublicLangString;
+@using langString = yumeisal.Resources.Views.Shared.Layout;
+@using System.Text.RegularExpressions
+@using System.Globalization
+
+@{
+    ViewBag.Title = "資料歷程記錄查詢";
+    Layout = "";
+    var culture = Context.Request.Path.Value.Split('/')[1];
+    var hasCultureFromUrl = Regex.IsMatch(culture, @"^[A-Za-z]{2}-[A-Za-z]{2}$");
+    culture = hasCultureFromUrl ? culture : CultureInfo.CurrentCulture.Name;
+}
+
+<!DOCTYPE html>
+<html ng-app="myApp" class="layout-Q-html" style="min-width:848px;">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>@publicLangString.系統名稱</title>
+    <link href="~/build/css/webCss.css" rel="stylesheet" asp-append-version="true" />
+    <link href="~/lib/fontawesome/6.0.0/css/all.min.css" rel="stylesheet" />
+    <script src="~/build/js/modernizr.js" asp-append-version="true"></script>
+
+    <!--[if IE]><!-->
+    <script src="~/build/js/forIE.js"></script>
+    <!--<![endif]-->
+</head>
+<body ng-controller="MCtrl">
+    @*--最外層container----*@
+    <div class="container body-content" ng-cloak>
+
+        @*--程式Title----*@
+        <div class="row text-center">
+            <h3 id="appTitle">
+                <i class="fa-solid fa-gear"></i>
+                @if ((@ViewBag.Title_Auto != null) && (@ViewBag.Title_Auto != ""))
+                {@ViewBag.Title_Auto}
+            else
+            {@ViewBag.Title}
+            </h3>
+        </div>
+
+        <!-- 程式內頁 GridMaster及Edit Panel ------------------------------------------>
+        <div id="appRoot" class="row">
+            <form name="searchForm" class="form-horizontal" role="form">
+                <div class="row form-group">
+                    <label for="stxtTABLE_NAME" class="col-md-4 control-label required-label">資料表</label>
+                    <div class="col-md-4">
+                        <select id="stxtTABLE_NAME" class="form-control" ng-model="searchData.TABLE_NAME" ng-options="m.KEY as m.KEY for m in opData.TABLE_NAME" ng-required="true" ng-change="ON_TABLE_NAME_CHANGE()">
+                            <option ng-if=""></option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row form-group">
+                    <label for="stxtLOG_TABLE_NAME" class="col-md-4 control-label required-label">資料歷程資料表</label>
+                    <div class="col-md-4">
+                        <select id="stxtLOG_TABLE_NAME" class="form-control" ng-model="searchData.LOG_TABLE_NAME" ng-options="m.KEY as m.KEY for m in opData.LOG_TABLE_NAME" ng-required="true">
+                            <option ng-if=""></option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row form-group">
+                    <div class="offset-md-4 col-md-4">
+                        <label class="checkbox-inline">
+                            <input type="checkbox" ng-model="searchData.IS_INSERT" />新增
+                        </label>
+                        <label class="checkbox-inline">
+                            <input type="checkbox" ng-model="searchData.IS_UPDATE" />修改
+                        </label>
+                        <label class="checkbox-inline">
+                            <input type="checkbox" ng-model="searchData.IS_DELETE" />刪除
+                        </label>
+                    </div>
+                </div>
+                <div class="row form-group">
+                    <label class="col-md-4 control-label">資料紀錄時間起</label>
+                    <div class="col-md-4">
+                        <input name="stxtLOG_DATE_B" id="stxtLOG_DATE_B" type="text" class="form-control datepicker" ng-model="searchData.LOG_DATE_B" only-date>
+                    </div>
+                </div>
+                <div class="row form-group">
+                    <label class="col-md-4 control-label">資料紀錄時間訖</label>
+                    <div class="col-md-4">
+                        <input name="stxtLOG_DATE_E" id="stxtLOG_DATE_E" type="text" class="form-control datepicker" ng-model="searchData.LOG_DATE_E" only-date>
+                    </div>
+                </div>
+                <div class="text-center">
+                    <button type="button" class="btn btn-secondary" ng-click="ON_SEARCH_CLICK()"><i class="fa-solid fa-magnifying-glass"></i>@langString.查詢</button>
+                </div>
+            </form>
+        </div>
+        <div id="appRoot" class="row">
+            <!-- GridMaster及Edit Panel ------------------------------------------>
+            <!-- 主檔的Grid gridMaster ------------------------------------------>
+            <div id="panelGridMaster">
+                <div class="gridMasterStyle" ng-grid="gridMaster" style="height:450px; text-align:center;">
+                </div>
+                <div class="loading" ng-show="loading"></div>
+                <div class="loading-image" ng-show="loading"></div>
+            </div>
+        </div>
+
+
+
+
+        <!-- javascript ------------------------------------------>
+        <script src="~/build/js/spin.js"></script>
+        <script src="~/build/js/jquery.js"></script>
+        <script src="~/build/js/bootstrap.js"></script>
+        <script src="~/build/js/angular.js"></script>
+        <script src="~/lib/lang/zh-tw.js" asp-append-version="true"></script>
+        <script src="~/lib/ksijs//ksijs-localized.js" asp-append-version="true"></script>
+        <script src="~/build/js/mylibs.js" asp-append-version="true"></script>
+
+        <script type="text/javascript">
+            var myApp = angular.module('myApp', ['ngGrid', 'ksijs']);
+            //controller
+            myApp.controller('MCtrl', ['$scope', '$window', '$document', '$http', 'ksiEnum', 'ksiLib', '$compile', '$filter',
+                function ($scope, $window, $document, $http, Enum, myLib, $compile, $filter) {
+                    //程式代碼
+                    $scope.progNo = 'SYSLOG020';
+                    //--初始化initializing ----取得程式初始設定，放入Master物件(傳入參數)//Resource.action([parameters], [success], [error])
+                    myLib.init($scope, myLib);
+
+                    //定義Grid欄位內容(放在後面init)
+                    //$scope.gridMaster.columnDefs = [];
+
+                    $scope.searchData = {
+                        'IS_INSERT': true,
+                        'IS_UPDATE': true,
+                        'IS_DELETE': true
+                    };
+                    //$scope.opData = {};
+                    $scope.gridData = [];
+                    $scope.columnDefine = [];
+
+                    $scope.pagingOptions = {
+                        pageSizes: ['30', '50', '100', '150', '300'],
+                        pageSize: '150',
+                        currentPage: 1
+                    };
+                    $scope.gridMaster = {
+                        data: 'gridData',
+                        // plugins: [ngGridDoubleClick, new ngGridCsvExportPlugin($scope.csvOpts)],
+                        //plugins: [ngGridDoubleClick, new ngGridCsvExportPlugin($scope.csvOpts, $http, $window, $compile, $filter)],
+                        multiSelect: false,
+                        enableColumnResize: true,
+                        enableCellSelection: true,
+                        enableHighlighting: true,
+                        // showFilter: true,
+                        // showColumnMenu: true,
+                        columnDefs: 'columnDefine',
+                        enablePaging: true,
+                        showFooter: true,
+                        //enablePinning: true,
+                        totalServerItems: 'totalServerItems',
+                        pagingOptions: $scope.pagingOptions,
+                        //useExternalSorting: true,//server site sorting
+                        i18n: ksijsLocalized.public.language.toLowerCase(),
+                        footerRowHeight: 40,
+                        menuTemplate: getMenuTemplate(),
+                        checkboxHeaderTemplate: getCheckboxHeaderTemplate(),
+                        checkboxCellTemplate: getCheckboxCellTemplate(),
+                    };
+
+                    $document.ready(function () {
+                        datepickerIni();
+
+                        //$http.post('/api/apiSYSLOG020/GetTableList').then(function (response) {
+                        //    $scope.opData.TABLE_NAME = response.data;
+                        //}).catch(function (response) {
+                        //    swal('取得資料表清單時發生錯誤', response.data.ExceptionMessage, 'error');
+                        //});
+                    });
+
+                    $scope.ON_TABLE_NAME_CHANGE = function () {
+                        //$http.post('/api/apiSYSLOG020/GetLogTableList', { 'TABLE_NAME': $scope.searchData.TABLE_NAME }).then(function (response) {
+                        //    $scope.opData.LOG_TABLE_NAME = response.data;
+                        //}).catch(function (response) {
+                        //    swal('取得資料歷程資料表清單時發生錯誤', response.data.ExceptionMessage, 'error');
+                        //});
+                        var l_delta = newDeltaQuOther();
+                        l_delta.name = "GET_LOG_TABLE";     //指定那一個查詢
+                        l_delta.oldRow.TABLE_NAME = $scope.searchData.TABLE_NAME; //查詢參數GOO_NO的值
+                        $scope.doQuOther(l_delta).then(function (a_result) {
+                            if (a_result != null) {
+                                $scope.opData.LOG_TABLE_NAME = a_result.LOG_TABLE_NAME;
+                            }
+                        });
+                    }
+
+                    $scope.ON_SEARCH_CLICK = function () {
+                        var l_Form = $('form[name=searchForm]');
+                        //請輸入必填欄位！
+                        if (l_Form.hasClass('ng-invalid-required') && l_Form.hasClass('ng-invalid-required')) {
+                            var msg = ksijsLocalized.angular.requiredFieldMsg;/*請輸入紅色必填欄位！*/
+                            swal(msg, '', 'warning').then(function () {
+                                var l_requiredObj = $scope.searchForm.$error.required[0].$name;
+                                setTimeout(function () { setFocusByName(l_requiredObj); }, 10);
+                            }, function () { });
+                            return;
+                        }
+
+                        $scope.loading = true;
+
+                        $http.post('/api/apiSYSLOG020/GetLogData', $scope.searchData).then(function (response) {
+                            $scope.loading = false;
+
+                            $scope.columnDefine = response.data.columnDefine;
+                            $scope.gridData = response.data.data;
+                        }).catch(function (response) {
+                            $scope.loading = false;
+
+                            swal('取得資料歷程時發生錯誤', response.data.ExceptionMessage, 'error');
+                        });
+                    }
+                }]);//end of controller
+        </script>
+
+        <!-- end javascript ------------------------------------------>
+
+</body>
+
+</html>

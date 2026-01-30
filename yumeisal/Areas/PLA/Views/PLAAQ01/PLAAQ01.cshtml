@@ -1,0 +1,473 @@
+﻿<!--
+  程式名稱: 營業額比較圖(報表)
+  系統代號: PLAAQ01
+  作    者: 陳慧倫
+  日    期: 2023/05/08
+  異動記錄:
+  Date        PG         Memo
+  ---------   ---------  -------------------------
+
+  -->
+@{
+    ViewBag.Title = "營業額比較圖(報表)";
+    Layout = "~/Views/Shared/_MLayout.cshtml";
+
+    <h2>營業額比較圖(報表)</h2>
+
+
+    <!-- 按鈕 Panel panelMaster   <div class="col-md-4">
+    <input name="searchYEAR" id="searchYEAR" type="search" class="form-control" ng-model="searchData.YEAR" ng-change="showData('searchYEAR')" ng-disabled="searchData.DATEBEGIN !='' || searchData.DATEEND !='' || searchData.MONTHBEGIN !='' || searchData.MONTHEND !=''" maxlength="4" />
+    </div>------------------------------------------>
+    @section RightNavBtn{
+        <div class="row form-group">
+            <div class="col-md-2 control-title">
+                <label for="searchYEAR" class="control-label">
+                    年分
+                </label>
+            </div>
+            <div class="col-md-4">
+                <select class="form-control" ng-model="searchData.YEAR" ng-options="L1.KEY as L1.DESC for L1 in opData.YEAR_LIST" ng-change="showData('searchYEAR')" ng-disabled="searchData.DATEBEGIN !='' || searchData.DATEEND !='' || searchData.MONTHBEGIN !='' || searchData.MONTHEND !=''" ng-required="(searchData.DATEBEGIN =='' && searchData.DATEEND =='')  &&  (searchData.MONTHBEGIN ==''  &&  searchData.MONTHEND !='')">
+                </select>
+            </div>
+
+
+        </div>
+        <div class="row form-group">
+            <div class="col-md-2 control-title">
+                <label for="searchMONTH" class="control-label">
+                    月份
+                </label>
+            </div>
+            <div class="col-md-6 d-flex align-items-center position-relative">
+                @*<div style="background-color:red;left:4.5rem;" class="position-absolute ">123</div>*@
+                <input name="searchMONTH" id="searchMONTH_B" type="month" class="form-control " ng-model="searchData.MONTH_B" ng-change="showData('searchMONTH_B')" ng-disabled="(searchData.YEAR !=''&&searchData.YEAR !=undefined )|| searchData.DATEBEGIN !='' || searchData.DATEEND !=''" ng-required="searchData.MONTHEND!=''" />~
+                <input name="searchMONTH" id="searchMONTH_E" type="month" class="form-control " ng-model="searchData.MONTH_E" ng-change="showData('searchMONTH_E')" ng-disabled="(searchData.YEAR !=''&&searchData.YEAR !=undefined )|| searchData.DATEBEGIN !='' || searchData.DATEEND !=''" ng-required="searchData.MONTHBEGIN!=''">
+            </div>
+
+        </div>
+        <div class="row form-group">
+            <div class="col-md-2 control-title">
+                <label for="searchDATE" class="control-label">
+                    日期
+                </label>
+            </div>
+            <div class="col-md-6 d-flex align-items-center">
+                <input name="searchDATE" id="searchDATE_B" type="date" class="form-control " ng-model="searchData.DATE_B" ng-change="showData('searchDATE_B')" ng-disabled="searchData.YEAR !='' || searchData.MONTHBEGIN !='' || searchData.MONTHEND !=''" ng-required="searchData.DATEEND!=''">~
+                <input name="searchDATE" id="searchDATE_E" type="date" class="form-control " ng-model="searchData.DATE_E" ng-change="showData('searchDATE_E')" ng-disabled="searchData.YEAR !='' || searchData.MONTHBEGIN !='' || searchData.MONTHEND !=''" ng-required="searchData.DATEBEGIN!=''">
+            </div>
+        </div>
+        <div class="row form-group">
+            <div class="col-md-2 control-title">
+                <label for="searchSHOP" class="control-label">
+                    店家
+                </label>
+            </div>
+            <div class="col-md-4">
+                <ui-select ng-model="searchData.SHOP_ID" theme="bootstrap" style=" width:200px" ng-change="showData()" ng-disabled="searchData.SHOP_CLASS !=''">
+                    <ui-select-match placeholder="">{{$select.selected.SHOP_NAME}}</ui-select-match>
+                    <ui-select-choices repeat="L1.KEY as L1  in opData.SHOP_LIST | propsFilter: {KEY: $select.search, SHOP_NAME: $select.search}">
+                        <div ng-bind-html="L1.SHOP_NAME | highlight: $select.search"></div>
+                    </ui-select-choices>
+                </ui-select>
+            </div>
+
+        </div>
+        <div class="row form-group">
+            <div class="col-md-2 control-title">
+                <label for="searchSHOP_CLASS" class="control-label">
+                    店家分類
+                </label>
+            </div>
+            <div class="col-md-4">
+                <select class="form-control" ng-model="searchData.SHOP_CLASS" ng-options="L2.KEY as L2.DESC for L2 in opData.SHOP_CLASS_LIST" ng-change="showData()" ng-disabled="searchData.SHOP_ID !=''">
+
+                </select>
+            </div>
+        </div>
+
+        <div class="btn-section col-md-2 col-sm-4 col-xs-4" ng-show="!isBtnShow('byself')">
+            <button type="button" id="btnNotice" class="btn btn-main col-sm-2" ng-click="ShowProductChart()"><span>1、產生圖表</span></button>
+        </div>
+        <div class="btn-section col-md-3 col-sm-4 col-xs-4" ng-show="!isBtnShow('byself')">
+
+            <button type="button" id="btnExport" class="btn btn-main" ng-click="PostExcel()">
+                <i class="fa-solid fa-upload"></i><span class="d-none d-md-inline">匯出營業額資料</span>
+            </button>
+        </div>
+
+
+        <div>
+
+
+            <div id="container_ProdcutSell"></div>
+            <div id="container1"></div>
+            <div id="container2"></div>
+
+        </div>
+    }
+
+    <!-- 查詢的Search Panel panelSearch ------------------------------------------>
+    @section panelSearch {
+        <form name="searchForm" class="form-horizontal" role="form">
+            <div class="form-group row">
+                <label for="txtPRODUCT_GROUP_NAME" class="col-md-4 control-label">商品群組名稱</label>
+                <div class="col-md-4">
+                    <input name="txtPRODUCT_GROUP_NAME" id="txtPRODUCT_GROUP_NAME" type="text" class="form-control" ng-model="searchData.PRODUCT_GROUP_NAME" max-length="30" />
+                </div>
+            </div>
+        </form>
+
+    }
+
+    <!-- 主檔的Edit Panel panelMaster ------------------------------------------>
+    @section panelMaster {
+        <form name="masterForm" class="form-horizontal" role="form">
+        </form>
+    }
+
+    @section Scripts {
+        <script src="~/js/highcharts/highcharts.js"></script>
+        <script src="~/js/highcharts/modules/exporting.js"></script>
+
+        <script type="text/javascript">
+            var myApp = angular.module('myApp', ['ngSanitize', 'ui.select', 'ngGrid', 'ksijs']);
+            //controller
+            myApp.controller('MCtrl', ['$scope', '$window', 'ksiEnum', 'ksiLib', '$filter', '$http',
+                function ($scope, $window, Enum, myLib, $filter, $http) {
+
+                    $scope.progNo = 'PLAAQ01';/*程式代碼*/
+                    //--初始化initializing ----取得程式初始設定，放入Master物件(傳入參數)//Resource.action([parameters], [success], [error])
+                    myLib.init($scope, myLib);
+                    //--定義Grid欄位內容(放在後面init)--
+                    $scope.gridMaster.columnDefs = [];
+                    /*純文字*/
+                    $scope.gridMaster.columnDefs.push({ field: 'PRODUCT_GROUP_NO', displayName: '通路群組編號', width: '150px', pinnable: false, });
+                    $scope.gridMaster.columnDefs.push({ field: 'PRODUCT_GROUP_NAME', displayName: '通路群組名稱', width: '200px', pinnable: false, });
+                    $scope.gridMaster.columnDefs.push({ field: 'IS_PRESET_NA', displayName: '是否預設通路群組', width: '150px', pinnable: false, });
+                    $scope.gridMaster.columnDefs.push({ field: 'IS_ON_NA', displayName: '是否啟用', width: '80px', pinnable: false, });
+
+                    //--以下為Detail init---------------------
+                    //新增明細1
+                    var l_gridDetail = $scope.addDetail(true, false, true);/*(checkbox/複製/刪除)*/
+                    //定義明細Grid欄位內容(放在後面init)
+                    l_gridDetail.columnDefs.push({ field: 'PRODUCT_NO', displayName: '商品編號', width: '120px', pinnable: false }); //釘選：pinnable
+                    l_gridDetail.columnDefs.push({ field: 'PRODUCT_TYPE_NAME', displayName: '商品分類', width: '200px', pinnable: false }); //釘選：pinnable
+                    l_gridDetail.columnDefs.push({ field: 'PRODUCT_NAME', displayName: '商品名稱', width: '250px', pinnable: false }); //釘選：pinnable
+                    l_gridDetail.columnDefs.push({ field: 'SPEC', displayName: '規格', width: '100px', pinnable: false }); //釘選：pinnable
+
+                    //--初始後事件 inited----------------------------
+                    $scope.$on('inited', function (e, a_arg) {
+                        $("#panelGridMaster").hide();
+                        $scope.searchData.YEAR = $scope.opData.YEAR_LIST[1]["KEY"];
+                        $scope.searchData.MONTHBEGIN = '';
+                        $scope.searchData.MONTHEND = '';
+                        $scope.searchData.DATEBEGIN = '';
+                        $scope.searchData.DATEEND = '';
+                        $scope.searchData.SHOP_ID = '';
+                        $scope.searchData.SHOP_CLASS = '';
+                    });
+
+
+                    //--查詢前事件 searching ----------------------------------------
+                    $scope.$on("searching", function (e, a_arg) {
+
+                    });
+                    //--查詢後事件 searched ----------------------------------------
+                    $scope.$on("searched", function (e, a_arg) {
+
+                    });
+
+                    //--新增後事件----------------------------------------
+                    $scope.$on('inserted', function (e, a_arg) {
+                        //設定欄位預設值
+                      
+                    });
+
+
+
+                    //--存檔前事件----------------------------------------
+                    $scope.$on('posting', function (e, a_arg) {
+
+
+                        a_arg.message = '';
+                        a_arg.async = true;
+                        swal({
+                            title: "確定儲存資料？",
+                            text: "",
+                            type: "question",
+                            showCancelButton: true,
+                            confirmButtonText: '確定',
+                            cancelButtonText: "取消"
+                        }).then(function () {
+                            a_arg.defer.resolve();
+                        })
+
+                    });
+
+                    //--存檔後事件----------------------------------------
+                    $scope.$on('posted', function (e, a_arg) {
+
+                    });
+
+
+
+                    $scope.showData = (type) => {
+                        const date = document.getElementById(type);
+                        //console.log(date.value);
+                        //console.log($scope.searchData.YEAR);
+                        //console.log('data', typeof date.value)
+                        //console.log('search', $scope.searchData)
+                        if (true) {
+                          
+                            if (type == 'searchYEAR') {
+                                $scope.searchData.YEAR = $scope.searchData.YEAR;
+                            } else if (type == 'searchMONTH_B') {
+                                $scope.searchData.MONTHBEGIN = date.value
+                            } else if (type == 'searchMONTH_E') {
+                                $scope.searchData.MONTHEND = date.value
+                            } else if (type == 'searchDATE_B') {
+                                console.log('dateValue', date.value)
+                                $scope.searchData.DATEBEGIN = date.value
+                            } else if (type == 'searchDATE_E') {
+                                $scope.searchData.DATEEND = date.value
+                            }
+                            setTimeout(() => {
+                                $scope.change = true
+                            }, 300)
+                        }
+                    }
+
+
+                    $scope.ShowProductChart = function () {
+
+                        if (($scope.searchData.MONTH_E != "" && $scope.searchData.MONTH_B != "") && ($scope.searchData.MONTH_E < $scope.searchData.MONTH_B)) {
+                            swal("查詢條件月份起不能大於迄!", '', 'info').catch(swal.noop);
+                        }
+                        else if (($scope.searchData.DATE_E!=""&&$scope.searchData.DATE_B!="") && ($scope.searchData.DATE_E < $scope.searchData.DATE_B)) {
+                            swal("查詢條件日期起不能大於迄!", '', 'info').catch(swal.noop);
+
+                        }
+                        else if (($scope.searchData.DATEEND != "" && $scope.searchData.DATEBEGIN == "") || ($scope.searchData.DATEEND == "" && $scope.searchData.DATEBEGIN != "") || ($scope.searchData.MONTHEND != "" && $scope.searchData.MONTHBEGIN == "") || ($scope.searchData.MONTHEND == "" && $scope.searchData.MONTHBEGIN != "")) {
+                            swal("請輸入紅色必填欄位!", '', 'info').catch(swal.noop);
+
+                        }
+                        else if ($scope.searchData.YEAR == "" && $scope.searchData.MONTHBEGIN == "" && $scope.searchData.MONTHEND == "" && $scope.searchData.DATEBEGIN=="" && $scope.searchData.DATEEND=="") {
+                            swal("日期至少須輸入一搜尋條件!", '', 'info').catch(swal.noop);
+
+                        }
+                        else{
+                            var l_delta = newDeltaQuOther();
+                        l_delta.name = "ShowProductChart";
+                        var searchYear = ''
+                        var searchBeginForMonth = ''
+                        var searchEndForMonth = ''
+                        var searchBeginForDate = ''
+                        var searchEndForDate = ''
+                        //判斷時間使用哪個查詢 需要輸入日期條件
+                        if ($scope.searchData.YEAR != '') {
+                            searchYear = $scope.searchData.YEAR
+                        } else if ($scope.searchData.MONTHBEGIN != null || $scope.searchData.MONTHEND != null) {
+                            console.log('MONTHBEGIN', $scope.searchData.MONTHBEGIN)
+
+                            if ($scope.searchData.MONTHBEGIN != null && $scope.searchData.MONTHEND != null) {
+                                searchBeginForMonth = $scope.searchData.MONTHBEGIN
+                                searchEndForMonth = $scope.searchData.MONTHEND
+                            } else if ($scope.searchData.MONTHBEGIN != null) {
+                                searchBeginForMonth = $scope.searchData.MONTHBEGIN
+                            } else if ($scope.searchData.MONTHEND != null) {
+                                searchEndForMonth = $scope.searchData.MONTHEND
+                            }
+                        } else if ($scope.searchData.DATEBEGIN != null || $scope.searchData.DATEEND != null) {
+                            if ($scope.searchData.DATEBEGIN != null && $scope.searchData.DATEEND != null) {
+                                searchBeginForDate = $scope.searchData.DATEBEGIN
+                                searchEndForDate = $scope.searchData.DATEEND
+                            } else if ($scope.searchData.DATEBEGIN != null) {
+                                searchBeginForDate = $scope.searchData.DATEBEGIN
+                            } else if ($scope.searchData.DATEEND != null) {
+                                searchEndForDate = $scope.searchData.DATEEND
+                            }
+                        }
+
+                        l_delta.oldRow.YEAR = searchYear != '' ? searchYear : '';
+                        l_delta.oldRow.MONTH_B = searchBeginForMonth != '' ? searchBeginForMonth : '';
+                        l_delta.oldRow.MONTH_E = searchEndForMonth != '' ? searchEndForMonth : '';
+                        l_delta.oldRow.DATE_B = $scope.searchData.DATEBEGIN != '' ? new Date($scope.searchData.DATEBEGIN).toDateString() : '';
+                        l_delta.oldRow.DATE_E = $scope.searchData.DATEEND != '' ? new Date($scope.searchData.DATEEND).toDateString() : '';
+                        //判斷使用店家或分類查詢
+                        l_delta.oldRow.SHOP_CLASS = $scope.searchData.SHOP_CLASS != null ? $scope.searchData.SHOP_CLASS : '';
+                        l_delta.oldRow.SHOP_ID = $scope.searchData.SHOP_ID != null ? $scope.searchData.SHOP_ID : '';
+                        $scope.doQuOther(l_delta).then(function (a_result) {
+                            console.log('result', a_result)
+                            //$scope.ProductSell = a_result.PRODUCT_SELL;
+                            //$scope.YEAR = a_result.YEAR;
+                            var xList1 = new Array;
+                            var Data1 = new Array;
+                            var Data2 = new Array;
+                            $(a_result.PRODUCT_SELL).each((i, item) => {
+                                xList1.push(item.SHOP_CLASS);
+                                Data1.push(item.TAMT);
+                            })
+                            $(a_result.PRODUCT_SELL_OLD).each((i, item) => {
+
+                                Data2.push(item.TAMT);
+                            })
+                            //圖表
+                            $scope.Histogram('container_ProdcutSell', "營業額比較圖", xList1, Data1, Data2, a_result.YEAR);
+                        },
+                            //error
+                            function (a_err) {
+                                $scope.loading = false;
+
+                                if (a_err.data.Message) {
+                                    $scope.error = '驗證錯誤訊息';
+                                    swal($scope.error, '', 'warning').catch(swal.noop);
+                                } else {
+                                    if (a_err.status == 404) {
+                                        $scope.error = '無法連線訊息';
+                                        swal($scope.error, '', 'warning').catch(swal.noop);
+                                    } else {
+                                        $scope.error = '連線錯誤訊息';
+                                        swal($scope.error, '', 'warning').catch(swal.noop);
+                                    }
+                                }
+                                $scope.loading = false;
+                            });
+
+                        }
+
+
+
+                        
+                    }
+
+                    $scope.Histogram = (id, title, xList, data, Data2, year) => {
+                        console.log(xList)
+                        let hight = xList.length >= 100 ? '3000' : '500';
+                        Highcharts.chart(id, {
+                            chart: {
+                                type: 'bar',
+                                height: hight
+                            },
+                            title: {
+                                text: title
+                            },
+                            xAxis: {
+                                categories: xList,
+                                crosshair: true
+                            },
+                            yAxis: {
+                                min: 0,
+                                title: {
+                                    text: '營業額'
+                                }
+                            },
+                            plotOptions: {
+                                column: {
+                                    borderWidth: 0
+                                }
+                            },
+                            series: [
+                                {
+                                    name: year - 1,
+                                    data: Data2,
+                                    color: '#0000FF'
+                                }, {
+                                    name: year,
+                                    data: data,
+                                    color: '#FF0000'
+                                }]
+                        })
+                    }
+
+
+                    //匯出
+                    $scope.PostExcel = function () {
+
+                        if (($scope.searchData.MONTH_E != "" && $scope.searchData.MONTH_B != "") && ($scope.searchData.MONTH_E < $scope.searchData.MONTH_B)) {
+                            swal("查詢條件月份起不能大於迄!", '', 'info').catch(swal.noop);
+                        }
+                        else if (($scope.searchData.DATE_E != "" && $scope.searchData.DATE_B != "") && ($scope.searchData.DATE_E < $scope.searchData.DATE_B)) {
+                            swal("查詢條件日期起不能大於迄!", '', 'info').catch(swal.noop);
+
+                        }
+                        else if (($scope.searchData.DATEEND != "" && $scope.searchData.DATEBEGIN == "") || ($scope.searchData.DATEEND == "" && $scope.searchData.DATEBEGIN != "") || ($scope.searchData.MONTHEND != "" && $scope.searchData.MONTHBEGIN == "") || ($scope.searchData.MONTHEND == "" && $scope.searchData.MONTHBEGIN != "")) {
+                            swal("請輸入紅色必填欄位!", '', 'info').catch(swal.noop);
+
+                        }
+                        else if ($scope.searchData.YEAR == "" && $scope.searchData.MONTHBEGIN == "" && $scope.searchData.MONTHEND == "" && $scope.searchData.DATEBEGIN == "" && $scope.searchData.DATEEND == "") {
+                            swal("日期至少須輸入一搜尋條件!", '', 'info').catch(swal.noop);
+
+                        }
+                        else{
+
+                            var l_delta = newDeltaQuOther();
+                            l_delta.name = "EXPORTDATA";
+                            var searchYear = ''
+                            var searchBeginForMonth = ''
+                            var searchEndForMonth = ''
+                            var searchBeginForDate = ''
+                            var searchEndForDate = ''
+                            //判斷時間使用哪個查詢 需要輸入日期條件
+                            if ($scope.searchData.YEAR != '') {
+                                searchYear = $scope.searchData.YEAR
+                            } else if ($scope.searchData.MONTHBEGIN != null || $scope.searchData.MONTHEND != null) {
+                                console.log('MONTHBEGIN', $scope.searchData.MONTHBEGIN)
+
+                                if ($scope.searchData.MONTHBEGIN != null && $scope.searchData.MONTHEND != null) {
+                                    searchBeginForMonth = $scope.searchData.MONTHBEGIN
+                                    searchEndForMonth = $scope.searchData.MONTHEND
+                                } else if ($scope.searchData.MONTHBEGIN != null) {
+                                    searchBeginForMonth = $scope.searchData.MONTHBEGIN
+                                } else if ($scope.searchData.MONTHEND != null) {
+                                    searchEndForMonth = $scope.searchData.MONTHEND
+                                }
+                            } else if ($scope.searchData.DATEBEGIN != null || $scope.searchData.DATEEND != null) {
+                                if ($scope.searchData.DATEBEGIN != null && $scope.searchData.DATEEND != null) {
+                                    searchBeginForDate = $scope.searchData.DATEBEGIN
+                                    searchEndForDate = $scope.searchData.DATEEND
+                                } else if ($scope.searchData.DATEBEGIN != null) {
+                                    searchBeginForDate = $scope.searchData.DATEBEGIN
+                                } else if ($scope.searchData.DATEEND != null) {
+                                    searchEndForDate = $scope.searchData.DATEEND
+                                }
+                            }
+                            console.log('searchBegin', searchBeginForDate, 'scope', new Date($scope.searchData.DATEBEGIN).toDateString())
+                            console.log('searchEnd', searchEndForDate, 'scope', $scope.searchData.DATEEND)
+                            l_delta.oldRow.YEAR = searchYear != '' ? searchYear : '';
+                            l_delta.oldRow.MONTH_B = searchBeginForMonth != '' ? searchBeginForMonth : '';
+                            l_delta.oldRow.MONTH_E = searchEndForMonth != '' ? searchEndForMonth : '';
+                            l_delta.oldRow.DATE_B = $scope.searchData.DATEBEGIN != '' ? new Date($scope.searchData.DATEBEGIN).toDateString() : '';
+                            l_delta.oldRow.DATE_E = $scope.searchData.DATEEND != '' ? new Date($scope.searchData.DATEEND).toDateString() : '';
+                            //判斷使用店家或分類查詢
+                            l_delta.oldRow.SHOP_CLASS = $scope.searchData.SHOP_CLASS != null ? $scope.searchData.SHOP_CLASS : '';
+                            l_delta.oldRow.SHOP_ID = $scope.searchData.SHOP_ID != null ? $scope.searchData.SHOP_ID : '';
+
+                            $scope.doQuOther(l_delta).then(function (a_result) {
+                                if (a_result.FALSE == "TRUE") {
+
+                                    swal("匯出EXCEL失敗", a_result.MSG, "error").then(function () {
+                                        //$scope.refreshGridData(0);
+                                        // $scope.goBack(); //回上一頁
+                                        //$scope.doSearch();/*重整頁面*/
+                                    });
+                                } else {
+                                    location.href = '/api/apiSys/getFile?FileName=' + a_result.MSG.value.FileName + "&SaveName=" + a_result.MSG.value.SaveName;
+                                }
+                            });
+
+                        }
+
+
+                       
+
+                    }
+
+
+
+                }]);//end of controller
+        </script>
+    }
+}
+
+
+

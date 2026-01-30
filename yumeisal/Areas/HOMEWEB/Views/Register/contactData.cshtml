@@ -1,0 +1,474 @@
+﻿@*收貨人資料*@
+
+@{
+    Layout = "~/Areas/HOMEWEB/Views/Shared/_HomeLayout.cshtml";
+}
+
+@section AddToHead{
+    <link href="~/css/YUMEI/register.css" rel="stylesheet">
+}
+
+    <header>
+        <div class="col-2">
+            <a href="~/HOMEWEB/Register/basicData" class="d-block pt-3 ps-2">
+                <i class="fas fa-angle-left ps-2"></i>
+            </a>
+        </div>
+        <div class="col-8 py-3">
+            <img class="d-block mx-auto" src="~/images/FREONTEND/logo_header.png" alt="logo">
+        </div>
+        <div class="col-2"></div>
+    </header>
+    <div class="container" style="padding-top:80px;">
+
+        <!-- 進度條 -->
+        <div class="bar">
+            <div class="step">
+                <div class="mx-auto mb-2">1</div>
+                <span>公司資料</span>
+            </div>
+            <div class="progress"></div>
+            <div class="step loading">
+                <div class="mx-auto mb-2">2</div>
+                <span>收貨人資料</span>
+            </div>
+            <div class="progress"></div>
+            <div class="step">
+                <div class="mx-auto mb-2">3</div>
+                <span>服務條款</span>
+            </div>
+        </div>
+        <!-- 進度條 -->
+
+        <div class="card">
+            <form class="mt-5 mb-4 mx-auto  {{className}}">
+                <h1 class="tit">收貨人資料</h1>
+                <div class="my-3">
+                    <input type="button" value="同公司資料" ng-click="CopyCompany()" />
+                </div>
+                <div class="my-3">
+                    <label for="contactName" class="form-label must">收貨人</label>
+                    <input type="text" class="form-control" id="contactName" placeholder="請輸入姓名" ng-model="editRow.SHOP_CONTACT" ng-required="isRequired" maxlength="8">
+                </div>
+                <div class="mb-3">
+                    <label for="contactTele" class="form-label must">收貨電話</label>
+                    <div class="d-flex" id="contactTele">
+                        <input type="text" class="form-control" placeholder="區碼" ng-model="editRow.SHOP_CONTACT_TEL0" maxlength="4" name="SHOP_CONTACT_TEL0">
+                        <div class="my-auto">&nbsp;-&nbsp;</div>
+                        <input type="text" class="form-control" placeholder="電話" ng-model="editRow.SHOP_CONTACT_TEL1" maxlength="15" name="SHOP_CONTACT_TEL1">
+                        <div class="my-auto">&nbsp;#&nbsp;</div>
+                        <input type="text" class="form-control" placeholder="分機" ng-model="editRow.SHOP_CONTACT_TEL3">
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label for="contactPhone" class="form-label must">收貨手機</label>
+                    <input type="text" class="form-control" id="contactPhone" placeholder="請輸入手機號碼" ng-model="editRow.SHOP_PRINCIPAL_TEL" ng-required="isRequired" min="10" maxlength="10">
+                </div>
+                <div class="mb-3">
+                    <label for="contactEmail" class="form-label must">收貨人Email</label>
+                    <input type="email" class="form-control" id="contactEmail" placeholder="發送開通帳號密碼" ng-model="editRow.SHOP_MAIL" ng-required="isRequired">
+                </div>
+
+                <div class="mb-3">
+                    <label for="deliverAddress" class="form-label must">送貨地址</label>
+                    <div class="d-flex mb-2">
+                        <select id="shipCity" class="form-select" ng-model="editRow.SHIP_CITY" ng-required="isRequired" ng-options="m.DESC as m.DESC for m in CITY">
+                            <option  value="">選擇縣市</option>
+                        </select>
+                        <div>&nbsp;&nbsp;</div>
+                        <select id="shipCountry" class="form-select" ng-model="editRow.SHIP_COUNTRY" ng-required="isRequired" ng-options="m.DESC  as m.DESC  for m in COUNTRY  | filter:{CITY_ID:CITY1()}">
+                            <option  value="">選擇區域</option>
+                        </select>
+                    </div>
+                    <input type="text" class="form-control" id="deliverAddress" placeholder="請輸入您的地址" ng-model="editRow.SHIP_ADDR" ng-required="isRequired">
+                </div>
+            </form>
+        </div>
+    </div>
+    <footer>
+        <div class="d-flex justify-content-around mb-4">
+            <a class="btn btn-main" href="~/HOMEWEB/Register/Logout"><p>登出</p> </a>
+            <button class="btn btn-main" ng-click="Submit(e)">下一步</button>
+            @*<button class="btn btn-main" ng-click="Submit2(e)">下一步</button>*@
+            @*<a class="btn btn-main" href="~/HOMEWEB/Register/serviceCheck"> <p>下一步</p></a>*@
+        </div>
+        <p class="text-center">
+            有任何問題請透過以下方式詢問
+            <br>
+            Email：service@yumeifarm.tw
+            <br>
+            LINE&nbsp;ID：@@tdk0118w
+        </p>
+    </footer>
+
+    @section Scripts {
+    <script type="text/javascript">
+
+        var myApp = angular.module('myApp', ['ngResource']);
+        //資料Web Server 例︰http:/localhost/api/apiMKCCOM01/:action
+        myApp.factory('myServer', ['$resource', function($resource) {
+            return $resource('/api/:controller/:action', { action: 'Init' }, {
+                'QuOther': { method: 'POST', params: { action: 'QuOther' }, isArray: false }
+            });
+        }]);
+
+        //controller
+        myApp.controller('MCtrl', ['$scope', '$window', 'myServer',
+            function($scope, $window, myServer) {
+                //程式代碼
+
+                $scope.progNo = 'ContactData_Submit';
+                $scope.progApi = $scope.progNo;
+                $scope.editRow = new Object();
+                $scope.editRow.Name = '@ViewBag.Pass_NO';
+                $scope.editRow.SHOP_CONTACT = '';
+                $scope.editRow.SHOP_CONTACT_TEL0 = '';
+                $scope.editRow.SHOP_CONTACT_TEL1 = '';
+                $scope.editRow.SHOP_CONTACT_TEL2 = '';
+                $scope.editRow.SHOP_CONTACT_TEL3 = '';
+                $scope.editRow.SHOP_MAIL = '';
+                $scope.editRow.SHIP_ADDR = '';
+                $scope.CITY = new Object();
+                $scope.COUNTRY = new Object();
+
+                $scope.loading = false;
+
+                $(function() {
+                    $scope.getSHOPList();
+                    $scope.getADDRList();
+                    //$scope.getData();
+                });
+
+                $scope.CopyCompany = function() {
+                    var l_delta = newDeltaQuOther();
+                    l_delta.name = "getShop";     //指定那一個查詢
+
+                    myServer.QuOther({ controller: 'BasicData_Submit' }, l_delta,
+                        //success
+                        function(a_data) {
+                            $scope.loading = false;
+
+                            var l_OK = a_data.OK;
+                            if (a_data.Result == "true") {
+                                if (a_data.dt1.length > 0) {
+                                    $scope.SHOP = a_data.dt1[0];
+                                    //$scope.editRow.SHOP_CONTACT = $scope.SHOP.SHOP_PRINCIPAL;
+                                    $scope.editRow.SHIP_CITY = $scope.SHOP.SHOP_CITY;
+                                    $scope.editRow.SHIP_COUNTRY = $scope.SHOP.SHOP_COUNTRY;
+                                    $scope.editRow.SHIP_ADDR = $scope.SHOP.SHOP_ADDR;
+                                    if ($scope.SHOP.SHOP_TEL.split('#').length > 0) {
+
+                                        $scope.editRow.SHOP_CONTACT_TEL1 = $scope.SHOP.SHOP_TEL.split('#')[0].split('-')[1];
+                                        $scope.editRow.SHOP_CONTACT_TEL0 = $scope.SHOP.SHOP_TEL.split('-')[0];
+                                        if ($scope.SHOP.SHOP_TEL.split('#').length > 1) {
+                                            $scope.editRow.SHOP_CONTACT_TEL3 = $scope.SHOP.SHOP_TEL.split('#')[1];
+                                        }
+
+                                    }
+                                }
+
+
+                            }
+                        },
+                        //error
+                        function(a_err) {
+                            $scope.loading = false;
+
+                            if (a_err.data.Message) {
+                                $scope.error = '驗證錯誤訊息';
+                                swal($scope.error, '', 'warning').catch(swal.noop);
+                            } else {
+                                if (a_err.status == 404) {
+                                    $scope.error = '無法連線訊息';
+                                    swal($scope.error, '', 'warning').catch(swal.noop);
+                                } else {
+                                    $scope.error = '連線錯誤訊息';
+                                    swal($scope.error, '', 'warning').catch(swal.noop);
+                                }
+                            }
+                            $scope.loading = false;
+                        }
+                    );
+                }
+
+                $scope.getSHOPList = function() {
+                    //debugger;
+                    var l_delta = newDeltaQuOther();
+                    l_delta.name = "getShop";     //指定那一個查詢
+
+                    myServer.QuOther({ controller: 'BasicData_Submit' }, l_delta,
+                        //success
+                        function(a_data) {
+                            $scope.loading = false;
+
+                            var l_OK = a_data.OK;
+                            if (a_data.Result == "true") {
+                                if (a_data.dt1.length > 0) {
+                                    $scope.SHOP = a_data.dt1[0];
+                                    $scope.editRow.SHOP_CONTACT = $scope.SHOP.SHOP_CONTACT;
+                                    $scope.editRow.SHOP_MAIL = $scope.SHOP.SHOP_MAIL;
+                                    $scope.editRow.SHIP_CITY = $scope.SHOP.SHIP_CITY;
+                                    $scope.editRow.SHIP_COUNTRY = $scope.SHOP.SHIP_COUNTRY;
+                                    $scope.editRow.SHIP_ADDR = $scope.SHOP.SHIP_ADDR;
+                                    $scope.editRow.SHOP_NAME = $scope.SHOP.SHOP_NAME;
+                                    $scope.editRow.SHOP_PRINCIPAL_TEL = $scope.SHOP.SHOP_PRINCIPAL_TEL;
+                                    if ($scope.SHOP.SHOP_CONTACT_TEL.split('#').length > 0) {
+
+                                        $scope.editRow.SHOP_CONTACT_TEL1 = $scope.SHOP.SHOP_CONTACT_TEL.split('#')[0].split('-')[1];
+                                        $scope.editRow.SHOP_CONTACT_TEL0 = $scope.SHOP.SHOP_CONTACT_TEL.split('-')[0];
+                                        if ($scope.SHOP.SHOP_CONTACT_TEL.split('#').length > 1) {
+                                            $scope.editRow.SHOP_CONTACT_TEL3 = $scope.SHOP.SHOP_CONTACT_TEL.split('#')[1];
+                                        }
+
+                                    }
+                                }
+
+
+                            }
+                        },
+                        //error
+                        function(a_err) {
+                            $scope.loading = false;
+
+                            if (a_err.data.Message) {
+                                $scope.error = '驗證錯誤訊息';
+                                swal($scope.error, '', 'warning').catch(swal.noop);
+                            } else {
+                                if (a_err.status == 404) {
+                                    $scope.error = '無法連線訊息';
+                                    swal($scope.error, '', 'warning').catch(swal.noop);
+                                } else {
+                                    $scope.error = '連線錯誤訊息';
+                                    swal($scope.error, '', 'warning').catch(swal.noop);
+                                }
+                            }
+                            $scope.loading = false;
+                        }
+                    );
+                }
+
+                //縣市下拉找尋
+                $scope.getADDRList = function() {
+                    var l_delta = newDeltaQuOther();
+                    l_delta.name = "getADDR";     //指定那一個查詢
+
+                    myServer.QuOther({ controller: $scope.progApi }, l_delta,
+                        //success
+                        function(a_data) {
+                            $scope.loading = false;
+
+                            var l_OK = a_data.OK;
+                            if (a_data.Result == "true") {
+                                $scope.CITY = a_data.dt1;
+                                $scope.COUNTRY = a_data.dt2;
+
+                            }
+                        },
+                        //error
+                        function(a_err) {
+                            $scope.loading = false;
+
+                            if (a_err.data.Message) {
+                                $scope.error = '驗證錯誤訊息';
+                                swal($scope.error, '', 'warning').catch(swal.noop);
+                            } else {
+                                if (a_err.status == 404) {
+                                    $scope.error = '無法連線訊息';
+                                    swal($scope.error, '', 'warning').catch(swal.noop);
+                                } else {
+                                    $scope.error = '連線錯誤訊息';
+                                    swal($scope.error, '', 'warning').catch(swal.noop);
+                                }
+                            }
+                            $scope.loading = false;
+                        }
+                    );
+                }
+                //地區連動找尋
+                $scope.CITY1 = function() {
+
+                    var id = "A";
+                    if ($scope.CITY.length > 0) {
+                        //debugger;
+                        id = $scope.CITY.filter(word => word.DESC == $scope.editRow.SHIP_CITY)[0].KEY;
+                    }
+                    return id;
+                }
+
+                $scope.Submit = function(e) {
+                    $scope.className = "was-validated";
+                    $scope.isRequired = true;
+
+                    if (isEmpty($scope.editRow.SHOP_CONTACT)) {
+                        //window.alert("請輸入收貨人姓名");
+                        setFocusByName("contactName");
+                        return;
+
+                    }
+                    //if (isEmpty($scope.editRow.SHOP_CONTACT_TEL0)) {
+                    //    //window.alert("請輸入區碼");
+                    //    setFocusByName("SHOP_CONTACT_TEL0");
+                    //    return;
+                    //}
+                    //if (isEmpty($scope.editRow.SHOP_CONTACT_TEL1)) {
+                    //    //window.alert("請輸入區碼");
+                    //    setFocusByName("SHOP_CONTACT_TEL1");
+                    //    return;
+                    //}
+                    //if (isEmpty($scope.editRow.SHOP_CONTACT_TEL2)) {
+                    //    //window.alert("請輸入電話號碼");
+                    //    setFocusByName("SHIP_TEL2");
+                    //    return;
+                    //}
+                    if (isEmpty($scope.editRow.SHOP_PRINCIPAL_TEL)) {
+                        /*window.alert("請輸入連絡人手機號碼");*/
+                        setFocusByName("contactPhone");
+                        return;
+                    }
+                    if (isEmpty($scope.editRow.SHOP_MAIL)) {
+                        //window.alert("請輸入收貨人Email");
+                        setFocusByName("contactEmail");
+                        return;
+                    }
+                    if (isEmpty($scope.editRow.SHIP_CITY)) {
+                        //window.alert("請選擇縣市");
+                        setFocusByName("shipCity");
+                        return;
+                    }
+                    if (isEmpty($scope.editRow.SHIP_COUNTRY)) {
+                        //window.alert("請選擇地區");
+                        setFocusByName("shipCountry");
+                        return;
+                    }
+                    if (isEmpty($scope.editRow.SHIP_ADDR)) {
+                        //window.alert("請輸入詳細地址");
+                        setFocusByName("deliverAddress");
+
+                        return;
+                    }
+                    var dqo = newDeltaQuOther();
+                    dqo.name = "ContactData_Submit";
+                    dqo.oldRow.SHOP_CONTACT = $scope.editRow.SHOP_CONTACT;
+                    dqo.oldRow.SHOP_CONTACT_TEL = $scope.editRow.SHOP_CONTACT_TEL0 + "-" + $scope.editRow.SHOP_CONTACT_TEL1 + $scope.editRow.SHOP_CONTACT_TEL2 + "#" + $scope.editRow.SHOP_CONTACT_TEL3;
+                    dqo.oldRow.SHOP_PRINCIPAL_TEL = $scope.editRow.SHOP_PRINCIPAL_TEL;
+                    dqo.oldRow.SHOP_MAIL = $scope.editRow.SHOP_MAIL;
+                    dqo.oldRow.SHIP_CITY = $scope.editRow.SHIP_CITY;
+                    dqo.oldRow.SHIP_COUNTRY = $scope.editRow.SHIP_COUNTRY;
+                    dqo.oldRow.SHIP_ADDR = $scope.editRow.SHIP_ADDR;
+
+                    myServer.QuOther({ controller: $scope.progApi }, dqo,
+                        //success
+                        function(response) {
+
+                            if (response.Result == "true") {
+                                //$('#LoginModal').modal('show');
+                                swal({
+                                    position: 'top',
+                                    type: 'success',
+                                    title: '資料儲存成功！',
+                                    text: '請重繼續填寫帳號基本資料',
+                                    timer: 3000
+                                })
+                                setTimeout(() => { location.href = '/HOMEWEB/Register/serviceCheck'; }, 1000);
+                                $scope.loading = false;
+                            }
+                            else {
+                                swal({
+                                    position: 'top',
+                                    type: 'error',
+                                    title: '寫入失敗！',
+                                    showConfirmButton: false,
+                                    timer: 3000
+                                })
+                                $scope.loading = false;
+                            }
+                        },
+                        //error
+                        function(a_err) {
+                            swal({
+                                position: 'top',
+                                type: 'error',
+                                title: '寫入失敗2！',
+                                showConfirmButton: false,
+                                timer: 3000
+                            })
+                            $scope.loading = false;
+                        });
+
+                }
+
+                $scope.Submit2 = function(e) {
+                    $scope.className = "was-validated";
+                    $scope.isRequired = true;
+
+                    if (isEmpty($scope.editRow.SHOP_CONTACT)) {
+                        //window.alert("請輸入收貨人姓名");
+                        setFocusByName("contactName");
+                        return;
+
+                    }
+                    //if (isEmpty($scope.editRow.SHOP_CONTACT_TEL0)) {
+                    //    //window.alert("請輸入區碼");
+                    //    setFocusByName("SHOP_CONTACT_TEL0");
+                    //    return;
+                    //}
+                    //if (isEmpty($scope.editRow.SHOP_CONTACT_TEL1)) {
+                    //    //window.alert("請輸入區碼");
+                    //    setFocusByName("SHOP_CONTACT_TEL1");
+                    //    return;
+                    //}
+                    if (isEmpty($scope.editRow.SHOP_PRINCIPAL_TEL)) {
+                        /*window.alert("請輸入連絡人手機號碼");*/
+                        setFocusByName("contactPhone");
+                        return;
+                    }
+                    if (isEmpty($scope.editRow.SHOP_MAIL)) {
+                        //window.alert("請輸入收貨人Email");
+                        setFocusByName("contactEmail");
+                        return;
+                    }
+                    if (isEmpty($scope.editRow.SHIP_CITY)) {
+                        //window.alert("請選擇縣市");
+                        setFocusByName("shipCity");
+                        return;
+                    }
+                    if (isEmpty($scope.editRow.SHIP_COUNTRY)) {
+                        //window.alert("請選擇地區");
+                        setFocusByName("shipCountry");
+                        return;
+                    }
+                    if (isEmpty($scope.editRow.SHIP_ADDR)) {
+                        //window.alert("請輸入詳細地址");
+                        setFocusByName("deliverAddress");
+
+                        return;
+                    }
+                    var dqo = newDeltaQuOther();
+                    dqo.name = "ContactData_Submit2";
+                    dqo.oldRow.SHOP_CONTACT = $scope.editRow.SHOP_CONTACT;
+                    dqo.oldRow.SHOP_CONTACT_TEL = $scope.editRow.SHOP_CONTACT_TEL0 + "-" + $scope.editRow.SHOP_CONTACT_TEL1 + $scope.editRow.SHOP_CONTACT_TEL2 + "#" + $scope.editRow.SHOP_CONTACT_TEL3;
+                    dqo.oldRow.SHOP_PRINCIPAL_TEL = $scope.editRow.SHOP_PRINCIPAL_TEL;
+                    dqo.oldRow.SHOP_MAIL = $scope.editRow.SHOP_MAIL;
+                    dqo.oldRow.SHIP_CITY = $scope.editRow.SHIP_CITY;
+                    dqo.oldRow.SHIP_COUNTRY = $scope.editRow.SHIP_COUNTRY;
+                    dqo.oldRow.SHIP_ADDR = $scope.editRow.SHIP_ADDR;
+                    swal({
+                        position: 'top',
+                        type: 'warning',
+                        title: '提醒',
+                        text: '此下一步不會儲存資料，是否繼續下一步!',
+                        showConfirmButton: true,
+                        confirmButtonText: '是',
+                        showCancelButton: true,
+                        cancelButtonText: '否',
+                        heightAuto: false
+                    }).then((result) => {
+                        setTimeout(() => {
+                            location.href = '/HOMEWEB/Register/serviceCheck';
+
+                        }, 1000);
+                    })
+                }
+            }]);
+    </script>
+}

@@ -1,0 +1,315 @@
+﻿
+@{
+    ViewBag.Title = "系統使用說明";
+    Layout = "~/Views/Shared/_MLayout.cshtml";
+}
+
+<h2>系統使用說明</h2>
+
+<!-- 主檔的Edit Panel panelMaster ------------------------------------------>
+@section panelMaster {
+    <form name="masterForm" class="form-horizontal" role="form">
+        <div id="panelMaster0">
+            <div class="row form-group">
+                <div class="col-md-2 control-title">
+                    <label for="txtID" class="control-label" ng-class="isRequiredClass('ID')">
+                        <span class="error-block">
+                            <i class="fa-solid fa-triangle-exclamation error-icon" ng-show="masterForm.txtID.$error.required" data-bs-toggle="tooltip" data-bs-placement="right" title="【編號】不可空白!"></i>
+                        </span>
+                        編號
+                    </label>
+                </div>
+                <div class="col-md-4">
+                    <input name="txtID" id="txtID" type="number" class="form-control " ng-model="editRow.ID" ng-required="isRequired('ID')" ng-disabled="isReadOnly('ID')" max-length="100">
+                </div>
+
+                <div class="col-md-2 control-title">
+                    <label for="txtTYPE" class="control-label" ng-class="isRequiredClass('TYPE')">
+                        <span class="error-block">
+                            <i class="fa-solid fa-triangle-exclamation error-icon" ng-show="masterForm.txtTYPE.$error.required" data-bs-toggle="tooltip" data-bs-placement="right" title="【類型】不可空白!"></i>
+                        </span>
+                        類型
+                    </label>
+                </div>
+                <div class="col-md-4">
+                    <label class="radio-inline">
+                        <input name="rdoTYPE" type="radio" ng-model="editRow.TYPE" ng-required="isRequired('TYPE')" ng-disabled="isReadOnly('TYPE')" value="1">說明
+                    </label>
+                    <label class="radio-inline">
+                        <input name="rdoTYPE" type="radio" ng-model="editRow.TYPE" ng-required="isRequired('TYPE')" ng-disabled="isReadOnly('TYPE')" value="0">目錄
+                    </label>
+                </div>
+            </div>
+            <div class="row form-group">
+                <div class="col-md-2 control-title">
+                    <label for="txtPARENTID" class="control-label" ng-class="isRequiredClass('PARENTID')">
+                        目錄
+                    </label>
+                </div>
+                <div class="col-md-4">
+                    <ui-select ng-model="editRow.PARENTID" theme="bootstrap" ng-disabled="isReadOnly('PARENTID')" title="請選擇一項" ng-required="isRequired('PARENTID')">
+                        <ui-select-match placeholder="選擇...">{{$select.selected.DESC}}</ui-select-match>
+                        <ui-select-choices repeat="m.KEY as m in opData.PARENTID | propsFilter: {KEY: $select.search, DESC: $select.search}">
+                            <div ng-bind-html="m.DESC | highlight: $select.search"></div>
+                        </ui-select-choices>
+                    </ui-select>
+                </div>
+
+                <div class="col-md-2 control-title">
+                    <label for="txtTITLE" class="control-label" ng-class="isRequiredClass('TITLE')">
+                        <span class="error-block">
+                            <i class="fa-solid fa-triangle-exclamation error-icon" ng-show="masterForm.txtTITLE.$error.required" data-bs-toggle="tooltip" data-bs-placement="right" title="【標題】不可空白!"></i>
+                        </span>
+                        標題
+                    </label>
+                </div>
+                <div class="col-md-4">
+                    <input name="txtTITLE" id="txtTITLE" type="text" class="form-control " ng-model="editRow.TITLE" ng-required="isRequired('TITLE')" ng-disabled="isReadOnly('TITLE')" max-length="100">
+                </div>
+            </div>
+            <div class="row form-group">
+                <div class="col-md-2 control-title">
+                    <label for="txtSORT" class="control-label" ng-class="isRequiredClass('SORT')">
+                        <span class="error-block">
+                            <i class="fa-solid fa-triangle-exclamation error-icon" ng-show="masterForm.txtSORT.$error.required" data-bs-toggle="tooltip" data-bs-placement="right" title="【排序】不可空白!"></i>
+                        </span>
+                        排序
+                    </label>
+                </div>
+                <div class="col-md-4">
+                    <input name="txtSORT" id="txtSORT" type="number" class="form-control " ng-model="editRow.SORT" ng-required="isRequired('SORT')" ng-disabled="isReadOnly('SORT')">
+                </div>
+            </div>
+            <div class="row form-group" ng-show="editRow.TYPE == '1'">
+                <div>
+                    <textarea name="txtCONTENT" id="txtCONTENT" ng-model="editRow.CONTENT" ng-required="isRequired('CONTENT')" ng-disabled="isReadOnly('CONTENT')">
+                </textarea>
+                </div>
+            </div>
+        </div>
+
+        <!-- 明細檔的Grid gridDetail ------------------------------------------>
+        <div id="panelGridDetail0" ng-show="editRow.TYPE == '1'" style="padding-bottom:56px;">
+            <div>
+                <label>對應程式：</label>
+            </div>
+            <div class="gridDetailToolbar">
+                <div class="btn-group btn-group-md">
+                    <button type="button" id="btnIns_D1" class="btn btn-secondary" ng-click="doInsDetailRow(0)"><i class="fa-solid fa-plus"></i>新增</button>
+                    <button type="button" id="btnDel_D1" class="btn btn-secondary" ng-click="doDelMutiDetailRow(0)"><i class="fa-solid fa-minus"></i>刪除</button>
+                </div>
+            </div>
+            <div class="gridDetailPanel">
+                <div class="gridDetailStyle" ng-grid="gridDetails[0]" style="height:200px;">
+                </div>
+            </div>
+        </div>
+    </form>
+}
+
+<!-- 查詢的Search Panel panelSearch ------------------------------------------>
+@section panelSearch {
+    <form name="searchForm" class="form-horizontal" role="form">
+        <div class="row form-group">
+            <div class="col-md-4 control-title">
+                <label for="searchTITLE" class="control-label">
+                    標題
+                </label>
+            </div>
+            <div class="col-md-4">
+                <input name="searchTITLE" id="searchTITLE" type="text" class="form-control " ng-model="searchData.TITLE" max-length="100">
+            </div>
+        </div>
+
+        <div class="row form-group">
+            <div class="col-md-4 control-title">
+                <label for="searchPARENTID" class="control-label">
+                    目錄
+                </label>
+            </div>
+            <div class="col-md-4">
+                <ui-select name="searchPARENTID" ng-model="searchData.PARENTID" theme="bootstrap" title="請選擇一項">
+                    <ui-select-match allow-clear="true" placeholder="選擇...">{{$select.selected.DESC}}</ui-select-match>
+                    <ui-select-choices repeat="m.KEY as m in opData.PARENTID | propsFilter: {KEY: $select.search, DESC: $select.search}">
+                        <div ng-bind-html="m.DESC | highlight: $select.search"></div>
+                    </ui-select-choices>
+                </ui-select>
+            </div>
+        </div>
+
+        <div class="row form-group">
+            <div class="col-md-4 control-title">
+                <label for="searchType" class="control-label">
+                    類別
+                </label>
+            </div>
+            <div class="col-md-4">
+                <label class="radio-inline">
+                    <input name="searchType" type="radio" ng-model="searchData.TYPE" value="">全部
+                </label>
+                <label class="radio-inline">
+                    <input name="searchType" type="radio" ng-model="searchData.TYPE" value="0">目錄
+                </label>
+                <label class="radio-inline">
+                    <input name="searchType" type="radio" ng-model="searchData.TYPE" value="1">說明
+                </label>
+            </div>
+        </div>
+    </form>
+}
+
+@section Scripts {
+    <script src="~/lib/ckeditor/ckeditor.js"></script>
+    <script src="~/lib/ckeditor/config.js"></script>
+    <script src="~/lib/ckeditor/ng-ckeditor.min.js"></script>
+    <script type="text/javascript">
+        var myApp = angular.module('myApp', ['ngGrid', 'ksijs', 'ng.ckeditor']);
+        //controller
+        myApp.controller('MCtrl', ['$scope', '$window', 'ksiEnum', 'ksiLib', '$compile', '$filter',
+            function ($scope, $window, Enum, myLib, $compile, $filter) {
+                //程式代碼
+                $scope.progNo = 'SYSDESC010';
+                //--初始化initializing ----取得程式初始設定，放入Master物件(傳入參數)//Resource.action([parameters], [success], [error])
+                myLib.init($scope, myLib);
+
+                //定義Grid欄位內容(放在後面init)
+                $scope.gridMaster.columnDefs = [];
+                $scope.gridMaster.columnDefs.push({ field: 'ID', displayName: '代碼', width: '100px', pinnable: true });
+                $scope.gridMaster.columnDefs.push({ field: 'TITLE', displayName: '標題', width: '300px', pinnable: true });
+
+                //--捲動事件 scrolled ----------------------------------------
+                $scope.$on('scrolled', function (e, a_arg) {
+                    var editor = CKEDITOR.instances.txtCONTENT;
+                    if (editor) {
+                        editor.destroy(true);
+                    }
+                    CKEDITOR.replace('txtCONTENT');
+                });
+
+                //--以下為Detail init---------------------
+                //新增明細1
+                var l_gridDetail = $scope.addDetail(true, true, true);
+                //定義明細Grid欄位內容(放在後面init)
+                l_gridDetail.columnDefs.push({ field: "MNUID", displayName: "程式", width: '200px', pinnable: false, cellClass: 'cellToolTip', cellTemplate: getCellTemplate_Combobox2("MNUID", "", "opData.MENU") });
+
+                //定義事件----------------------------------------
+                //--初始後事件 inited----------------------------
+                $scope.$on('inited', function (e, a_arg) {
+                });
+
+                //--存檔前事件 posting----------------------------
+                $scope.$on('posting', function (e, a_arg) {
+                    if ($scope.editRow.TYPE == "0") {
+                        $scope.editRow.CONTENT = "";
+                    } else {
+                        var newCONTENT = CKEDITOR.instances.txtCONTENT.getData();
+                        $scope.editRow.CONTENT = newCONTENT;
+                    }
+                });
+
+                //--存檔後事件----------------------------------------
+                $scope.$on('posted', function (e, a_arg) {
+                    if (a_arg.status == Enum.status.insert) {
+                        //  $window.alert('來自新增 ');
+                    }
+                    else if (a_arg.status == Enum.status.edit) {
+                        //  $window.alert('來自修改 ');
+                    }
+                });
+
+                //--新增後事件 detailInserted-----------------------------------------
+                $scope.$on('inserted', function (e, a_arg) {
+
+                });
+
+                $scope.$on("quModaling", function (e, a_arg, a_gridRow) {
+                    ////設定查詢子視窗屬性及預設參數
+                })
+                //--QuModal查詢子視窗回傳資料事件 quModalCallbacked ----------------------------------------
+                $scope.$on("quModalCallbacked", function (e, a_arg) {
+                })
+
+                //Grid Cell欄位值改變
+                $scope.$on('cellChanged', function (e, a_arg) {
+                    //取得row
+                    var l_row = a_arg.oldRow;
+                    //Grid Cell檢查資料
+                });
+
+
+                //--Grid Row判斷是否唯讀事件--------------------------------------
+                //--依Detail Row之資料內容，以鎖定某些欄位為唯讀
+                $scope.$on("isReadOnly_D", function (e, a_arg) {
+                    //來自第1個GridDetail
+                    if (a_arg.index == 0) {
+
+                    }
+                })
+
+                //--明細[複製前]事件 detailCopying --------------------------------------
+                $scope.$on("detailCopying", function (e, a_arg) {
+                    //來自第1個GridDetail
+                    if (a_arg.index == 0) {
+                        //當code_no為'02'時，欄位PARA_CODE，PARA_CHR1唯讀
+
+                    }
+                })
+
+                //--明細[複製後]事件 detailCopyed --------------------------------------
+                $scope.$on("detailCopyed", function (e, a_arg) {
+                    //來自第1個GridDetail
+                    if (a_arg.index == 0) {
+
+                    }
+                })
+
+
+                //--[明細新增前]事件 detailInserting --------------------------------------
+                $scope.$on("detailInserting", function (e, a_arg) {
+                    //來自第1個GridDetail
+                    if (a_arg.index == 0) {
+
+                    }
+                })
+
+                //--[明細刪除前]事件 detailInserting --------------------------------------
+                $scope.$on("detailDeleting", function (e, a_arg) {
+                    //來自第1個GridDetail
+                    if (a_arg.index == 0) {
+                        //當狀態為編輯時，明細不可刪除
+
+                    }
+                })
+
+                //--[明細刪除後]事件 detailDeleted --------------------------------------
+                $scope.$on("detailDeleted", function (e, a_arg) {
+                    //來自第1個GridDetail
+                    if (a_arg.index == 0) {
+                        alert('明細已刪除！')
+                    }
+                })
+
+                //--開始執行列印 printing ----------------------------------------
+                $scope.$on("printing", function (e, a_arg) {
+                    $scope.searchData.ID = $scope.curRow[0]['ID'];
+                    // a_arg.isConfirm = true;//加入是否[確認列印成功?]詢問訊息
+                });
+
+                //--開始執行列印 expXLSing ----------------------------------------
+                $scope.$on("expXLSing", function (e, a_arg) {
+                    $scope.searchData.ID = $scope.curRow[0]['ID'];
+                });
+
+                //--開始執行列印 printing ----------------------------------------
+                $scope.$on("printed", function (e, a_arg) {
+                    $scope.searchData.PRINTTYPE = '1';
+                    // a_arg.isConfirm = true;//加入是否[確認列印成功?]詢問訊息
+
+                    if ($scope.details.length > 0) {
+                        $scope.doRefreshDetail($scope.masterDelta.oldRow);
+                    }
+                });
+            }]);//end of controller
+    </script>
+}
+
